@@ -3,8 +3,8 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install
 COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# same-origin: NEXT_PUBLIC_* свідомо не задаємо
+ENV API_INTERNAL_URL=http://backend:8000
 RUN npm run build
 EXPOSE 3001
 CMD ["npm", "run", "start"]
