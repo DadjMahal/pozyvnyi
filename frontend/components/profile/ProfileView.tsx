@@ -132,9 +132,13 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   return (
     <div className={`pg shape-${s.design.shape}`} style={themeStyle(s.design)}>
       <div className="page">
+        {s.coverUrl && <div className="pcover" style={{ backgroundImage: `url(${s.coverUrl})` }} />}
         <div className="cover tac"><span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button></div>
         <div className="head">
-          <div className="av xl">{ini(s.callsign)}</div>
+          <div className="avwrap">
+            {s.backdropUrl && <span className="avback" style={{ backgroundImage: `url(${s.backdropUrl})` }} />}
+            <div className="av xl">{s.avatarUrl ? <img src={s.avatarUrl} alt={s.callsign} /> : ini(s.callsign)}</div>
+          </div>
           <h1>{s.callsign}</h1>
           <VBadge status={s.status} />
           <div className="mu sm">{[s.roleTitle, s.unit].filter(Boolean).join(' · ')}</div>

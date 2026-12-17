@@ -3,6 +3,7 @@ namespace App\Models;
 
 use App\Services\TrustScoreService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Soldier extends Model
 {
@@ -104,6 +105,9 @@ class Soldier extends Model
                 'confirmations' => (int) $this->reports->sum('confirmations_count'),
             ],
             'followers' => $this->followersSafe(),
+            'avatarUrl' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
+            'backdropUrl' => $this->backdrop_path ? Storage::disk('public')->url($this->backdrop_path) : null,
+            'coverUrl' => $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null,
             'design' => $this->design ?? self::defaultDesign(),
             'links' => $this->links->map->toApi()->values(),
             'fun' => $this->funItems->map->toApi()->values(),

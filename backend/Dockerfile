@@ -1,4 +1,7 @@
 FROM php:8.3-cli
+# sha коміта, вшитий у образ (видно в /api/stats.version)
+ARG APP_SHA=dev
+ENV APP_SHA=${APP_SHA}
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev libicu-dev \
     && docker-php-ext-install pdo_pgsql zip intl bcmath pcntl \
     && rm -rf /var/lib/apt/lists/*

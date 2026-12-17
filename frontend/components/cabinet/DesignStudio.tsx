@@ -5,13 +5,14 @@ import { ACCENTS, BGS, BLOCKS, FONTS, PRESETS, SHAPES, THEMES, accentOf, bgStyle
 import { useToast } from '@/lib/toast';
 import type { BgId, Design, FontId, Me, ShapeId, ThemeId } from '@/lib/types';
 import ProfileView from '../profile/ProfileView';
+import MediaCard from './MediaCard';
 
 const DEFAULT: Design = {
   theme: 'olive', accent: '', bg: 'grid', font: 'modern', shape: 'square',
   blocks: (['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'] as const).map((id) => ({ id, on: id !== 'ig' && id !== 'x' })),
 };
 
-export default function DesignStudio({ me, onSaved }: { me: Me; onSaved: (d: Design) => void }) {
+export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved: (d: Design) => void; onMedia?: () => void }) {
   const toast = useToast();
   const [d, setD] = useState<Design>(me.design);
   const [drag, setDrag] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export default function DesignStudio({ me, onSaved }: { me: Me; onSaved: (d: Des
   return (
     <div className="dz">
       <div className="dz-ctl">
+        <MediaCard me={me} onDone={() => onMedia?.()} />
         <div className="card pad"><span className="mono">Готові стилі</span>
           <div className="presets">{PRESETS.map(([n, p]) => {
             const pt = THEMES[p.theme], f = FONTS[p.font];

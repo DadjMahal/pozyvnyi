@@ -176,3 +176,14 @@ footer.bottom{text-align:center;padding:30px;border-top:1px solid var(--ln)}
 .cbub{background:var(--ln);padding:9px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}
 .cmsg.mine .cbub{background:color-mix(in srgb, var(--ac) 22%, transparent)}
 .cbub.draft{background:transparent;border:1.5px dashed var(--ac);opacity:.9}
+
+/* --- Медіа профілю: обкладинка, підложка аватарки --- */
+.pcover{height:150px;background-size:cover;background-position:center;border-radius:12px 12px 0 0;margin:-24px -24px 0}
+.avwrap{position:relative;display:inline-block;width:96px;height:96px}
+.avback{position:absolute;inset:-10px;border-radius:50%;background-size:cover;background-position:center;opacity:.95;z-index:0}
+.avwrap .av{position:relative;z-index:1;border:3px solid var(--p1);box-shadow:0 0 0 2px var(--ln)}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.mediarow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.mediarow:last-child{border-bottom:none}
+.mthumb{width:52px;height:52px;border-radius:8px;border:1px solid var(--ln);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:18px;flex:0 0 auto}
+.mthumb.rnd{border-radius:50%}

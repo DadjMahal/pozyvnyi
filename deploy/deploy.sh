@@ -4,6 +4,7 @@ set -e
 cd /home/ubuntu/projects/pozyvnyi
 F="deploy/docker-compose.prod.yml"
 
+export APP_SHA=$(git rev-parse --short HEAD)
 git fetch origin main --quiet
 LOCAL=$(git rev-parse HEAD)
 REMOTE=$(git rev-parse origin/main)
@@ -20,4 +21,5 @@ fi
 docker compose -f $F up -d --remove-orphans
 docker compose -f $F exec -T backend php artisan migrate --force || true
 docker image prune -f > /dev/null 2>&1 || true
-echo "$(date '+%F %T') деплой готово: $(git rev-parse --short HEAD) | $(docker ps --format '{{.Names}}: {{.Status}}' | grep -c pozyvnyi) контейнерів"
+V=$(curl -s -m 5 http://127.0.0.1:8000/api/stats | grep -o '"version":"[^"]*"' || true)
+echo "$(date '+%F %T') деплой готово: $(git rev-parse --short HEAD) $V | $(docker ps --format '{{.Names}}: {{.Status}}' | grep -c pozyvnyi) контейнерів"

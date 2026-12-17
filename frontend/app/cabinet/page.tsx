@@ -47,7 +47,7 @@ function Cabinet() {
   // пости, звіти і чати тепер на сторінці профілю
   const panels: Record<string, ReactNode> = {
     ov: <Overview me={me} go={go} />,
-    design: <DesignStudio me={me} onSaved={(design) => setMe({ ...me, design })} />,
+    design: <DesignStudio me={me} onSaved={(design) => setMe({ ...me, design })} onMedia={reload} />,
     content: <ContentEditor me={me} reload={reload} />,
     mono: <MonobankPanel me={me} reload={reload} />,
     soc: <SocialPanel reload={reload} />,

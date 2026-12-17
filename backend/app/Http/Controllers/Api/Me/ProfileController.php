@@ -67,6 +67,31 @@ class ProfileController extends Controller
         return $this->currentSoldier()->latestVerification?->toApi();
     }
 
+    /** Аватарка (1:1), підложка аватарки (1:1) та обкладинка сторінки (4:1). Кроп робить клієнт на канвасі. */
+    public function uploadMedia(Request $r, string $kind)
+    {
+        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover'], true), 404);
+        $data = $r->validate([
+            'file' => 'required|image|mimes:jpeg,png,webp|max:4096',
+        ]);
+        $s = $this->currentSoldier();
+        $col = $kind.'_path';
+        // приберемо попередній файл
+        if ($old = $s->$col) Storage::disk('public')->delete($old);
+        $path = $data['file']->store("media/{$s->id}", 'public');
+        $s->update([$col => $path]);
+        return response()->json(['url' => Storage::disk('public')->url($path), 'kind' => $kind], 201);
+    }
+
+    public function deleteMedia(string $kind)
+    {
+        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover'], true), 404);
+        $s = $this->currentSoldier();
+        $col = $kind.'_path';
+        if ($old = $s->$col) { Storage::disk('public')->delete($old); $s->update([$col => null]); }
+        return response()->noContent();
+    }
+
     public function submitVerification(Request $r, TrustScoreService $trust)
     {
         $s = $this->currentSoldier();

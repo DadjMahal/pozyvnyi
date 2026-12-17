@@ -40,7 +40,7 @@ class PublicController extends Controller
 
     public function stats()
     {
-        return ['banner' => Setting::get('banner', '')] + Cache::remember('public:stats', 600, function () {
+        return ['banner' => Setting::get('banner', ''), 'version' => substr((string) env('APP_SHA', 'dev'), 0, 7)] + Cache::remember('public:stats', 600, function () {
             $closed = Goal::where('status', 'closed')->count();
             $withReport = Goal::where('status', 'closed')->whereHas('report')->count();
             return [

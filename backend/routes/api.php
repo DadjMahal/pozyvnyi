@@ -63,6 +63,8 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
         Route::get('soldier', [ProfileController::class, 'show']);
         Route::patch('soldier', [ProfileController::class, 'update']);
         Route::put('design', [ProfileController::class, 'design']);
+        Route::post('media/{kind}', [ProfileController::class, 'uploadMedia']);
+        Route::delete('media/{kind}', [ProfileController::class, 'deleteMedia']);
         Route::get('verification', [ProfileController::class, 'verification']);
         Route::post('verification', [ProfileController::class, 'submitVerification']);
         Route::get('stats', [ProfileController::class, 'stats']);
