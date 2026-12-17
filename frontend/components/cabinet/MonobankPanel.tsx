@@ -70,7 +70,7 @@ export default function MonobankPanel({ me, reload }: { me: Me; reload: () => Pr
               <div className="srow"><span>Остання подія</span><span className="mono">{conn.lastEventAt ? time(conn.lastEventAt) : '—'}</span></div>
               {conn.lastError && <div className="err">{conn.lastError}</div>}
             </>}
-            {me.jars.map((j) => (
+            {(me.jars ?? []).map((j) => (
               <div className="srow" key={j.id}>
                 <div className="grow">
                   {editId === j.id ? (

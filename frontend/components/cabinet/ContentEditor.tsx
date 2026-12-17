@@ -41,7 +41,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
         <div className="inl">
           <select value={fun.jar_id} onChange={(e) => setFun({ ...fun, jar_id: e.target.value })} title="Куди зараховувати донати за цей смаколик">
             <option value="">Загальна банка смаколиків</option>
-            {me.jars.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
+            {(me.jars ?? []).map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
           </select>
           <button className="btn" onClick={() => run(async () => { await api('/me/fun-items', { method: 'POST', json: { ...fun, emoji: fun.emoji || '🎁', price: Number(fun.price), jar_id: fun.jar_id ? Number(fun.jar_id) : null } }); setFun({ emoji: '', title: '', price: '', jar_id: '' }); })}>+</button>
         </div>
@@ -61,7 +61,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
             <input type="number" placeholder="Сума ₴" value={goal.target} onChange={(e) => setGoal({ ...goal, target: e.target.value })} />
             <select value={goal.jar_id} onChange={(e) => setGoal({ ...goal, jar_id: e.target.value })}>
               <option value="">Основна банка</option>
-              {me.jars.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
+              {(me.jars ?? []).map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
             </select>
             <label className="tog"><input type="checkbox" checked={goal.urgent} onChange={(e) => setGoal({ ...goal, urgent: e.target.checked })} /> Терміново</label>
           </div>
