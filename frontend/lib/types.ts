@@ -57,6 +57,7 @@ export interface Intent {
 }
 export interface User {
   id: number; name: string; role: 'donor' | 'soldier' | 'moderator' | 'admin'; email?: string | null; phone?: string | null;
+  needsRole?: boolean; // новачок після OAuth ще не обрав роль
   soldier?: { id: number; slug: string; callsign: string; status: string } | null;
 }
 export interface ChatMsg { id: number; mine: boolean; body: string; createdAt: string }
