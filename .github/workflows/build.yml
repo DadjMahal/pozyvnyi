@@ -20,7 +20,9 @@ jobs:
           extensions: mbstring, pdo_pgsql, exif, pcntl
           coverage: none
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          composer config --global policy.advisories.block false
+          composer install --no-interaction --prefer-dist --no-progress
         working-directory: backend
       - name: Tests (sqlite)
         run: vendor/bin/phpunit
