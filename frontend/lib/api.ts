@@ -31,6 +31,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
 /** Серверний запит (SSR) без токена */
 export async function serverApi<T>(path: string, revalidate = 30): Promise<T | null> {
   const base = process.env.API_INTERNAL_URL ?? API_URL;
+  if (!/^https?:\/\//.test(base)) return null; // під час зборки бекенда нема — фетчити кудись відносно не можна
   try {
     const r = await fetch(`${base}/api${path}`, { headers: { Accept: 'application/json' }, next: { revalidate } });
     return r.ok ? ((await r.json()) as T) : null;

@@ -1,5 +1,7 @@
 FROM node:20-alpine
 WORKDIR /app
+# серверні SSR-запити під час зборки й рантайму; NEXT_PUBLIC_* свідомо не задаємо (same-origin)
+ENV API_INTERNAL_URL=http://backend:8000
 COPY package.json ./
 RUN npm install
 COPY . .
