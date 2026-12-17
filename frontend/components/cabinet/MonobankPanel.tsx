@@ -123,7 +123,7 @@ export default function MonobankPanel({ me, reload }: { me: Me; reload: () => Pr
         ) : (
           <>
             {hadWebhook && <div className="alert"><span>У вашому токені вже налаштовано інший вебхук. Після підключення події почнуть надходити до ПОЗИВНОГО, а не до тієї інтеграції.</span></div>}
-            {jars.map((j) => (
+            {(jars ?? []).map((j) => (
               <label className="srow" key={j.id} style={{ flexDirection: 'row', fontWeight: 500 }}>
                 <span className="row"><input type="checkbox" checked={picked.includes(j.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, j.id] : picked.filter((x) => x !== j.id))} /> {j.title} <span className="mu xs">{money(j.balance)}</span></span>
                 <span className="row xs"><input type="radio" name="primary" checked={primary === j.id} onChange={() => setPrimary(j.id)} /> основна</span>
