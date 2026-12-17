@@ -148,6 +148,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
             {own && !preview && <>
               <button className="btn pri sm" onClick={() => setModal({ kind: 'wpost' })}>＋ Пост</button>
               <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
+              <a className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</a>
               <a className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</a>
             </>}
             {!own && <button className="btn pri sm" onClick={() => window.dispatchEvent(new CustomEvent('pz:open-chat', { detail: { slug: s.slug, callsign: s.callsign } }))}>💬 Написати</button>}

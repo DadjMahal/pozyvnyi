@@ -166,6 +166,9 @@ class AdminController extends Controller
             'intent_ttl_minutes' => Setting::get('intent_ttl_minutes', config('pozyvnyi.intent.ttl_minutes')),
             'banner' => Setting::get('banner', ''),
             'registration_open' => Setting::get('registration_open', true),
+            'site_title' => Setting::get('site_title', 'ПОЗИВНИЙ — донати військовим напряму'),
+            'site_desc' => Setting::get('site_desc', 'Сторінки військових із банками monobank: контент, звіти, чат. Гроші йдуть напряму, кожна гривня — зі звітом.'),
+            'site_og' => Setting::get('site_og', ''),
         ];
     }
 
@@ -174,6 +177,8 @@ class AdminController extends Controller
         $d = $r->validate([
             'kopeck_tagging' => 'required|boolean', 'intent_ttl_minutes' => 'required|integer|min:10|max:240',
             'banner' => 'nullable|string|max:300', 'registration_open' => 'required|boolean',
+            'site_title' => 'nullable|string|max:120', 'site_desc' => 'nullable|string|max:400',
+            'site_og' => 'nullable|url|max:500',
         ]);
         foreach ($d as $k => $v) Setting::put($k, $v);
         AuditLog::record($r->user(), 'settings.updated', null, $d);

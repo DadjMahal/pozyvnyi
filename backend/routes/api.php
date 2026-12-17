@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\DonationFeedController;
 use App\Http\Controllers\Api\DonorController;
+use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\IntentController;
 use App\Http\Controllers\Api\Me\ContentController;
 use App\Http\Controllers\Api\Me\MonobankController;
@@ -22,6 +23,7 @@ Route::get('stats', [PublicController::class, 'stats']);
 Route::get('soldiers', [PublicController::class, 'soldiers']);
 Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
 Route::get('donations/recent', [DonationFeedController::class, 'recent']);
+Route::get('meta', [MetaController::class, 'index']);
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
 Route::get('intents/{code}', [IntentController::class, 'show']);

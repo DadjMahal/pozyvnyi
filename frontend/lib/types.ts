@@ -33,7 +33,7 @@ export type TrustParts = Record<'v' | 'r' | 's' | 'c' | 'so', number>;
 export interface Soldier {
   id: number; slug: string; callsign: string; roleTitle?: string | null; unit?: string | null;
   front?: string | null; bio?: string | null; status: string; since?: string | null;
-  avatarUrl?: string | null; backdropUrl?: string | null; coverUrl?: string | null;
+  avatarUrl?: string | null; backdropUrl?: string | null; coverUrl?: string | null; shareUrl?: string | null;
   trust: { score: number; parts: TrustParts; reports: number; confirmations: number };
   followers: Record<Net, number>; design: Design; links: LinkItem[]; fun: FunItem[]; goals: Goal[];
   posts: Post[]; social: SocialItem[]; reports: Report[]; supporters: { name: string; label: string }[];

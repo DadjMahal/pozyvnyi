@@ -108,6 +108,7 @@ class Soldier extends Model
             'avatarUrl' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
             'backdropUrl' => $this->backdrop_path ? Storage::disk('public')->url($this->backdrop_path) : null,
             'coverUrl' => $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null,
+            'shareUrl' => $this->share_path ? Storage::disk('public')->url($this->share_path) : null,
             'design' => $this->design ?? self::defaultDesign(),
             'links' => $this->links->map->toApi()->values(),
             'fun' => $this->funItems->map->toApi()->values(),

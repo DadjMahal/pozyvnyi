@@ -70,7 +70,7 @@ class ProfileController extends Controller
     /** Аватарка (1:1), підложка аватарки (1:1) та обкладинка сторінки (4:1). Кроп робить клієнт на канвасі. */
     public function uploadMedia(Request $r, string $kind)
     {
-        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover'], true), 404);
+        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover', 'share'], true), 404);
         $data = $r->validate([
             'file' => 'required|image|mimes:jpeg,png,webp|max:4096',
         ]);
@@ -85,7 +85,7 @@ class ProfileController extends Controller
 
     public function deleteMedia(string $kind)
     {
-        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover'], true), 404);
+        abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover', 'share'], true), 404);
         $s = $this->currentSoldier();
         $col = $kind.'_path';
         if ($old = $s->$col) { Storage::disk('public')->delete($old); $s->update([$col => null]); }

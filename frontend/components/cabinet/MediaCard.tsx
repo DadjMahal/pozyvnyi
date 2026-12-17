@@ -9,6 +9,7 @@ const KINDS = [
   { kind: 'avatar', n: 'Аватарка', hint: 'круглий кроп 1:1 · 512×512', aspect: 1, round: true, outW: 512, outH: 512 },
   { kind: 'backdrop', n: 'Підложка за аватаркою', hint: 'квадрат 1:1 · 640×640', aspect: 1, round: true, outW: 640, outH: 640 },
   { kind: 'cover', n: 'Обкладинка сторінки', hint: 'широкий кроп 4:1 · 1600×400', aspect: 4, round: false, outW: 1600, outH: 400 },
+  { kind: 'share', n: 'Мініатюра для соцмереж', hint: 'кроп 1.9:1 · 1200×630 — для шерингу', aspect: 1200 / 630, round: false, outW: 1200, outH: 630 },
 ] as const;
 
 /** Завантаження аватарки, підложки та обкладинки з канвас-кропом. */
@@ -52,7 +53,7 @@ export default function MediaCard({ me, onDone }: { me: Me; onDone: () => void }
           setCrop({ file: f, kind: k.kind, aspect: k.aspect, round: k.round, outW: k.outW, outH: k.outH });
         }} />
       {KINDS.map((k) => {
-        const url = k.kind === 'avatar' ? me.avatarUrl : k.kind === 'backdrop' ? me.backdropUrl : me.coverUrl;
+        const url = k.kind === 'avatar' ? me.avatarUrl : k.kind === 'backdrop' ? me.backdropUrl : k.kind === 'share' ? (me as Me & { shareUrl?: string }).shareUrl : me.coverUrl;
         return (
           <div key={k.kind} className="mediarow">
             <span className={`mthumb ${k.round ? 'rnd' : ''}`} style={url ? { backgroundImage: `url(${url})` } : undefined}>{!url && '＋'}</span>
