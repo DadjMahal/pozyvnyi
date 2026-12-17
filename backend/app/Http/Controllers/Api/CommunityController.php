@@ -60,6 +60,51 @@ class CommunityController extends Controller
         return $thread->messages()->latest()->limit(100)->get()->reverse()->values()->map->toApi($r->user()->id);
     }
 
+    /** SSE-потік: нові повідомлення + драфт співрозмовника «в цибу-речення» (фішка проєкту: бачимо, що пишуть ДО відправки) */
+    public function stream(Request $r, string $slug)
+    {
+        $thread = $this->thread($r, $slug);
+        $after = max(0, (int) $r->query('after', 0));
+        $me = $r->user()->id;
+        $counterpartId = $thread->user_id === $me ? $thread->soldier?->user_id : $thread->user_id;
+        $draftKey = "chat:draft:{$thread->id}:{$counterpartId}";
+
+        return response()->stream(function () use ($thread, $after, $me, $draftKey) {
+            $lastId = $after;
+            $deadline = microtime(true) + 55; // віддаємо 55с, потім клієнт перепідключається
+            echo ": connected\n\n";
+            while (microtime(true) < $deadline && ! connection_aborted()) {
+                // 1. нові повідомлення
+                $new = $thread->messages()->where('id', '>', $lastId)->orderBy('id')->limit(20)->get();
+                foreach ($new as $m) {
+                    $lastId = $m->id;
+                    echo "event: msg\ndata: ".json_encode($m->toApi($me), JSON_UNESCAPED_UNICODE)."\n\n";
+                }
+                // 2. драфт співрозмовника (фішка: бачимо текст ще до відправки)
+                $draft = \Illuminate\Support\Facades\Cache::get($draftKey);
+                echo "event: draft\ndata: ".json_encode(['text' => $draft], JSON_UNESCAPED_UNICODE)."\n\n";
+                @ob_flush(); flush();
+                if (connection_aborted()) return;
+                sleep(1);
+            }
+            echo "event: reconnect\ndata: {}\n\n";
+            @ob_flush(); flush();
+        }, 120, [
+            'Content-Type' => 'text/event-stream; charset=UTF-8',
+            'Cache-Control' => 'no-cache, private',
+            'X-Accel-Buffering' => 'no',
+        ]);
+    }
+
+    /** Пінг «я печу» + драфт (живе попередження: адресат бачить текст ще до відправки) */
+    public function typing(Request $r, string $slug)
+    {
+        $thread = $this->thread($r, $slug);
+        $draft = (string) $r->validate(['draft' => 'nullable|string|max:300'])['draft'];
+        \Illuminate\Support\Facades\Cache::put("chat:draft:{$thread->id}:{$r->user()->id}", mb_substr($draft, 0, 300), now()->addSeconds(6));
+        return response()->noContent();
+    }
+
     public function send(Request $r, string $slug, OpsecFilter $opsec)
     {
         $body = $r->validate(['body' => 'required|string|max:2000'])['body'];

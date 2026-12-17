@@ -1,4 +1,5 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+// Same-origin за замовчуванням: працює на будь-якому домені/IP без перебудови
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 const TOKEN_KEY = 'pz_token';
 
 export class ApiError extends Error {

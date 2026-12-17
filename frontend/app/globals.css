@@ -156,3 +156,23 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:
 footer.bottom{text-align:center;padding:30px;border-top:1px solid var(--ln)}
 @media(max-width:900px){.dz{grid-template-columns:1fr}.dz-pv{position:static}.phone{width:100%;max-width:375px}}
 @media(max-width:720px){.kpis{grid-template-columns:1fr 1fr}.grid2,.threads{grid-template-columns:1fr}.stats b{font-size:17px}.hero{padding:36px 18px 20px}.roles{grid-template-columns:1fr}header.top{padding:10px 12px}nav a,nav .ghost{padding:8px 6px;font-size:12px}.presets{grid-template-columns:repeat(2,1fr)}}
+
+/* --- Live-стрічка донатів під шапкою --- */
+.liveticker{display:flex;align-items:center;gap:10px;overflow:hidden;border-bottom:1px solid var(--ln);background:color-mix(in srgb, var(--ac) 7%, transparent);padding:6px 0}
+.tick-badge{font:800 10px var(--mono);letter-spacing:.14em;color:#fff;background:var(--bad,#c0392b);padding:3px 8px;border-radius:3px;animation:pulse 1.6s ease-in-out infinite;flex:0 0 auto;margin-left:10px}
+@keyframes pulse{50%{opacity:.45}}
+.tick-track{overflow:hidden;flex:1}
+.tick-run{display:inline-flex;gap:34px;white-space:nowrap;animation:tickmove 40s linear infinite;padding-left:20px}
+.tick-run:hover{animation-play-state:paused}
+@keyframes tickmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{font:600 12.5px var(--mono);color:var(--tx)}
+.tick-item a{color:var(--ac);text-decoration:none}
+.tick-item a:hover{text-decoration:underline}
+
+/* --- Чат на сторінці профілю (SSE + драфт-прев'ю) --- */
+.chatbox{display:flex;flex-direction:column;gap:10px;padding:6px 2px}
+.cmsg{display:flex;flex-direction:column;max-width:82%}
+.cmsg.mine{align-self:flex-end;align-items:flex-end}
+.cbub{background:var(--ln);padding:9px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.cmsg.mine .cbub{background:color-mix(in srgb, var(--ac) 22%, transparent)}
+.cbub.draft{background:transparent;border:1.5px dashed var(--ac);opacity:.9}

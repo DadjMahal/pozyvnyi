@@ -16,6 +16,7 @@ class SocialSyncService
             'ig' => app(InstagramProvider::class),
             'tt' => app(TikTokProvider::class),
             'x' => app(XProvider::class),
+            'fb' => app(FacebookProvider::class),
             default => throw new InvalidArgumentException('Невідома мережа'),
         };
     }

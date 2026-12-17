@@ -30,8 +30,6 @@ jobs:
         with:
           context: ${{ matrix.context }}
           push: true
-          build-args: |
-            NEXT_PUBLIC_API_URL=http://144.24.233.112
           tags: |
             ghcr.io/dadjmahal/pozyvnyi-${{ matrix.name }}:latest
             ghcr.io/dadjmahal/pozyvnyi-${{ matrix.name }}:${{ github.sha }}

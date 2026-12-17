@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\FinanceController;
 use App\Http\Controllers\Api\Admin\ModerationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityController;
+use App\Http\Controllers\Api\DonationFeedController;
 use App\Http\Controllers\Api\IntentController;
 use App\Http\Controllers\Api\Me\ContentController;
 use App\Http\Controllers\Api\Me\MonobankController;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('stats', [PublicController::class, 'stats']);
 Route::get('soldiers', [PublicController::class, 'soldiers']);
 Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
+Route::get('donations/recent', [DonationFeedController::class, 'recent']);
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
 Route::get('intents/{code}', [IntentController::class, 'show']);
@@ -52,6 +54,8 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('complaints', [CommunityController::class, 'complain']);
     Route::get('chats', [CommunityController::class, 'myChats']);
     Route::get('chats/{slug}/messages', [CommunityController::class, 'messages']);
+    Route::get('chats/{slug}/stream', [CommunityController::class, 'stream']);
+    Route::post('chats/{slug}/typing', [CommunityController::class, 'typing']);
     Route::post('chats/{slug}/messages', [CommunityController::class, 'send'])->middleware('throttle:chat');
 
     // ---------- Кабінет військового ----------

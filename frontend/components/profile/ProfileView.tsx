@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ago, ini, k, tlabel } from '@/lib/format';
+import { ago, ini, k, money, tlabel } from '@/lib/format';
 import { BT, SOC, themeStyle } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { BlockId, Net, SocialItem, Soldier } from '@/lib/types';
@@ -11,10 +11,12 @@ import DonateModal, { type ContentRef, type DonateTarget } from '../DonateModal'
 import Modal from '../Modal';
 import { TrustBars, TrustRing, VBadge } from '../Trust';
 import { GoalCard, Media, PostCard, ReportCard, SocialCard, typeLabel } from './parts';
+import OwnerChats from './OwnerChats';
 
 type ModalState =
   | { kind: 'donate'; target: DonateTarget; content?: ContentRef }
-  | { kind: 'chat' } | { kind: 'trust' } | { kind: 'soc'; net: Net } | { kind: 'social'; item: SocialItem } | null;
+  | { kind: 'chat' } | { kind: 'trust' } | { kind: 'soc'; net: Net } | { kind: 'social'; item: SocialItem }
+  | { kind: 'wpost' } | { kind: 'wreport' } | null;
 
 const pinSort = (a: { pinned?: boolean; at?: string | null }, b: { pinned?: boolean; at?: string | null }) =>
   Number(!!b.pinned) - Number(!!a.pinned) || new Date(b.at ?? 0).getTime() - new Date(a.at ?? 0).getTime();
@@ -26,6 +28,10 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   const [modal, setModal] = useState<ModalState>(null);
   const [ff, setFf] = useState<'all' | 'site' | Net>('all');
   const [more, setMore] = useState(false);
+  const [postBody, setPostBody] = useState('');
+  const [postBusy, setPostBusy] = useState(false);
+  const [rep, setRep] = useState({ goal_id: '', title: '', body: '', spent: '' });
+  const [repBusy, setRepBusy] = useState(false);
 
   useEffect(() => setS(initial), [initial]);
   const reload = useCallback(() => { api<Soldier>(`/soldiers/${initial.slug}`).then(setS).catch(() => {}); }, [initial.slug]);
@@ -135,16 +141,75 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           <div className="mono">◉ {s.front}{s.since ? ` · з ${s.since}` : ''}</div>
           {s.bio && <p className="bio">{s.bio}</p>}
           <div className="row wrapx" style={{ justifyContent: 'center', marginTop: 6 }}>
-            <button className="btn pri sm" onClick={() => setModal({ kind: 'chat' })}>💬 Написати</button>
-            {own && !preview && <a className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</a>}
+            {own && !preview && <>
+              <button className="btn pri sm" onClick={() => setModal({ kind: 'wpost' })}>＋ Пост</button>
+              <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
+              <a className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</a>
+            </>}
+            {!own && <button className="btn pri sm" onClick={() => setModal({ kind: 'chat' })}>💬 Написати</button>}
+            {!own && <a className="btn sm" href="/cabinet?tab=design" style={{ display: 'none' }}>#</a>}
           </div>
         </div>
         {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>◷ Профіль ще проходить верифікацію. Донатити можна, але рейтинг довіри поки низький.</div>}
         {rendered}
+
+        {own && !preview && (
+          <section>
+            <div className="sh"><span className="mono">[ ЧАТИ ]</span><span className="mu sm">листування з донатерами</span></div>
+            <div className="card pad"><OwnerChats /></div>
+          </section>
+        )}
+
+        <section>
+          <div className="sh"><span className="mono">[ СТРІМИ ]</span><span className="mu sm">прямі включення з позицій</span></div>
+          <div className="card empty tac" style={{ padding: 26 }}>
+            <div style={{ fontSize: 34 }}>🎥</div>
+            <b>Coming Soon</b>
+            <div className="mu sm">Стріми з фронту — плануємо на наступний реліз</div>
+          </div>
+        </section>
       </div>
 
       {modal?.kind === 'donate' && <DonateModal soldier={s} target={modal.target} content={modal.content} onClose={() => setModal(null)} onDone={reload} />}
       {modal?.kind === 'chat' && <ChatModal soldier={s} onClose={() => setModal(null)} />}
+      {modal?.kind === 'wpost' && (
+        <Modal title={`Новий пост · ${s.callsign}`} onClose={() => setModal(null)}>
+          <label>Що відбувається?
+            <textarea rows={6} maxLength={3000} value={postBody} onChange={(e) => setPostBody(e.target.value)} placeholder="Пост з фронту — без географії і номерів частин…" />
+          </label>
+          <button className="btn pri wide" disabled={postBusy || postBody.trim().length < 3}
+            onClick={async () => {
+              setPostBusy(true);
+              try { await api('/me/posts', { method: 'POST', json: { body: postBody } }); setPostBody(''); setModal(null); reload(); toast('Пост опубліковано'); }
+              catch (e) { toast((e as Error).message); } finally { setPostBusy(false); }
+            }}>{postBusy ? 'Публікуємо…' : 'Опублікувати'}</button>
+        </Modal>
+      )}
+      {modal?.kind === 'wreport' && (
+        <Modal title={`Звіт · ${s.callsign}`} onClose={() => setModal(null)}>
+          <p className="mu sm">Звіт закриває збір і піднімає рейтинг довіри.</p>
+          <label>Збір
+            <select value={rep.goal_id} onChange={(e) => setRep({ ...rep, goal_id: e.target.value })}>
+              <option value="">— оберіть збір —</option>
+              {s.goals.map((g) => <option key={g.id} value={g.id}>{g.title} ({money(g.raised)})</option>)}
+            </select>
+          </label>
+          <label>Заголовок<input value={rep.title} maxLength={120} placeholder={"Звіт по збору"} onChange={(e) => setRep({ ...rep, title: e.target.value })} /></label>
+          <label>Що куплено, де фото чеків
+            <textarea rows={5} maxLength={5000} value={rep.body} onChange={(e) => setRep({ ...rep, body: e.target.value })} placeholder="Деталі: що, де, за скільки…" />
+          </label>
+          <label>Витрачено (₴)<input type="number" min={0} value={rep.spent} onChange={(e) => setRep({ ...rep, spent: e.target.value })} /></label>
+          <button className="btn pri wide" disabled={repBusy || !rep.goal_id || rep.body.trim().length < 10 || !rep.spent}
+            onClick={async () => {
+              setRepBusy(true);
+              try {
+                await api('/me/reports', { method: 'POST', json: { goal_id: Number(rep.goal_id), title: rep.title || undefined, body: rep.body, spent: Number(rep.spent) } });
+                setRep({ goal_id: '', title: '', body: '', spent: '' }); setModal(null); reload(); toast('Звіт опубліковано — довіра зросла');
+              } catch (e) { toast((e as Error).message); } finally { setRepBusy(false); }
+            }}>{repBusy ? 'Публікуємо…' : 'Опублікувати звіт'}</button>
+          <p className="mu xs">Чеки та фото можна додати пізніше через підтримку — зараз текст і суми.</p>
+        </Modal>
+      )}
       {modal?.kind === 'trust' && (
         <Modal title={`Рейтинг довіри · ${s.callsign}`} onClose={() => setModal(null)}>
           <div className="row"><TrustRing v={s.trust.score} size={72} /><div><b>{tlabel(s.trust.score)}</b><div className="mu sm">Оновлюється на основі дій військового та спільноти</div></div></div>

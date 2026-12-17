@@ -14,11 +14,10 @@ import DesignStudio from '@/components/cabinet/DesignStudio';
 import ContentEditor from '@/components/cabinet/ContentEditor';
 import MonobankPanel from '@/components/cabinet/MonobankPanel';
 import SocialPanel from '@/components/cabinet/SocialPanel';
-import { PostComposer, ReportForm } from '@/components/cabinet/Publish';
 import DonationsTable from '@/components/cabinet/DonationsTable';
-import Messages from '@/components/cabinet/Messages';
 
-const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Контент'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['post', 'Пост'], ['report', 'Звіт'], ['donations', 'Донати'], ['msg', 'Чати']];
+// Пости, звіти і чати живуть на сторінці профілю; кабінет — налаштування, інтеграції, донати
+const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Про мене та збіри'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['donations', 'Донати']];
 
 function Cabinet() {
   const { user, ready } = useAuth();
@@ -45,16 +44,14 @@ function Cabinet() {
   if (!me) return <div className="wrap"><div className="spin" /></div>;
 
   const go = (t: string) => router.replace(`/cabinet?tab=${t}`, { scroll: false });
+  // пости, звіти і чати тепер на сторінці профілю
   const panels: Record<string, ReactNode> = {
     ov: <Overview me={me} go={go} />,
     design: <DesignStudio me={me} onSaved={(design) => setMe({ ...me, design })} />,
     content: <ContentEditor me={me} reload={reload} />,
     mono: <MonobankPanel me={me} reload={reload} />,
     soc: <SocialPanel reload={reload} />,
-    post: <PostComposer me={me} reload={reload} />,
-    report: <ReportForm me={me} reload={reload} />,
     donations: <DonationsTable />,
-    msg: <Messages />,
   };
 
   return (

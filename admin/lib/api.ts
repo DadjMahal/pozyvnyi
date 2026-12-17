@@ -1,5 +1,6 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+// Same-origin: адмінка живе під /odminka-rozminka того ж домену
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? '';
 const KEY = 'pz_admin_token';
 
 export const getToken = () => (typeof window === 'undefined' ? null : localStorage.getItem(KEY));
