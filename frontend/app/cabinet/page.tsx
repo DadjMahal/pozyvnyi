@@ -1,0 +1,78 @@
+'use client';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { ini } from '@/lib/format';
+import { accentOf, onOf } from '@/lib/theme';
+import { useToast } from '@/lib/toast';
+import type { Me } from '@/lib/types';
+import { VBadge } from '@/components/Trust';
+import Overview from '@/components/cabinet/Overview';
+import DesignStudio from '@/components/cabinet/DesignStudio';
+import ContentEditor from '@/components/cabinet/ContentEditor';
+import MonobankPanel from '@/components/cabinet/MonobankPanel';
+import SocialPanel from '@/components/cabinet/SocialPanel';
+import { PostComposer, ReportForm } from '@/components/cabinet/Publish';
+import DonationsTable from '@/components/cabinet/DonationsTable';
+import Messages from '@/components/cabinet/Messages';
+
+const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Контент'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['post', 'Пост'], ['report', 'Звіт'], ['donations', 'Донати'], ['msg', 'Чати']];
+
+function Cabinet() {
+  const { user, ready } = useAuth();
+  const router = useRouter();
+  const params = useSearchParams();
+  const toast = useToast();
+  const tab = params.get('tab') || 'ov';
+  const [me, setMe] = useState<Me | null>(null);
+
+  const reload = useCallback(async () => { setMe(await api<Me>('/me/soldier')); }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!user || user.role !== 'soldier') { router.replace('/join'); return; }
+    reload().catch(() => toast('Не вдалося завантажити кабінет'));
+  }, [ready, user, router, reload, toast]);
+
+  useEffect(() => {
+    const c = params.get('connected'), e = params.get('error');
+    if (c) toast('Соцмережу підключено ✓');
+    if (e) toast('Не вдалося підключити соцмережу');
+  }, [params, toast]);
+
+  if (!me) return <div className="wrap"><div className="spin" /></div>;
+
+  const go = (t: string) => router.replace(`/cabinet?tab=${t}`, { scroll: false });
+  const panels: Record<string, ReactNode> = {
+    ov: <Overview me={me} go={go} />,
+    design: <DesignStudio me={me} onSaved={(design) => setMe({ ...me, design })} />,
+    content: <ContentEditor me={me} reload={reload} />,
+    mono: <MonobankPanel me={me} reload={reload} />,
+    soc: <SocialPanel reload={reload} />,
+    post: <PostComposer me={me} reload={reload} />,
+    report: <ReportForm me={me} reload={reload} />,
+    donations: <DonationsTable />,
+    msg: <Messages />,
+  };
+
+  return (
+    <div className="wrap">
+      <div className="cabhead">
+        <div className="av" style={{ background: accentOf(me.design), color: onOf(me.design) }}>{ini(me.callsign)}</div>
+        <div className="grow"><span className="mono">Кабінет</span><h2>{me.callsign} <VBadge status={me.status} /></h2></div>
+        <Link className="btn" href={`/${me.slug}`}>Моя сторінка ↗</Link>
+      </div>
+      {me.status === 'draft' && <div className="alert"><span>Верифікація — за бажанням: підтверджений профіль отримує знак ✓ і вищу довіру донатерів.</span><Link className="btn sm" href="/verify">Пройти верифікацію</Link></div>}
+      {me.status === 'rejected' && <div className="alert"><span>Верифікацію відхилено: {me.verification?.reviewNote}</span><Link className="btn sm" href="/verify">Подати знову</Link></div>}
+      {!me.donate.enabled && <div className="alert"><span>Підключіть банку monobank, щоб приймати донати.</span><button className="btn sm" onClick={() => go('mono')}>Підключити</button></div>}
+      <div className="tabs">{TABS.map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}>{n}</button>)}</div>
+      {panels[tab] ?? panels.ov}
+    </div>
+  );
+}
+
+export default function CabinetPage() {
+  return <Suspense fallback={<div className="wrap"><div className="spin" /></div>}><Cabinet /></Suspense>;
+}

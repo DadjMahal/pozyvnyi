@@ -1,0 +1,8 @@
+[Unit]
+Description=Pozyvnyi: git pull + docker compose перезбірка
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/projects/pozyvnyi
+ExecStart=/home/ubuntu/projects/pozyvnyi/deploy/deploy.sh

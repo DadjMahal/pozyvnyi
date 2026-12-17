@@ -1,0 +1,93 @@
+# Локальна розробка: docker compose up --build
+# Сайт: http://localhost:3000 · Адмінка: http://localhost:3001 · API: http://localhost:8000
+services:
+  db:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pozyvnyi
+      POSTGRES_USER: pozyvnyi
+      POSTGRES_PASSWORD: pozyvnyi
+    volumes: [pgdata:/var/lib/postgresql/data]
+    # Службові порти на цій машині публікуються тільки на 127.0.0.1 (див. ~/projects/_edge/TEAM-RULES.md).
+    # db потрібен лише всередині стеку — назовні не публікуємо.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pozyvnyi -d pozyvnyi"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    build: ./backend
+    env_file: ./backend/.env
+    volumes:
+      - ./backend:/app
+      - backend_vendor:/app/vendor
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    command: sh -c "php artisan migrate --force && (php artisan storage:link || true) && php artisan serve --host=0.0.0.0 --port=8000"
+
+  queue:
+    restart: unless-stopped
+    build: ./backend
+    env_file: ./backend/.env
+    volumes:
+      - ./backend:/app
+      - backend_vendor:/app/vendor
+    depends_on: [backend]
+    command: php artisan queue:work --tries=3 --timeout=60
+
+  scheduler:
+    restart: unless-stopped
+    build: ./backend
+    env_file: ./backend/.env
+    volumes:
+      - ./backend:/app
+      - backend_vendor:/app/vendor
+    depends_on: [backend]
+    command: php artisan schedule:work
+
+  frontend:
+    restart: unless-stopped
+    build: ./frontend
+    environment:
+      # Браузер ходить на API через той самий домен (same-origin через edge Caddy)
+      NEXT_PUBLIC_API_URL: https://pozyvnyi.local
+      API_INTERNAL_URL: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports: ["127.0.0.1:1006:3000"]
+    depends_on: [backend]
+
+  admin:
+    restart: unless-stopped
+    build: ./admin
+    environment:
+      # Адмінка відкривається на http://localhost:3001 — CORS дозволяє через ADMIN_URL
+      NEXT_PUBLIC_API_URL: https://pozyvnyi.local
+      NEXT_PUBLIC_SITE_URL: https://pozyvnyi.local
+    volumes:
+      - ./admin:/app
+      - /app/node_modules
+    ports: ["127.0.0.1:1005:3001"]
+    depends_on: [backend]
+
+  # Публічний HTTPS для вебхуків monobank у локальній розробці:
+  # docker compose --profile tunnel up tunnel  → скопіюйте URL у MONO_WEBHOOK_BASE
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate --url http://backend:8000
+    depends_on: [backend]
+
+volumes:
+  pgdata:
+  backend_vendor:

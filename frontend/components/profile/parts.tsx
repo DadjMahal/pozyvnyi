@@ -1,0 +1,84 @@
+'use client';
+import { ago, k, money, pct } from '@/lib/format';
+import { SOC } from '@/lib/theme';
+import type { Goal, Post, Report, SocialItem, Soldier } from '@/lib/types';
+
+const hue = (id: number) => 40 + ((id * 47) % 140);
+export const typeLabel = (i: SocialItem) => (i.type === 'tweet' ? 'пост' : i.network === 'tt' ? 'відео' : i.type === 'reel' ? 'Reels' : 'фото');
+
+export function Media({ i, mode, onOpen }: { i: SocialItem; mode: 'feed' | 'tile' | 'sq'; onOpen: () => void }) {
+  const reel = i.type === 'reel';
+  const style = i.coverUrl
+    ? { backgroundImage: `url(${i.coverUrl})` }
+    : { background: `linear-gradient(160deg,hsl(${hue(i.id)} 32% 28%),hsl(${(hue(i.id) + 50) % 360} 30% 9%))` };
+  return (
+    <button className={`smm ${mode} ${reel ? '' : 'photo'}`} style={style} onClick={onOpen} aria-label={i.caption ?? 'Публікація'}>
+      {!i.coverUrl && <span className="sme">{reel ? '▶' : '◫'}</span>}
+      <span className="smb">{SOC[i.network].i}{reel ? ' ▶' : ''}</span>
+      {mode === 'tile' && <span className="smc">{i.caption}<b>▶ {k(i.metric)}</b></span>}
+      {mode === 'feed' && reel && <><span className="smv">▶ {k(i.metric)}</span>{i.duration ? <span className="smd">0:{String(i.duration).padStart(2, '0')}</span> : null}</>}
+    </button>
+  );
+}
+
+export function GoalCard({ g, onDonate }: { g: Goal; onDonate?: () => void }) {
+  const Tag = g.closed || !onDonate ? 'div' : 'button';
+  return (
+    <Tag className={`card goal ${g.closed ? 'done' : ''}`} onClick={g.closed ? undefined : onDonate}>
+      <div className="row sb"><b>{g.title}</b>{g.closed ? <span className="tag ok">ЗАКРИТО ✓</span> : g.urgent ? <span className="tag warn">ТЕРМІНОВО</span> : null}</div>
+      {g.description && <div className="mu sm">{g.description}</div>}
+      <div className={`bar ${g.closed ? 'ok' : g.urgent ? 'urg' : ''}`}><i style={{ width: `${pct(g)}%` }} /></div>
+      <div className="row sb"><span className="mono">{money(g.raised)} з {money(g.target)}</span><span className="mono" style={{ color: 'var(--tx)' }}>{pct(g)}%</span></div>
+    </Tag>
+  );
+}
+
+export function PostCard({ s, p, onLike, onThank }: { s: Soldier; p: Post; onLike: () => void; onThank?: () => void }) {
+  return (
+    <div className="card post">
+      <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div></div>
+      {p.mediaUrl && <div className="media">{p.mediaType === 'video' ? <video src={p.mediaUrl} controls preload="metadata" /> : <img src={p.mediaUrl} alt="" />}</div>}
+      <p style={{ marginTop: p.mediaUrl ? 0 : 10, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+      <div className="row" style={{ marginTop: 10, gap: 0 }}>
+        <button className={`like ${p.liked ? 'on' : ''}`} onClick={onLike}>{p.liked ? '♥' : '♡'} {k(p.likes)}</button>
+        {onThank && s.fun[0] && <button className="like" onClick={onThank}>{s.fun[0].emoji} {s.fun[0].title} за контент</button>}
+      </div>
+    </div>
+  );
+}
+
+export function SocialCard({ s, i, onOpen, onThank }: { s: Soldier; i: SocialItem; onOpen: () => void; onThank?: () => void }) {
+  return (
+    <div className="card post">
+      <div className="row">
+        <span className={`sbadge ${i.network}`}>{SOC[i.network].i}</span>
+        <div className="grow"><b>{SOC[i.network].n}</b><div className="mono">{typeLabel(i)} · {ago(i.publishedAt)}</div></div>
+        {i.pinned && <span className="mono">📌</span>}
+      </div>
+      {i.type === 'tweet' ? <p style={{ marginTop: 10, fontSize: 16 }}>{i.caption}</p> : <><Media i={i} mode="feed" onOpen={onOpen} /><p>{i.caption}</p></>}
+      <div className="row" style={{ marginTop: 10, gap: 0 }}>
+        <span className="like">{i.type === 'reel' ? '▶' : '♡'} {k(i.metric)}</span>
+        <button className="like" onClick={onOpen}>Відкрити</button>
+        {onThank && s.fun[0] && <button className="like" onClick={onThank}>{s.fun[0].emoji} {s.fun[0].title} за контент</button>}
+      </div>
+    </div>
+  );
+}
+
+export function ReportCard({ r, onConfirm }: { r: Report; onConfirm: () => void }) {
+  return (
+    <div className={`card rep ${r.receipts ? '' : 'warn'}`}>
+      <div className="row sb"><span className="mono">Звіт · {new Date(r.publishedAt).toLocaleDateString('uk-UA')}</span>{r.receipts ? <span className="tag ok">ПІДТВЕРДЖЕНО ЧЕКАМИ</span> : <span className="tag warn">БЕЗ ЧЕКІВ</span>}</div>
+      <h3 style={{ marginTop: 6 }}>{r.title}</h3>
+      <div className="nums">
+        <div><span className="mono">Зібрано</span><b>{money(r.raised)}</b></div>
+        <div><span className="mono">Витрачено</span><b>{money(r.spent)}</b></div>
+        <div><span className="mono">Залишок</span><b>{money(Math.max(0, r.raised - r.spent))}</b></div>
+      </div>
+      <p className="sm" style={{ whiteSpace: 'pre-wrap' }}>{r.body}</p>
+      {r.photos.length > 0 && <div className="thumbs">{r.photos.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" /></a>)}</div>}
+      <div className="pills" style={{ marginTop: 10 }}><span className="pill">🧾 {r.receipts} чек(ів)</span><span className="pill">📷 {r.photos.length} фото</span><span className="pill">👥 {r.confirmations} підтверджень</span></div>
+      <button className="btn sm" style={{ marginTop: 12 }} disabled={r.confirmed} onClick={onConfirm}>{r.confirmed ? '✓ Ви підтвердили' : '👍 Звіт переконливий'}</button>
+    </div>
+  );
+}

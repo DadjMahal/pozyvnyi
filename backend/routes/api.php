@@ -1,0 +1,133 @@
+<?php
+
+use App\Http\Controllers\Api\Admin\AdminController;
+use App\Http\Controllers\Api\Admin\FinanceController;
+use App\Http\Controllers\Api\Admin\ModerationController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommunityController;
+use App\Http\Controllers\Api\IntentController;
+use App\Http\Controllers\Api\Me\ContentController;
+use App\Http\Controllers\Api\Me\MonobankController;
+use App\Http\Controllers\Api\Me\ProfileController;
+use App\Http\Controllers\Api\Me\SocialController;
+use App\Http\Controllers\Api\OAuthController;
+use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Webhooks\MonobankWebhookController;
+use Illuminate\Support\Facades\Route;
+
+// ---------- Публічне ----------
+Route::get('stats', [PublicController::class, 'stats']);
+Route::get('soldiers', [PublicController::class, 'soldiers']);
+Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
+
+Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
+Route::get('intents/{code}', [IntentController::class, 'show']);
+Route::post('intents/{code}/opened', [IntentController::class, 'opened']);
+
+Route::middleware('throttle:auth')->group(function () {
+    Route::post('auth/register', [AuthController::class, 'register']);
+    Route::post('auth/login', [AuthController::class, 'login']);
+});
+
+// Вебхуки monobank (секрет у шляху — по одному на підключення)
+Route::get('webhooks/monobank/{secret}', [MonobankWebhookController::class, 'ping']);
+Route::post('webhooks/monobank/{secret}', [MonobankWebhookController::class, 'handle'])->name('webhooks.monobank');
+
+// OAuth callback соцмереж
+Route::get('social/{network}/callback', [SocialController::class, 'callback']);
+
+// Вхід користувачів через Google / Дію (Дія — SANDBOX до договору з Мінцифри)
+Route::get('auth/{provider}/redirect', [OAuthController::class, 'redirect'])->whereIn('provider', ['google', 'diia']);
+Route::get('auth/{provider}/callback', [OAuthController::class, 'callback'])->whereIn('provider', ['google', 'diia'])->middleware('throttle:auth');
+Route::post('auth/diia/sandbox', [OAuthController::class, 'diiaSandbox'])->middleware('throttle:auth');
+
+// ---------- Авторизовані ----------
+Route::middleware(['auth:sanctum', 'role'])->group(function () {
+    Route::get('auth/me', [AuthController::class, 'me']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::post('auth/onboard', [AuthController::class, 'onboard']);
+
+    Route::post('posts/{post}/like', [CommunityController::class, 'like']);
+    Route::post('reports/{report}/confirm', [CommunityController::class, 'confirmReport']);
+    Route::post('complaints', [CommunityController::class, 'complain']);
+    Route::get('chats', [CommunityController::class, 'myChats']);
+    Route::get('chats/{slug}/messages', [CommunityController::class, 'messages']);
+    Route::post('chats/{slug}/messages', [CommunityController::class, 'send'])->middleware('throttle:chat');
+
+    // ---------- Кабінет військового ----------
+    Route::prefix('me')->middleware('role:soldier')->group(function () {
+        Route::get('soldier', [ProfileController::class, 'show']);
+        Route::patch('soldier', [ProfileController::class, 'update']);
+        Route::put('design', [ProfileController::class, 'design']);
+        Route::get('verification', [ProfileController::class, 'verification']);
+        Route::post('verification', [ProfileController::class, 'submitVerification']);
+        Route::get('stats', [ProfileController::class, 'stats']);
+        Route::get('donations', [ProfileController::class, 'donations']);
+
+        Route::post('fun-items', [ContentController::class, 'storeFun']);
+        Route::delete('fun-items/{item}', [ContentController::class, 'destroyFun']);
+        Route::post('goals', [ContentController::class, 'storeGoal']);
+        Route::patch('goals/{goal}', [ContentController::class, 'updateGoal']);
+        Route::post('goals/{goal}/close', [ContentController::class, 'closeGoal']);
+        Route::post('links', [ContentController::class, 'storeLink']);
+        Route::delete('links/{link}', [ContentController::class, 'destroyLink']);
+        Route::post('posts', [ContentController::class, 'storePost']);
+        Route::delete('posts/{post}', [ContentController::class, 'destroyPost']);
+        Route::post('reports', [ContentController::class, 'storeReport']);
+
+        Route::get('monobank', [MonobankController::class, 'show']);
+        Route::post('monobank/token', [MonobankController::class, 'token']);
+        Route::post('monobank/jars', [MonobankController::class, 'jars']);
+        Route::post('monobank/lite', [MonobankController::class, 'lite']);
+        Route::post('monobank/jars/{jar}/primary', [MonobankController::class, 'primary']);
+        Route::patch('monobank/jars/{jar}', [MonobankController::class, 'rename']);
+        Route::delete('monobank', [MonobankController::class, 'destroy']);
+
+        Route::get('social', [SocialController::class, 'index']);
+        Route::get('social/{network}/connect', [SocialController::class, 'connect']);
+        Route::post('social/{network}/sync', [SocialController::class, 'syncNow']);
+        Route::patch('social/{network}', [SocialController::class, 'updateAccount']);
+        Route::delete('social/{network}', [SocialController::class, 'disconnect']);
+        Route::patch('social-items/{item}', [SocialController::class, 'updateItem']);
+
+        Route::get('threads', [CommunityController::class, 'soldierThreads']);
+        Route::get('threads/{thread}/messages', [CommunityController::class, 'soldierMessages']);
+        Route::post('threads/{thread}/messages', [CommunityController::class, 'soldierReply'])->middleware('throttle:chat');
+    });
+
+    // ---------- Адмінка ----------
+    Route::prefix('admin')->middleware('role:moderator,admin')->group(function () {
+        Route::get('dashboard', [AdminController::class, 'dashboard']);
+        Route::get('verifications', [AdminController::class, 'verifications']);
+        Route::get('verifications/{verification}/file/{kind}', [AdminController::class, 'verificationFile']);
+        Route::post('verifications/{verification}/approve', [AdminController::class, 'approve']);
+        Route::post('verifications/{verification}/reject', [AdminController::class, 'reject']);
+
+        Route::get('soldiers', [AdminController::class, 'soldiers']);
+        Route::get('soldiers/{soldier}', [AdminController::class, 'soldier']);
+        Route::patch('soldiers/{soldier}', [AdminController::class, 'updateSoldier']);
+        Route::post('soldiers/{soldier}/recalc-trust', [AdminController::class, 'recalcTrust']);
+
+        Route::get('donations', [FinanceController::class, 'donations']);
+        Route::get('donations/{donation}/candidates', [FinanceController::class, 'candidates']);
+        Route::post('donations/{donation}/match', [FinanceController::class, 'match']);
+        Route::post('donations/{donation}/unmatch', [FinanceController::class, 'unmatch']);
+        Route::get('intents', [FinanceController::class, 'intents']);
+        Route::get('monobank', [FinanceController::class, 'connections']);
+        Route::post('monobank/{connection}/resubscribe', [FinanceController::class, 'resubscribe']);
+
+        Route::get('reports', [ModerationController::class, 'reports']);
+        Route::patch('reports/{report}', [ModerationController::class, 'updateReport']);
+        Route::get('complaints', [ModerationController::class, 'complaints']);
+        Route::post('complaints/{complaint}/resolve', [ModerationController::class, 'resolveComplaint']);
+
+        Route::get('audit', [AdminController::class, 'audit']);
+
+        Route::middleware('role:admin')->group(function () {
+            Route::get('users', [AdminController::class, 'users']);
+            Route::patch('users/{user}', [AdminController::class, 'updateUser']);
+            Route::get('settings', [AdminController::class, 'settings']);
+            Route::put('settings', [AdminController::class, 'saveSettings']);
+        });
+    });
+});
