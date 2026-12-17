@@ -15,6 +15,7 @@ import ContentEditor from '@/components/cabinet/ContentEditor';
 import MonobankPanel from '@/components/cabinet/MonobankPanel';
 import SocialPanel from '@/components/cabinet/SocialPanel';
 import DonationsTable from '@/components/cabinet/DonationsTable';
+import DonorHome from '@/components/cabinet/DonorHome';
 
 // Пости, звіти і чати живуть на сторінці профілю; кабінет — налаштування, інтеграції, донати
 const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Про мене та збіри'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['donations', 'Донати']];
@@ -31,7 +32,8 @@ function Cabinet() {
 
   useEffect(() => {
     if (!ready) return;
-    if (!user || user.role !== 'soldier') { router.replace('/join'); return; }
+    if (!user) { router.replace('/join'); return; }
+    if (user.role !== 'soldier') return; // донатер — свій кабінет нижче
     reload().catch(() => toast('Не вдалося завантажити кабінет'));
   }, [ready, user, router, reload, toast]);
 
@@ -41,6 +43,7 @@ function Cabinet() {
     if (e) toast('Не вдалося підключити соцмережу');
   }, [params, toast]);
 
+  if (user && user.role !== 'soldier') return <DonorHome />;
   if (!me) return <div className="wrap"><div className="spin" /></div>;
 
   const go = (t: string) => router.replace(`/cabinet?tab=${t}`, { scroll: false });

@@ -18,7 +18,12 @@ export default function LiveTicker() {
     return () => clearInterval(t);
   }, []);
 
-  if (!items.length) return null;
+  if (!items.length) return (
+    <div className="liveticker empty" aria-label="Стрічка донатів">
+      <span className="tick-badge">LIVE</span>
+      <div className="tick-track"><span className="tick-idle">Не чекай поки ворог переможе — допомагай своїм, вони тебе прикриватимуть.</span></div>
+    </div>
+  );
   const line = items.map((x, i) => (
     <span className="tick-item" key={i}>
       💛 <b>{x.name}</b> → {x.label}

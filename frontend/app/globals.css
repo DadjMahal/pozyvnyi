@@ -187,3 +187,27 @@ footer.bottom{text-align:center;padding:30px;border-top:1px solid var(--ln)}
 .mediarow:last-child{border-bottom:none}
 .mthumb{width:52px;height:52px;border-radius:8px;border:1px solid var(--ln);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:18px;flex:0 0 auto}
 .mthumb.rnd{border-radius:50%}
+
+/* тикер: прискорено на 15% + стан «нема донатів» */
+.tick-run{animation:tickmove 34s linear infinite}
+.tick-idle{font:600 12.5px var(--mono);color:var(--ac);white-space:nowrap;padding:0 20px}
+
+/* --- Join: великі кнопки OAuth --- */
+.join-oa{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;font-size:15px;margin-bottom:10px}
+.join-oa.soon{opacity:.55;cursor:not-allowed}
+.soonbadge{font:700 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--ln2);color:var(--tx);padding:2px 7px;border-radius:99px}
+
+/* --- Чат-док (майже окремий застосунок) --- */
+.dock-fab{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:50%;font-size:22px;background:var(--ac);color:#111;border:none;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.dock-fab.pulse{animation:dockpulse .6s ease-in-out 2}
+@keyframes dockpulse{50%{transform:scale(1.18)}}
+.dock-badge{position:absolute;top:-4px;right:-4px;background:#c0392b;color:#fff;font:700 11px var(--mono);min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.dock{position:fixed;right:18px;bottom:18px;z-index:60;width:360px;max-width:calc(100vw - 24px);height:480px;max-height:70vh;background:var(--p1);border:1px solid var(--ln2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden}
+.dock-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.dock-body{flex:1;overflow-y:auto;padding:8px}
+.dock-body.thread{display:flex;flex-direction:column}
+.dock-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 8px;border:none;background:transparent;border-bottom:1px dashed var(--ln);cursor:pointer;color:var(--tx);position:relative}
+.dock-row:hover{background:var(--p2)}
+.dav{width:36px;height:36px;border-radius:50%;background:var(--ln2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+.dcol{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.dock-row .dock-badge{position:static;margin-left:auto}

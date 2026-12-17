@@ -50,8 +50,42 @@ class CommunityController extends Controller
     // ---- чат: сторона донатера ----
     public function myChats(Request $r)
     {
-        return ChatThread::where('user_id', $r->user()->id)->with(['soldier:id,slug,callsign', 'lastMessage'])->latest('last_message_at')->get()
-            ->map(fn ($t) => ['id' => $t->id, 'soldier' => $t->soldier, 'last' => $t->lastMessage?->body, 'at' => $t->last_message_at]);
+        return ChatThread::where('user_id', $r->user()->id)
+            ->with(['soldier:id,slug,callsign', 'lastMessage'])
+            ->withCount(['messages as unread' => fn ($q) => $q->where('sender_id', '!=', $r->user()->id)->whereNull('read_at')])
+            ->latest('last_message_at')->get()
+            ->map(fn ($t) => ['id' => $t->id, 'soldier' => $t->soldier, 'last' => $t->lastMessage?->body, 'at' => $t->last_message_at, 'unread' => $t->unread_count]);
+    }
+
+    /** Глобальний SSE-потік нотифікацій: скільки непрочитаних + останнє повідомлення (для чат-дока на будь-якій сторінці) */
+    public function notify(Request $r)
+    {
+        $u = $r->user();
+        $threadIds = fn () => $u->role === 'soldier' && $u->soldier
+            ? ChatThread::where('soldier_id', $u->soldier->id)->select('id')
+            : ChatThread::where('user_id', $u->id)->select('id');
+
+        return response()->stream(function () use ($u, $threadIds) {
+            echo ": connected\n\n";
+            $deadline = microtime(true) + 55;
+            while (microtime(true) < $deadline && ! connection_aborted()) {
+                $unread = ChatMessage::whereIn('thread_id', $threadIds())
+                    ->where('sender_id', '!=', $u->id)->whereNull('read_at')->count();
+                $last = $unread ? ChatMessage::whereIn('thread_id', $threadIds())
+                    ->where('sender_id', '!=', $u->id)->whereNull('read_at')->latest()->first() : null;
+                echo "event: notify\ndata: ".json_encode([
+                    'unread' => $unread,
+                    'last' => $last ? ['body' => mb_substr($last->body, 0, 90), 'at' => $last->created_at?->toIso8601String()] : null,
+                ], JSON_UNESCAPED_UNICODE)."\n\n";
+                @ob_flush(); flush();
+                if (connection_aborted()) return;
+                sleep(2);
+            }
+        }, 120, [
+            'Content-Type' => 'text/event-stream; charset=UTF-8',
+            'Cache-Control' => 'no-cache, private',
+            'X-Accel-Buffering' => 'no',
+        ]);
     }
 
     public function messages(Request $r, string $slug)
@@ -125,8 +159,11 @@ class CommunityController extends Controller
     // ---- чат: сторона військового ----
     public function soldierThreads(Request $r)
     {
-        return ChatThread::where('soldier_id', $this->currentSoldier()->id)->with(['user:id,name', 'lastMessage'])->latest('last_message_at')->get()
-            ->map(fn ($t) => ['id' => $t->id, 'user' => $t->user?->name, 'last' => $t->lastMessage?->body, 'at' => $t->last_message_at]);
+        return ChatThread::where('soldier_id', $this->currentSoldier()->id)
+            ->with(['user:id,name', 'lastMessage'])
+            ->withCount(['messages as unread' => fn ($q) => $q->where('sender_id', '!=', auth()->id())->whereNull('read_at')])
+            ->latest('last_message_at')->get()
+            ->map(fn ($t) => ['id' => $t->id, 'user' => $t->user?->name, 'last' => $t->lastMessage?->body, 'at' => $t->last_message_at, 'unread' => $t->unread_count]);
     }
 
     public function soldierMessages(Request $r, ChatThread $thread)

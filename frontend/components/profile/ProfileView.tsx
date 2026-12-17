@@ -150,7 +150,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
               <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
               <a className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</a>
             </>}
-            {!own && <button className="btn pri sm" onClick={() => setModal({ kind: 'chat' })}>💬 Написати</button>}
+            {!own && <button className="btn pri sm" onClick={() => window.dispatchEvent(new CustomEvent('pz:open-chat', { detail: { slug: s.slug, callsign: s.callsign } }))}>💬 Написати</button>}
             {!own && <a className="btn sm" href="/cabinet?tab=design" style={{ display: 'none' }}>#</a>}
           </div>
         </div>

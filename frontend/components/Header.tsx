@@ -7,9 +7,11 @@ export default function Header() {
   const { user, signOut } = useAuth();
   const path = usePathname();
   const router = useRouter();
+  // лого: авторизований → своя сторінка, гість → головна
+  const logoHref = user?.soldier?.slug ? `/${user.soldier.slug}` : '/';
   return (
     <header className="top">
-      <Link className="logo" href="/"><i />ПОЗИВНИЙ</Link>
+      <Link className="logo" href={logoHref}><i />ПОЗИВНИЙ</Link>
       <nav>
         <Link className={path === '/' ? 'on' : ''} href="/">Огляд</Link>
         <Link className={path === '/trust' ? 'on' : ''} href="/trust">Довіра</Link>

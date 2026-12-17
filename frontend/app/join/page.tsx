@@ -5,10 +5,28 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { User } from '@/lib/types';
 
+const GoogleLogo = () => (
+  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+  </svg>
+);
+const DiiaLogo = () => (
+  <svg width="54" height="18" viewBox="0 0 108 36" aria-hidden>
+    <rect x="1" y="6" width="7" height="24" rx="2" fill="#243be0"/>
+    <rect x="1" y="6" width="30" height="7" rx="2" fill="#243be0"/>
+    <rect x="24" y="6" width="7" height="24" rx="2" fill="#243be0"/>
+    <rect x="1" y="23" width="30" height="7" rx="2" fill="#243be0"/>
+    <text x="40" y="27" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="19" fill="#243be0">ДІЯ</text>
+  </svg>
+);
+
 export default function JoinPage() {
   const router = useRouter();
   const { signIn } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('register');
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [role, setRole] = useState<'soldier' | 'donor'>('soldier');
   const [name, setName] = useState('');
   const [login, setLogin] = useState('');
@@ -23,49 +41,45 @@ export default function JoinPage() {
         ? await api<{ token: string; user: User }>('/auth/register', { method: 'POST', json: { name, login, password, role } })
         : await api<{ token: string; user: User }>('/auth/login', { method: 'POST', json: { login, password } });
       signIn(r.token, r.user);
-      // верифікація добровільна: одразу ведемо заповнювати профіль
-      if (r.user.role === 'soldier') router.push('/cabinet');
-      else router.push('/');
+      router.push(r.user.role === 'soldier' ? '/cabinet' : '/');
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
   return (
-    <div className="narrow">
-      <div className="seg" style={{ marginBottom: 18 }}>
-        <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Реєстрація</button>
-        <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Вхід</button>
-      </div>
-      {mode === 'register' && (
-        <>
-          <h1 style={{ fontSize: 38 }}>Хто ви?</h1>
-          <div className="roles">
-            <button className={`card role ${role === 'soldier' ? 'on' : ''}`} onClick={() => setRole('soldier')}><span className="em">🪖</span><b>Військовослужбовець</b><span className="mu sm">Сторінка зборів, контент, звіти, чат</span></button>
-            <button className={`card role ${role === 'donor' ? 'on' : ''}`} onClick={() => setRole('donor')}><span className="em">💛</span><b>Донатер</b><span className="mu sm">Підтримуйте, пишіть, стежте за звітами</span></button>
-          </div>
-        </>
-      )}
-      <div className="card pad form">
-        {mode === 'register' && <label>{role === 'soldier' ? 'Позивний' : "Нік або ім'я"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} /></label>}
+    <div className="narrow tac">
+      <h1 style={{ fontSize: 38 }}>Приєднуйся за хвилину</h1>
+      <p className="mu" style={{ marginBottom: 20 }}>Один клік — і ти з нами. Хто ти (донатер чи військовий) спитаємо після входу.</p>
+
+      <button className="btn pri wide join-oa" onClick={() => { window.location.href = '/api/auth/google/redirect'; }}>
+        <GoogleLogo /> Продовжити з Google
+      </button>
+      <button className="btn wide join-oa soon" disabled title="Скоро: потрібен договір з Мінцифри (Дія.ID)">
+        <DiiaLogo /> <span className="soonbadge">скоро</span>
+      </button>
+      <button className="btn wide join-oa soon" disabled title="Скоро">
+        📞 Увійти за телефоном <span className="soonbadge">скоро</span>
+      </button>
+
+      <details className="card pad" style={{ marginTop: 20, textAlign: 'left' }}>
+        <summary className="mu sm" style={{ cursor: 'pointer' }}>Інші способи — пошта</summary>
+        <div className="seg" style={{ margin: '12px 0' }}>
+          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Вхід</button>
+          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Реєстрація</button>
+        </div>
+        {mode === 'register' && (
+          <>
+            <div className="roles">
+              <button className={`card role ${role === 'soldier' ? 'on' : ''}`} onClick={() => setRole('soldier')}><span className="em">🪖</span><b>Військовий</b></button>
+              <button className={`card role ${role === 'donor' ? 'on' : ''}`} onClick={() => setRole('donor')}><span className="em">💛</span><b>Донатер</b></button>
+            </div>
+            <label>{role === 'soldier' ? 'Позивний' : "Нік або ім'я"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} /></label>
+          </>
+        )}
         <label>Телефон або e-mail<input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" /></label>
         <label>Пароль<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onKeyDown={(e) => e.key === 'Enter' && submit()} /></label>
         {err && <div className="err">{err}</div>}
         <button className="btn pri wide" disabled={busy} onClick={submit}>{mode === 'login' ? 'Увійти' : 'Створити акаунт'}</button>
-
-        <div className="hr" style={{ margin: '16px 0', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ flex: 1, borderTop: '1px solid var(--line, #ccc)' }} />
-          <span className="mu sm">або швидко</span>
-          <span style={{ flex: 1, borderTop: '1px solid var(--line, #ccc)' }} />
-        </div>
-        <button className="btn wide" onClick={() => { window.location.href = '/api/auth/google/redirect'; }}>
-          Продовжити з Google
-        </button>
-        <button className="btn wide" style={{ marginTop: 8 }} onClick={() => { window.location.href = '/api/auth/diia/redirect'; }}>
-          Продовжити з Дією
-        </button>
-        <p className="mu sm" style={{ marginTop: 8 }}>
-          Дія працює у тестовому режимі: повна інтеграція — після договору з Мінцифри (Дія.ID).
-        </p>
-      </div>
+      </details>
     </div>
   );
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\ModerationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\DonationFeedController;
+use App\Http\Controllers\Api\DonorController;
 use App\Http\Controllers\Api\IntentController;
 use App\Http\Controllers\Api\Me\ContentController;
 use App\Http\Controllers\Api\Me\MonobankController;
@@ -53,6 +54,8 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('reports/{report}/confirm', [CommunityController::class, 'confirmReport']);
     Route::post('complaints', [CommunityController::class, 'complain']);
     Route::get('chats', [CommunityController::class, 'myChats']);
+    Route::get('notify', [CommunityController::class, 'notify']);
+    Route::get('me/donor', [DonorController::class, 'index']);
     Route::get('chats/{slug}/messages', [CommunityController::class, 'messages']);
     Route::get('chats/{slug}/stream', [CommunityController::class, 'stream']);
     Route::post('chats/{slug}/typing', [CommunityController::class, 'typing']);
