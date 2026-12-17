@@ -8,7 +8,8 @@ return new class extends Migration
     /** monobank почав віддавати sendId з префіксом 'jar/' — знімаємо дублікати в посиланнях */
     public function up(): void
     {
-        DB::statement("UPDATE jars SET send_id = regexp_replace(send_id, '^jar/', '') WHERE send_id ILIKE 'jar/%'");
+        // substr/LIKE працюють і в PostgreSQL, і в SQLite (для CI-тестів)
+        DB::statement("UPDATE jars SET send_id = substr(send_id, 5) WHERE send_id LIKE 'jar/%'");
     }
 
     public function down(): void
