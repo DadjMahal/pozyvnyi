@@ -1,5 +1,5 @@
 # Прод-стек для сервера: образи з ghcr.io (збирає GitHub Actions), нічого не білдимо локально.
-name: pozyvnyi-prod
+name: pozyvnyi
 
 services:
   db:
@@ -61,7 +61,7 @@ services:
     image: caddy:2-alpine
     ports: ["80:80", "443:443"]
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
       - caddyconfig:/config
 
