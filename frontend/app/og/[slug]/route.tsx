@@ -35,7 +35,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 30 }}>
-          <div style={{ color: '#8a8f78' }}>pozyvnyi.ua/{s.slug}</div>
+          <div style={{ color: '#8a8f78' }}>{`pozyvnyi.ua/${s.slug}`}</div>
           {goal ? <div style={{ background: accent, color: '#111', padding: '10px 24px', borderRadius: 10, fontWeight: 700 }}>{goal.title}</div> : null}
         </div>
       </div>
