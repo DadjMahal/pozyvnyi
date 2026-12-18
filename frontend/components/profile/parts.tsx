@@ -33,11 +33,13 @@ export function GoalCard({ g, onDonate }: { g: Goal; onDonate?: () => void }) {
   );
 }
 
-export function PostCard({ s, p, onLike, onThank }: { s: Soldier; p: Post; onLike: () => void; onThank?: () => void }) {
+export function PostCard({ s, p, onLike, onThank, onDelete }: { s: Soldier; p: Post; onLike: () => void; onThank?: () => void; onDelete?: () => void }) {
   const media = p.media?.length ? p.media : (p.mediaUrl ? [{ url: p.mediaUrl, type: p.mediaType ?? 'photo' }] : []);
   return (
     <div className="card post">
-      <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div></div>
+      <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div>
+        {onDelete && <button className="x" title="Видалити пост" onClick={onDelete}>✕</button>}
+      </div>
       {media.length === 1 && (
         <div className="media">
           {media[0].type === 'video'
