@@ -1,4 +1,4 @@
-export type Net = 'ig' | 'tt' | 'x';
+export type Net = 'ig' | 'tt' | 'x' | 'fb';
 export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow';
 export type BgId = 'plain' | 'grid' | 'camo' | 'stripes' | 'topo' | 'glow';
 export type FontId = 'modern' | 'stencil' | 'tech' | 'serif';

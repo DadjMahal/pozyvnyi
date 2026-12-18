@@ -16,7 +16,8 @@ class PublicController extends Controller
     {
         $q = trim((string) $r->query('q'));
         $page = Soldier::query()
-            ->where('status', 'verified')
+            // публічні одразу після реєстрації; верифіковані мають знак ✓ і вищу довіру
+            ->whereNotIn('status', ['rejected', 'blocked'])
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x
                 ->where('callsign', 'like', "%{$q}%")->orWhere('role_title', 'like', "%{$q}%")->orWhere('front', 'like', "%{$q}%")))
             ->when($r->query('filter') === 'verified', fn ($w) => $w->where('status', 'verified'))

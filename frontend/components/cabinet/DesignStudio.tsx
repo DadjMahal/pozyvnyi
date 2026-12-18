@@ -45,7 +45,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
   return (
     <div className="dz">
       <div className="dz-ctl">
-        <MediaCard me={me} onDone={() => onMedia?.()} />
+        <MediaCard me={me} kinds={['avatar', 'backdrop']} title="Аватарка і підложка" onDone={() => onMedia?.()} />
         <div className="card pad"><span className="mono">Готові стилі</span>
           <div className="presets">{PRESETS.map(([n, p]) => {
             const pt = THEMES[p.theme], f = FONTS[p.font];
@@ -74,6 +74,8 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
         </div>
         <div className="card pad"><span className="mono">Фон</span>
           <div className="bgs">{(Object.keys(BGS) as BgId[]).map((key) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>
+          <div style={{ height: 10 }} />
+          <MediaCard me={me} kinds={['cover']} title="Обкладинка сторінки" compact onDone={() => onMedia?.()} />
         </div>
         <div className="card pad"><span className="mono">Типографіка</span>
           <div className="fonts">{(Object.keys(FONTS) as FontId[]).map((key) => <button key={key} className={`ft ${d.font === key ? 'on' : ''}`} onClick={() => set({ font: key })}><b style={{ fontFamily: FONTS[key].h, textTransform: FONTS[key].ht as 'none' }}>Аа {me.callsign}</b><span>{FONTS[key].n}</span></button>)}</div>

@@ -211,3 +211,20 @@ footer.bottom{text-align:center;padding:30px;border-top:1px solid var(--ln)}
 .dav{width:36px;height:36px;border-radius:50%;background:var(--ln2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
 .dcol{display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .dock-row .dock-badge{position:static;margin-left:auto}
+
+/* --- Join виправлення --- */
+.narrow{padding-top:48px;padding-bottom:60px}
+.join-oa .joa-em{font-size:18px}
+.join-oa.soon{opacity:.32}
+.join-oa{color:var(--tx)}
+.join-oa.pri{color:#111}
+
+/* --- Emoji-пікер і стрілка селекта --- */
+.emojipick{position:relative;flex:0 0 auto}
+.ep-btn{width:42px;height:38px;border-radius:8px;border:1px solid var(--ln2);background:var(--p2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ep-btn:hover{border-color:var(--ac)}
+.ep-pop{position:absolute;top:44px;left:0;z-index:50;width:268px;max-height:190px;overflow-y:auto;background:var(--p1);border:1px solid var(--ln2);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ep-item{background:transparent;border:none;font-size:19px;cursor:pointer;padding:4px;border-radius:6px}
+.ep-item:hover{background:var(--ln)}
+select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.mediarow.incard{padding:8px 0}

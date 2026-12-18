@@ -14,12 +14,9 @@ const GoogleLogo = () => (
   </svg>
 );
 const DiiaLogo = () => (
-  <svg width="54" height="18" viewBox="0 0 108 36" aria-hidden>
-    <rect x="1" y="6" width="7" height="24" rx="2" fill="#243be0"/>
-    <rect x="1" y="6" width="30" height="7" rx="2" fill="#243be0"/>
-    <rect x="24" y="6" width="7" height="24" rx="2" fill="#243be0"/>
-    <rect x="1" y="23" width="30" height="7" rx="2" fill="#243be0"/>
-    <text x="40" y="27" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="19" fill="#243be0">ДІЯ</text>
+  <svg width="20" height="20" viewBox="0 0 36 36" aria-hidden>
+    <rect x="2" y="2" width="32" height="32" rx="8" fill="#243be0"/>
+    <text x="18" y="25" textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="18" fill="#fff">Д</text>
   </svg>
 );
 
@@ -54,14 +51,15 @@ export default function JoinPage() {
         <GoogleLogo /> Продовжити з Google
       </button>
       <button className="btn wide join-oa soon" disabled title="Скоро: потрібен договір з Мінцифри (Дія.ID)">
-        <DiiaLogo /> <span className="soonbadge">скоро</span>
+        <DiiaLogo /> Продовжити з Дією <span className="soonbadge">скоро</span>
       </button>
       <button className="btn wide join-oa soon" disabled title="Скоро">
-        📞 Увійти за телефоном <span className="soonbadge">скоро</span>
+        <span className="joa-em">📞</span> Увійти за телефоном <span className="soonbadge">скоро</span>
       </button>
 
       <details className="card pad" style={{ marginTop: 20, textAlign: 'left' }}>
         <summary className="mu sm" style={{ cursor: 'pointer' }}>Інші способи — пошта</summary>
+        <div style={{ height: 14 }} />
         <div className="seg" style={{ margin: '12px 0' }}>
           <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Вхід</button>
           <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Реєстрація</button>

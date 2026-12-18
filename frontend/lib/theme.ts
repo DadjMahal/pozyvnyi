@@ -35,7 +35,7 @@ export const BT: Partial<Record<BlockId, [string, string]>> = {
   fun: ['Смаколики', 'донат в один тап'], goals: ['Збори', 'серйозні речі'], reels: ['Відео', 'Reels · TikTok'], links: ['Посилання', ''],
   supporters: ['Хто вже підтримав', ''], ig: ['Instagram', ''], x: ['X / Twitter', ''], feed: ['Стрічка', 'сайт + соцмережі'], reports: ['Звіти', 'куди пішли гроші'],
 };
-export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' } } as const;
+export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' }, fb: { n: 'Facebook', i: 'FB' } } as const;
 export const TP: [keyof import('./types').TrustParts, string, number, string][] = [
   ['v', 'Верифікація', 30, 'Селфі у військовій формі, перевірка модератором'],
   ['r', 'Звітність', 30, 'Збори, закриті звітом із чеками'],

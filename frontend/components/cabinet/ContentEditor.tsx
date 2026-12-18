@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { money, pct } from '@/lib/format';
 import { useToast } from '@/lib/toast';
 import type { Me } from '@/lib/types';
+import EmojiPicker from '../EmojiPicker';
 
 export default function ContentEditor({ me, reload }: { me: Me; reload: () => Promise<void> }) {
   const toast = useToast();
@@ -25,7 +26,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
       <div className="card pad"><span className="mono">Посилання</span>
         {me.links.map((l) => <div className="srow" key={l.id}><span className="sm">{l.emoji} {l.title} <span className="mu xs">{l.url}</span></span><button className="x" onClick={() => run(() => api(`/me/links/${l.id}`, { method: 'DELETE' }))}>✕</button></div>)}
         <div className="inl">
-          <input className="w60" placeholder="🔗" maxLength={4} value={link.emoji} onChange={(e) => setLink({ ...link, emoji: e.target.value })} />
+          <EmojiPicker value={link.emoji} placeholder="🔗" onChange={(v) => setLink({ ...link, emoji: v })} />
           <input placeholder="Назва" value={link.title} onChange={(e) => setLink({ ...link, title: e.target.value })} />
           <input placeholder="https://" value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} />
           <button className="btn" onClick={() => run(async () => { await api('/me/links', { method: 'POST', json: link }); setLink({ emoji: '', title: '', url: '' }); })}>+</button>
@@ -34,7 +35,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
       <div className="card pad"><span className="mono">Смаколики</span>
         {me.fun.map((f) => <div className="srow" key={f.id}><span>{f.emoji} {f.title} <span className="mu">{money(f.price)}</span></span><button className="x" onClick={() => run(() => api(`/me/fun-items/${f.id}`, { method: 'DELETE' }))}>✕</button></div>)}
         <div className="inl">
-          <input className="w60" placeholder="🍔" maxLength={4} value={fun.emoji} onChange={(e) => setFun({ ...fun, emoji: e.target.value })} />
+          <EmojiPicker value={fun.emoji} placeholder="🍔" onChange={(v) => setFun({ ...fun, emoji: v })} />
           <input placeholder="Назва" value={fun.title} onChange={(e) => setFun({ ...fun, title: e.target.value })} />
           <input className="w100" type="number" placeholder="₴" value={fun.price} onChange={(e) => setFun({ ...fun, price: e.target.value })} />
         </div>

@@ -12,8 +12,10 @@ const KINDS = [
   { kind: 'share', n: 'Мініатюра для соцмереж', hint: 'кроп 1.9:1 · 1200×630 — для шерингу', aspect: 1200 / 630, round: false, outW: 1200, outH: 630 },
 ] as const;
 
-/** Завантаження аватарки, підложки та обкладинки з канвас-кропом. */
-export default function MediaCard({ me, onDone }: { me: Me; onDone: () => void }) {
+/** Завантаження медіа з канвас-кропом. kinds обирає, які рядки показувати. */
+export default function MediaCard({ me, onDone, kinds, title = 'Фото профілю', compact = false }: {
+  me: Me; onDone: () => void; kinds?: readonly string[]; title?: string; compact?: boolean;
+}) {
   const toast = useToast();
   const [crop, setCrop] = useState<{ file: File; kind: string; aspect: number; round: boolean; outW: number; outH: number } | null>(null);
   const pick = useRef<HTMLInputElement>(null);
@@ -42,8 +44,11 @@ export default function MediaCard({ me, onDone }: { me: Me; onDone: () => void }
     catch (e) { toast((e as Error).message); }
   }
 
+  const shown = KINDS.filter((k) => !kinds || kinds.includes(k.kind));
+
   return (
-    <div className="card pad"><span className="mono">Фото профілю</span>
+    <div className="card pad" style={compact ? { border: 'none', padding: 0, background: 'transparent' } : undefined}>
+      {!compact && <span className="mono">{title}</span>}
       <input ref={pick} type="file" accept="image/jpeg,image/png,image/webp" hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -52,10 +57,10 @@ export default function MediaCard({ me, onDone }: { me: Me; onDone: () => void }
           const k = KINDS.find((x) => x.kind === pendingKind.current)!;
           setCrop({ file: f, kind: k.kind, aspect: k.aspect, round: k.round, outW: k.outW, outH: k.outH });
         }} />
-      {KINDS.map((k) => {
+      {shown.map((k) => {
         const url = k.kind === 'avatar' ? me.avatarUrl : k.kind === 'backdrop' ? me.backdropUrl : k.kind === 'share' ? (me as Me & { shareUrl?: string }).shareUrl : me.coverUrl;
         return (
-          <div key={k.kind} className="mediarow">
+          <div key={k.kind} className={`mediarow${compact ? ' incard' : ''}`}>
             <span className={`mthumb ${k.round ? 'rnd' : ''}`} style={url ? { backgroundImage: `url(${url})` } : undefined}>{!url && '＋'}</span>
             <div className="grow"><b className="sm">{k.n}</b><div className="mu xs">{k.hint}</div></div>
             <button className="btn sm" onClick={() => choose(k.kind)}>{url ? 'Замінити' : 'Завантажити'}</button>

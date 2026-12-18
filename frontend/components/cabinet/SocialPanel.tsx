@@ -28,7 +28,7 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
 
   return (
     <>
-      {(['ig', 'tt', 'x'] as Net[]).map((n) => {
+      {(['ig', 'tt', 'x', 'fb'] as Net[]).map((n) => {
         const a = accounts.find((x) => x.network === n);
         const list = items.filter((i) => i.network === n);
         return (

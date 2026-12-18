@@ -52,7 +52,7 @@ class Soldier extends Model
     /** Сторінка публічна одразу; верифікація — добровільна (знак ✓ + довіра). Приховаємо лише відхилені/заблоковані. */
     public function isPublic(): bool { return ! in_array($this->status, ['rejected', 'blocked'], true); }
 
-    public function followersSafe(): array { return array_merge(['ig' => 0, 'tt' => 0, 'x' => 0], $this->followers ?? []); }
+    public function followersSafe(): array { return array_merge(['ig' => 0, 'tt' => 0, 'x' => 0, 'fb' => 0], $this->followers ?? []); }
 
     /** Коротка картка для каталогу */
     public function toCard(): array

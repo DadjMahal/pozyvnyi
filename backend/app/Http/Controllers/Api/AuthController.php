@@ -68,12 +68,18 @@ class AuthController extends Controller
     {
         $user = $r->user();
         abort_if($user->onboarded_at !== null, 422, 'Роль уже обрано');
-        $data = $r->validate(['role' => 'required|in:donor,soldier']);
+        $data = $r->validate([
+            'role' => 'required|in:donor,soldier',
+            'callsign' => 'nullable|string|min:2|max:40',
+            'role_title' => 'nullable|string|max:80',
+        ]);
 
         $user->forceFill(['role' => $data['role'], 'onboarded_at' => now()])->save();
         if ($data['role'] === 'soldier' && ! $user->soldier) {
+            $callsign = trim($data['callsign'] ?? '') ?: $user->name;
             Soldier::create([
-                'user_id' => $user->id, 'callsign' => $user->name, 'slug' => Slug::make($user->name),
+                'user_id' => $user->id, 'callsign' => $callsign, 'slug' => Slug::make($callsign),
+                'role_title' => $data['role_title'] ?? null,
                 'status' => 'draft', 'design' => Soldier::defaultDesign(),
             ]);
         }
