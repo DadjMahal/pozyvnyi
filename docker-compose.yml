@@ -35,7 +35,8 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }
-    command: sh -c "php artisan migrate --force && (php artisan storage:link || true) && php artisan serve --host=0.0.0.0 --port=8000"
+    # --no-reload потрібен, щоб PHP_CLI_SERVER_WORKERS=8 працював (інакше ServeCommand вимикає пул і SSE блокує все)
+    command: sh -c "php artisan migrate --force && (php artisan storage:link || true) && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
 
   queue:
     restart: unless-stopped
