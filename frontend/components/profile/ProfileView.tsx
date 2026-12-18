@@ -101,7 +101,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       if (!s.posts.length && !vis.length) return null;
       const nets = (['ig', 'tt', 'x'] as Net[]).filter((n) => vis.some((i) => i.network === n));
       const all = [
-        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onLike={() => like(p.id)} onThank={() => thank({ type: 'post', id: p.id })} onDelete={own && !preview ? () => { if (confirm('Видалити цей пост?')) api(`/me/posts/${p.id}`, { method: 'DELETE' }).then(reload).catch((e) => toast((e as Error).message)); } : undefined} /> })),
+        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onLike={() => like(p.id)} onThank={() => thank({ type: 'post', id: p.id })} onDelete={own && !preview ? () => { if (window.confirm('Видалити цей пост?')) api(`/me/posts/${p.id}`, { method: 'DELETE' }).then(() => reload()).catch((e) => toast((e as Error).message)); } : undefined} /> })),
         ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
       ].filter((x) => ff === 'all' || x.src === ff).sort(pinSort);
       const lim = more ? 60 : 5;
