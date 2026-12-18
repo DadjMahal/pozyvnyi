@@ -8,6 +8,7 @@ use App\Models\Verification;
 use App\Services\MediaSanitizer;
 use App\Services\TrustScoreService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
