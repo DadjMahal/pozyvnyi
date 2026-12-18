@@ -30,7 +30,7 @@ export default function DiiaSandboxPage() {
         method: 'POST', json: { name: name || undefined },
       });
       signIn(r.token, r.user);
-      router.replace(r.user.role === 'soldier' ? '/cabinet' : '/');
+      router.replace(r.user.needsRole ? '/onboard' : r.user.soldier?.slug ? `/${r.user.soldier.slug}` : '/');
     } catch (e) {
       setErr((e as Error).message || 'Не вдалося увійти');
     } finally { setBusy(false); }

@@ -14,7 +14,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'is_blocked' => 'boolean'];
+        return ['password' => 'hashed', 'is_blocked' => 'boolean', 'onboarded_at' => 'datetime'];
     }
 
     public function soldier() { return $this->hasOne(Soldier::class); }
@@ -32,9 +32,13 @@ class User extends Authenticatable
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->role,
-            // новачок з OAuth: роль ще не обрана. Старі акаунти з роллю — не турбуємо онбордом
-            'needsRole' => $this->onboarded_at === null && $this->role === null,
-            'soldier' => $s ? ['id' => $s->id, 'slug' => $s->slug, 'callsign' => $s->callsign, 'status' => $s->status] : null,
+            // роль ще не обрана (новий акаунт з OAuth чи швидкої форми): колонка role має дефолт 'donor', тож дивимось лише на onboarded_at
+            'needsRole' => $this->onboarded_at === null,
+            'soldier' => $s ? [
+                'id' => $s->id, 'slug' => $s->slug, 'callsign' => $s->callsign, 'status' => $s->status,
+                'roleTitle' => $s->role_title, 'front' => $s->unit_public ?: $s->front,
+                'avatarUrl' => $s->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($s->avatar_path) : null,
+            ] : null,
         ];
     }
 }

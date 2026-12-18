@@ -10,16 +10,18 @@ class DonorController extends Controller
 {
     public function index(\Illuminate\Http\Request $r)
     {
-        $q = Donation::whereHas('intent', fn ($i) => $i->where('user_id', $r->user()->id))
-            ->with(['soldier:id,slug,callsign', 'intent:id,label,is_anonymous,donor_name,user_id']);
+        // колонка — donor_user_id (була помилка user_id → SQL-виняток, кабінет донатера не відкривався)
+        $q = Donation::whereHas('intent', fn ($i) => $i->where('donor_user_id', $r->user()->id))
+            ->with(['soldier:id,slug,callsign', 'intent:id,label,is_anonymous,donor_name,donor_user_id,content_type']);
 
-        $all = (clone $q)->get();
+        // агрегати — у БД, без вивантаження всіх донатів у пам'ять
+        $agg = (clone $q)->toBase()->selectRaw('COALESCE(SUM(amount),0) s, COUNT(*) c, COUNT(DISTINCT soldier_id) d, MAX(occurred_at) l')->first();
         return [
             'stats' => [
-                'total' => (int) $all->sum('amount'),
-                'count' => $all->count(),
-                'soldiers' => $all->pluck('soldier.id')->unique()->filter()->count(),
-                'lastAt' => $all->max('occurred_at')?->toIso8601String(),
+                'total' => (int) $agg->s,
+                'count' => (int) $agg->c,
+                'soldiers' => (int) $agg->d,
+                'lastAt' => $agg->l ? \Illuminate\Support\Carbon::parse($agg->l)->toIso8601String() : null,
             ],
             'items' => $q->latest('occurred_at')->limit(50)->get()->map(fn (Donation $d) => [
                 'amount' => $d->amount,

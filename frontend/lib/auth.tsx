@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const u = await api<User>('/auth/me');
       setUser(u);
       // новачок після OAuth ще не обрав роль — ведемо на вибір
-      if (u.needsRole && typeof window !== 'undefined' && !window.location.pathname.startsWith('/onboard')) {
+      if (u.needsRole && typeof window !== 'undefined' && !/^\/(onboard|oauth)/.test(window.location.pathname)) {
         window.location.assign('/onboard');
       }
     } catch { setToken(null); setUser(null); }

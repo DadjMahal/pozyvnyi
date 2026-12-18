@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import Providers from '@/components/Providers';
-import Header from '@/components/Header';
-import LiveTicker from '@/components/LiveTicker';
-import ChatDock from '@/components/ChatDock';
-import Feedback from '@/components/Feedback';
 import { serverApi } from '@/lib/api';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,18 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+export const viewport: Viewport = {
+  width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0b0d09',
+};
+
+/** Кореневий layout — мінімальний: оверлей для стріму рендериться без шапки/чатів/тикера */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="uk">
       <body>
-        <Providers>
-          <Header />
-          <LiveTicker />
-          <ChatDock />
-          <Feedback />
-          <main>{children}</main>
-          <footer className="bottom"><span className="mono">ПОЗИВНИЙ · ми не приймаємо платежі — гроші йдуть напряму в банки військових</span></footer>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

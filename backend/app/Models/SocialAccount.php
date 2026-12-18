@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 class SocialAccount extends Model
 {
     protected $guarded = [];
+    /** зміни оновлюють soldiers.updated_at → публічний кеш сторінки інвалідується */
+    protected $touches = ['soldier'];
     protected $hidden = ['access_token', 'refresh_token'];
 
     protected function casts(): array

@@ -18,7 +18,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('soldiers', function (Blueprint $t) {
-            $t->dropColumn(['avatar_path', 'backdrop_path', 'cover_path', 'share_path']);
+            $t->dropColumn(['avatar_path', 'backdrop_path', 'cover_path']);
         });
     }
 };

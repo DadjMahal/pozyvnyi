@@ -75,19 +75,36 @@ class Soldier extends Model
         ];
     }
 
+    /** Накладає персональні прапорці (лайкнув / підтвердив) на кешовану публічну сторінку */
+    public function withViewerFlags(array $page, User $viewer): array
+    {
+        $postIds = collect($page['posts'])->pluck('id');
+        $reportIds = collect($page['reports'])->pluck('id');
+        $liked = PostLike::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->flip();
+        $confirmed = ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->flip();
+        $page['posts'] = collect($page['posts'])->map(fn ($p) => ['liked' => $liked->has($p['id'])] + $p)->values();
+        $page['reports'] = collect($page['reports'])->map(fn ($r) => ['confirmed' => $confirmed->has($r['id'])] + $r)->values();
+        return $page;
+    }
+
     /** Повна публічна сторінка. $owner=true — для кабінету (включно з прихованим контентом) */
     public function toPublic(?User $viewer = null, bool $owner = false): array
     {
-        $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems', 'socialAccounts', 'jars', 'monoConnection']);
+        $this->loadMissing([
+            'funItems', 'goals', 'links', 'reports.files', 'socialAccounts', 'jars', 'monoConnection',
+            // стрічка: останні 30 постів і 60 публікацій соцмереж — сторінка не росте безмежно
+            'posts' => fn ($q) => $q->limit(30),
+            'socialItems' => fn ($q) => $q->latest('published_at')->limit(60),
+        ]);
         $postIds = $this->posts->pluck('id');
         $reportIds = $this->reports->pluck('id');
         $liked = $viewer ? PostLike::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->all() : [];
         $confirmed = $viewer ? ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->all() : [];
         $networks = $this->socialAccounts->pluck('network')->all();
 
-        $supporters = $this->donations()->with('intent')->where('is_public', true)
+        $supporters = $this->donations()->with('intent.donor:id,name')->where('is_public', true)
             ->latest('occurred_at')->limit(8)->get()
-            ->map(fn (Donation $d) => ['name' => $d->publicName(), 'label' => $d->publicLabel()]);
+            ->map(fn (Donation $d) => ['name' => $d->publicName(), 'label' => $d->publicLabel()])->values()->all();
 
         return [
             'id' => $this->id,

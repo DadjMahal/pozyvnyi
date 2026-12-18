@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 class Report extends Model
 {
     protected $guarded = [];
+    /** зміни оновлюють soldiers.updated_at → публічний кеш сторінки інвалідується */
+    protected $touches = ['soldier'];
 
     protected function casts(): array
     {

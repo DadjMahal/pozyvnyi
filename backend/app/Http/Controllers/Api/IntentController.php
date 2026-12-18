@@ -28,7 +28,8 @@ class IntentController extends Controller
             'content_id' => 'nullable|integer',
             'utm' => 'nullable|array',
         ]);
-        $soldier = Soldier::where('slug', $data['soldier'])->where('status', 'verified')->firstOrFail();
+        // сторінки публічні одразу; верифікація добровільна і відображається в рейтингу довіри
+        $soldier = Soldier::where('slug', $data['soldier'])->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
         $intent = $service->create($soldier, $data, $r->user('sanctum'), $r);
         return response()->json($intent->toApi(), 201);
     }

@@ -11,7 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class, 'public.cache' => \App\Http\Middleware\PublicCache::class]);
         // гості з API: JSON 401 (Accept: application/json) або редірект на /join, але НІКОЛИ не route('login')
         $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => $request->expectsJson() ? null : '/join');
     })

@@ -16,11 +16,7 @@ export interface Goal {
 }
 export interface LinkItem { id: number; emoji?: string | null; title: string; url: string }
 export interface PostMedia { url: string; type: 'photo' | 'video' }
-export interface Post {
-  id: number; body: string; mediaType?: 'photo' | 'video' | null; mediaUrl?: string | null;
-  media?: PostMedia[];
-  likes: number; liked: boolean; createdAt: string;
-}
+export interface Post { id: number; body: string; media: PostMedia[]; likes: number; liked: boolean; createdAt: string }
 export interface SocialItem {
   id: number; network: Net; type: 'reel' | 'photo' | 'tweet'; caption?: string | null;
   coverUrl?: string | null; permalink?: string | null; embedUrl?: string | null; metric: number;
@@ -61,7 +57,12 @@ export interface Intent {
 }
 export interface User {
   id: number; name: string; role: 'donor' | 'soldier' | 'moderator' | 'admin'; email?: string | null; phone?: string | null;
-  needsRole?: boolean; // новачок після OAuth ще не обрав роль
-  soldier?: { id: number; slug: string; callsign: string; status: string; roleTitle?: string | null; front?: string | null } | null;
+  needsRole?: boolean; // роль ще не обрана (новий акаунт)
+  soldier?: { id: number; slug: string; callsign: string; status: string; roleTitle?: string | null; front?: string | null; avatarUrl?: string | null } | null;
 }
-export interface ChatMsg { id: number; mine: boolean; body: string; createdAt: string }
+
+// ---- чат ----
+export type Presence = 'here' | 'online' | 'offline';
+export interface ChatMsg { id: number; mine: boolean; body: string; createdAt: string; pending?: boolean; failed?: boolean; clientId?: string; error?: string }
+export interface ChatPeer { name: string; slug?: string | null; avatar?: string | null; presence: Presence }
+export interface ChatThreadItem { id: number; peer: ChatPeer; last: { body: string; mine: boolean } | null; at?: string | null; unread: number }

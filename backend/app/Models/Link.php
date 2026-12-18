@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 class Link extends Model
 {
     protected $guarded = [];
+    protected $touches = ['soldier'];
+
+    public function soldier() { return $this->belongsTo(Soldier::class); }
 
     public function toApi(): array
     {

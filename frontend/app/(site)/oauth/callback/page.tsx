@@ -28,8 +28,7 @@ export default function OAuthCallbackPage() {
         const me = await api<User>('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
         signIn(token, me);
         if (me.needsRole) { router.replace('/onboard'); return; } // новачок: спершу вибір ролі
-        // верифікація добровільна: одразу ведемо заповнювати профіль
-        router.replace(me.role === 'soldier' ? '/cabinet' : '/');
+        router.replace(me.soldier?.slug ? `/${me.soldier.slug}` : '/');
       } catch (e) {
         setErr((e as Error).message || 'Не вдалося підтвердити вхід');
       }
@@ -45,7 +44,7 @@ export default function OAuthCallbackPage() {
           <a className="btn pri" href="/join">Спробувати ще раз</a>
         </>
       ) : (
-        <p className="mu">Входимо…</p>
+        <div className="col" style={{ alignItems: 'center' }}><div className="spin" /><p className="mu">Входимо…</p></div>
       )}
     </div>
   );
