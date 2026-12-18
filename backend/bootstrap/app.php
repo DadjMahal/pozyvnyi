@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        // гості з API: JSON 401 (Accept: application/json) або редірект на /join, але НІКОЛИ не route('login')
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => $request->expectsJson() ? null : '/join');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // API без токена має відповідати 401 JSON, а не редіректити на неіснуючий route('login')
