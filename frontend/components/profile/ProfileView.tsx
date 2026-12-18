@@ -133,16 +133,12 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     );
   });
 
-  // обкладинка (cover) = фон сторінки: контент скролиться, фон стоїть на місці (fixed)
-  const pageStyle = {
-    ...themeStyle(s.design),
-    ...(s.coverUrl ? {
-      backgroundImage: `url(${s.coverUrl})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundAttachment: 'fixed',
-    } : {}),
-  };
+  // обкладинка (cover) = фон сторінки: контент скролиться, фон стоїть на місці (fixed).
+  // Важливо: один шорткат background — інакше React-diff «не бачить» змін і патерн затирає обкладинку
+  const baseStyle = themeStyle(s.design);
+  const pageStyle = s.coverUrl
+    ? { ...baseStyle, background: `var(--bg) url(${s.coverUrl}) center / cover no-repeat fixed` }
+    : baseStyle;
 
   return (
     <div className={`pg shape-${s.design.shape}`} style={pageStyle}>

@@ -85,7 +85,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
         <div className="card pad"><span className="mono">Фон</span>
           {me.coverUrl ? (
             <>
-              <p className="mu sm">Фон сторінки задано обкладинкою — патерн на неї не впливає і зараз не видно.</p>
+              <p className="mu sm">Фон сторінки задано обкладинкою, щоб повернути вибір стандартних фонів приберіть обкладинку.</p>
               <div style={{ height: 8 }} />
               <MediaCard me={me} kinds={['cover']} title="" compact onDone={() => onMedia?.()} />
             </>
