@@ -67,6 +67,8 @@ class AuthController extends Controller
     public function onboard(Request $r)
     {
         $user = $r->user();
+        abort_unless($user, 401);
+        /** @var App\Models\User $user */
         // idempotentно: старі акаунти з роллю просто позначаємо як пройшовших
         if ($user->onboarded_at !== null) {
             return ['user' => $user->load('soldier')->toApi()];
@@ -76,10 +78,10 @@ class AuthController extends Controller
             'callsign' => 'nullable|string|min:2|max:40',
             'role_title' => 'nullable|string|max:80',
         ]);
-        $data['role'] = $data['role'] ?? $user->role;
+        $role = $data['role'] ?? (string) $user->role;
 
-        $user->forceFill(['role' => $data['role'], 'onboarded_at' => now()])->save();
-        if ($data['role'] === 'soldier' && ! $user->soldier) {
+        $user->forceFill(['role' => $role, 'onboarded_at' => now()])->save();
+        if ($role === 'soldier' && ! $user->soldier) {
             $callsign = trim($data['callsign'] ?? '') ?: $user->name;
             Soldier::create([
                 'user_id' => $user->id, 'callsign' => $callsign, 'slug' => Slug::make($callsign),

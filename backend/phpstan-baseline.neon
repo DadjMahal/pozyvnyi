@@ -613,27 +613,45 @@ parameters:
 			path: app/Http/Controllers/Api/Admin/ModerationController.php
 
 		-
-			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
-			identifier: property.nonObject
+			message: '#^Access to property \$id on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Cannot access property \$name on App\\Models\\User\|null\.$#'
-			identifier: property.nonObject
+			message: '#^Access to property \$name on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Cannot access property \$onboarded_at on App\\Models\\User\|null\.$#'
-			identifier: property.nonObject
+			message: '#^Access to property \$onboarded_at on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Cannot access property \$soldier on App\\Models\\User\|null\.$#'
-			identifier: property.nonObject
+			message: '#^Access to property \$role on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
 			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to property \$soldier on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to method forceFill\(\) on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to method load\(\) on an unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 2
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
@@ -643,15 +661,27 @@ parameters:
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Cannot call method forceFill\(\) on App\\Models\\User\|null\.$#'
+			message: '#^Cannot call method load\(\) on App\\Models\\User\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Cannot call method load\(\) on App\\Models\\User\|null\.$#'
+			message: '#^Cannot call method save\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
@@ -685,9 +715,21 @@ parameters:
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
-			message: '#^Parameter \#1 \$callsign of static method App\\Support\\Slug\:\:make\(\) expects string, mixed given\.$#'
+			message: '#^PHPDoc tag @var for variable \$user contains unknown class App\\Http\\Controllers\\Api\\App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\User\|null given\.$#'
 			identifier: argument.type
 			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$callsign of static method App\\Support\\Slug\:\:make\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
 			path: app/Http/Controllers/Api/AuthController.php
 
 		-
@@ -3483,6 +3525,18 @@ parameters:
 		-
 			message: '#^Method App\\Models\\User\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Models/User.php
 
