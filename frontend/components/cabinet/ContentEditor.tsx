@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { money, pct } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
 import { useToast } from '@/lib/toast';
 import type { Me } from '@/lib/types';
 import EmojiPicker from '../EmojiPicker';
@@ -10,6 +11,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
   const toast = useToast();
   const [bio, setBio] = useState(me.bio ?? '');
   const [prof, setProf] = useState({ callsign: me.callsign ?? '', role_title: me.roleTitle ?? '', unit: me.unit ?? '' });
+  const { refresh } = useAuth();
   const [link, setLink] = useState({ emoji: '', title: '', url: '' });
   const [fun, setFun] = useState({ emoji: '', title: '', price: '', jar_id: '' });
   const [goal, setGoal] = useState({ title: '', description: '', target: '', urgent: false, jar_id: '' });
@@ -24,7 +26,7 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
         <label>Позивний<input value={prof.callsign} maxLength={40} onChange={(e) => setProf({ ...prof, callsign: e.target.value })} /></label>
         <label>Професія / спеціальність<input value={prof.role_title} maxLength={80} placeholder="напр. сапер, медик, зв'язківець" onChange={(e) => setProf({ ...prof, role_title: e.target.value })} /></label>
         <label>Напрямок (публічно)<input value={prof.unit} maxLength={80} placeholder="напр. Запорізький напрямок" onChange={(e) => setProf({ ...prof, unit: e.target.value })} /></label>
-        <button className="btn" onClick={() => run(() => api('/me/soldier', { method: 'PATCH', json: { callsign: prof.callsign, role_title: prof.role_title, unit_public: prof.unit } }), 'Збережено')}>Зберегти дані</button>
+        <button className="btn" onClick={() => run(async () => { await api('/me/soldier', { method: 'PATCH', json: { callsign: prof.callsign, role_title: prof.role_title, unit_public: prof.unit } }); await refresh(); }, 'Збережено')}>Зберегти дані</button>
         <label style={{ marginTop: 10 }}>Про себе
           <textarea rows={4} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
         </label>
