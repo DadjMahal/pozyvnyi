@@ -137,7 +137,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   const pageStyle = {
     ...themeStyle(s.design),
     ...(s.coverUrl ? {
-      backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.coverUrl})`,
+      backgroundImage: `url(${s.coverUrl})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundAttachment: 'fixed',

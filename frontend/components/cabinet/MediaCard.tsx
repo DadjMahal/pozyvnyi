@@ -51,7 +51,7 @@ export default function MediaCard({ me, onDone, kinds, title = 'Фото про�
 
   return (
     <div className="card pad" style={compact ? { border: 'none', padding: 0, background: 'transparent' } : undefined}>
-      {!compact && <span className="mono">{title}</span>}
+      {!compact && title ? <span className="mono">{title}</span> : null}
       <input ref={pick} type="file" accept="image/jpeg,image/png,image/webp" hidden
         onChange={(e) => {
           const f = e.target.files?.[0];

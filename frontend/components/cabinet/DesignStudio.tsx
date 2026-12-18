@@ -82,11 +82,20 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
             <button className={`chip ${d.accent ? '' : 'on'}`} onClick={() => set({ accent: '' })}>Як у палітрі</button>
           </div>
         </div>
-        <div className="card pad" style={me.coverUrl ? { opacity: .55 } : undefined}><span className="mono">Фон</span>
-          {me.coverUrl && <p className="mu xs">Активна обкладинка — вона і є фон сторінки. Видали її нижче, щоб повернути патерн.</p>}
-          <div className="bgs" style={me.coverUrl ? { pointerEvents: 'none' } : undefined}>{(Object.keys(BGS) as BgId[]).map((key) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>
-          <div style={{ height: 10 }} />
-          <MediaCard me={me} kinds={['cover']} title="Обкладинка (фон сторінки)" compact onDone={() => onMedia?.()} />
+        <div className="card pad"><span className="mono">Фон</span>
+          {me.coverUrl ? (
+            <>
+              <p className="mu sm">Фон сторінки задано обкладинкою — патерн на неї не впливає і зараз не видно.</p>
+              <div style={{ height: 8 }} />
+              <MediaCard me={me} kinds={['cover']} title="" compact onDone={() => onMedia?.()} />
+            </>
+          ) : (
+            <>
+              <div className="bgs">{(Object.keys(BGS) as BgId[]).map((key) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>
+              <div style={{ height: 10 }} />
+              <MediaCard me={me} kinds={['cover']} title="Або завантаж обкладинку (16:9) — вона стане фоном сторінки" compact onDone={() => onMedia?.()} />
+            </>
+          )}
         </div>
         <div className="card pad"><span className="mono">Типографіка</span>
           <div className="fonts">{(Object.keys(FONTS) as FontId[]).map((key) => <button key={key} className={`ft ${d.font === key ? 'on' : ''}`} onClick={() => set({ font: key })}><b style={{ fontFamily: FONTS[key].h, textTransform: FONTS[key].ht as 'none' }}>Аа {me.callsign}</b><span>{FONTS[key].n}</span></button>)}</div>
