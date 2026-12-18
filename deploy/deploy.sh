@@ -37,6 +37,7 @@ if [ "$CODE_CHANGED" = no ] && [ "$IMAGES_CHANGED" = no ] && [ -n "$NEW_BE" ]; t
 fi
 
 [ "$IMAGES_CHANGED" = yes ] && echo "$(date '+%F %T') нові образи — оновлюю"
+export APP_SHA=$(git rev-parse --short HEAD)
 docker compose -f $F up -d --remove-orphans
 docker compose -f $F exec -T backend php artisan migrate --force || true
 docker image prune -f > /dev/null 2>&1 || true
