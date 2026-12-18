@@ -37,9 +37,9 @@ class ProfileController extends Controller
             'role_title' => 'nullable|string|max:80',
             'unit_public' => 'nullable|string|max:80',
             'front' => 'nullable|string|max:80',
-            'callsign' => 'nullable|string|min:2|max:40',
+            'callsign' => 'sometimes|required|string|min:2|max:40',
         ]);
-        $this->currentSoldier()->update(array_filter($data, fn ($v) => $v !== null));
+        $this->currentSoldier()->update($data); // лише передані поля; порожнє значення очищає поле
         return response()->noContent();
     }
 
@@ -74,7 +74,7 @@ class ProfileController extends Controller
         return $this->currentSoldier()->latestVerification?->toApi();
     }
 
-    /** Аватарка (1:1), підложка аватарки (1:1) та обкладинка сторінки (4:1). Кроп робить клієнт на канвасі. */
+    /** Аватарка (1:1), підложка смужки адреси (4:1), обкладинка-фон (16:9), мініатюра для шерингу (1.9:1). Кроп робить клієнт. */
     public function uploadMedia(Request $r, string $kind)
     {
         abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover', 'share'], true), 404);
@@ -83,10 +83,10 @@ class ProfileController extends Controller
         ]);
         $s = $this->currentSoldier();
         $col = $kind.'_path';
-        // приберемо попередній файл
-        if ($old = $s->$col) Storage::disk('public')->delete($old);
+        $old = $s->$col;
         $path = app(MediaSanitizer::class)->clean($data['file'], "media/{$s->id}");
         $s->update([$col => $path]);
+        if ($old) Storage::disk('public')->delete($old); // старий файл прибираємо лише після успішної заміни
         return response()->json(['url' => Storage::disk('public')->url($path), 'kind' => $kind], 201);
     }
 

@@ -20,7 +20,7 @@ class IntentController extends Controller
             'target_type' => 'required|in:fun,goal,free',
             'target_id' => 'nullable|integer',
             'quantity' => 'nullable|integer|min:1|max:99',
-            'amount' => 'nullable|numeric|min:10|max:500000',
+            'amount' => 'nullable|required_unless:target_type,fun|numeric|min:10|max:500000',
             'message' => 'nullable|string|max:280',
             'donor_name' => 'nullable|string|max:60',
             'anonymous' => 'boolean',
@@ -28,7 +28,7 @@ class IntentController extends Controller
             'content_id' => 'nullable|integer',
             'utm' => 'nullable|array',
         ]);
-        // сторінки публічні одразу; верифікація добровільна і відображається в рейтингу довіри
+        // донатити можна будь-якому публічному профілю (верифікація добровільна, впливає на довіру)
         $soldier = Soldier::where('slug', $data['soldier'])->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
         $intent = $service->create($soldier, $data, $r->user('sanctum'), $r);
         return response()->json($intent->toApi(), 201);

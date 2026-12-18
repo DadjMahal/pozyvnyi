@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 /** Контент сторінки: смаколики, збори, посилання, пости, звіти */
 class ContentController extends Controller
 {
+    public function __construct(private MediaSanitizer $sanitizer) {}
+
     // ---- смаколики ----
     public function storeFun(Request $r)
     {
@@ -80,11 +82,11 @@ class ContentController extends Controller
     public function storePost(Request $r, OpsecFilter $opsec)
     {
         $d = $r->validate([
-            'body' => 'required|string|max:3000',
+            'body' => 'nullable|required_without:media|string|max:3000',
             'media' => 'nullable|array|max:6',
             'media.*' => 'file|mimetypes:image/jpeg,image/png,image/webp,video/mp4|max:51200',
         ]);
-        $opsec->assertClean($d['body']);
+        $opsec->assertClean($d['body'] ?? null);
         $s = $this->currentSoldier();
         $paths = []; $types = [];
         foreach ($r->file('media', []) as $file) {
@@ -93,7 +95,7 @@ class ContentController extends Controller
             $types[] = str_starts_with($file->getMimeType(), 'video') ? 'video' : 'photo';
         }
         $post = $s->posts()->create([
-            'body' => $d['body'],
+            'body' => $d['body'] ?? '',
             'media_path' => $paths[0] ?? null,
             'media_type' => $types[0] ?? null,
             'media_paths' => $paths ?: null,
@@ -110,7 +112,6 @@ class ContentController extends Controller
     }
 
     // ---- звіти ----
-    public function __construct(private MediaSanitizer $sanitizer) {}
 
     public function storeReport(Request $r, TrustScoreService $trust)
     {

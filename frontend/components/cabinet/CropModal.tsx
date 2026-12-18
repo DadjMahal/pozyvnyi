@@ -1,179 +1,145 @@
 'use client';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKE, type PointerEvent as RPE } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from '../Modal';
 
-/** Внутрішня роздільна здатність кадру. Кадр = результат: що в рамці, те й збережеться. */
-const W = 800;
+type View = { cx: number; cy: number; zoom: number; rot: number }; // центр у пікселях фото, зум від «вписано», поворот у чвертях
+const MAX_ZOOM = 5;
+const PREVIEW_W = 800; // логічна ширина канви: чітко і на retina
 
 /**
- * Кропер без залежностей.
- *  - Кадр = точна рамка результату (без «затемненої» області, яка б потрапляла у файл).
- *  - Драг, щипок (два пальці), колесо, слайдер і клавіші (стрілки, +/−, 0).
- *  - Попередження, якщо фото замале й результат розмиється.
- *  - Save чекає завершення аплоаду; помилка лишає кроп відкритим.
+ * Кропер без залежностей. Канва = рівно той кадр, що збережеться (превʼю і експорт малює одна функція).
+ * Керування: перетягування, коліщатко / щипок двома пальцями, слайдер, стрілки, поворот на 90°.
  */
-export default function CropModal({ file, aspect = 1, round = false, outW, outH, title, onCancel, onSave }: {
-  file: File; aspect?: number; round?: boolean; outW: number; outH: number; title: string;
-  onCancel: () => void; onSave: (blob: Blob) => Promise<void>;
+export default function CropModal({ file, aspect = 1, outW, outH, title, round = false, onCancel, onSave }: {
+  file: File; aspect?: number; outW: number; outH: number; title: string; round?: boolean;
+  onCancel: () => void; onSave: (blob: Blob) => Promise<unknown> | void;
 }) {
-  const H = Math.round(W / aspect);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [err, setErr] = useState('');
-  const [zoom, setZoom] = useState(1);
-  const [off, setOff] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
+  const [v, setV] = useState<View>({ cx: 0, cy: 0, zoom: 1, rot: 0 });
   const [busy, setBusy] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const pts = useRef(new Map<number, { x: number; y: number }>());
-  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
-  const zr = useRef(zoom); zr.current = zoom;
+  const W = PREVIEW_W, H = Math.round(PREVIEW_W / aspect);
 
-  const url = useMemo(() => URL.createObjectURL(file), [file]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
   useEffect(() => {
-    let alive = true;
+    const url = URL.createObjectURL(file);
     const i = new Image();
-    i.onload = () => alive && setImg(i);
-    i.onerror = () => alive && setErr('Не вдалося відкрити це зображення. Спробуйте інший файл.');
+    i.onload = () => { setImg(i); setV({ cx: i.naturalWidth / 2, cy: i.naturalHeight / 2, zoom: 1, rot: 0 }); };
+    i.onerror = () => setErr('Не вдалося відкрити це фото. Спробуйте JPG, PNG або WebP.');
     i.src = url;
-    return () => { alive = false; };
-  }, [url]);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
-  const fit = img ? Math.max(W / img.naturalWidth, H / img.naturalHeight) : 1;
+  /** Масштаб «вписано»: кадр повністю закритий фото (з урахуванням повороту) */
+  const fit = useCallback((w: number, h: number, rot: number) => {
+    if (!img) return 1;
+    const [iw, ih] = rot % 2 ? [img.naturalHeight, img.naturalWidth] : [img.naturalWidth, img.naturalHeight];
+    return Math.max(w / iw, h / ih);
+  }, [img]);
 
-  // межі: картинка не відходить від кадру (без порожніх країв)
-  const clampOff = (o: { x: number; y: number }, z: number) => {
-    if (!img) return o;
-    const s = fit * z;
-    const maxX = Math.max(0, (img.naturalWidth * s - W) / 2);
-    const maxY = Math.max(0, (img.naturalHeight * s - H) / 2);
-    return { x: Math.min(maxX, Math.max(-maxX, o.x)), y: Math.min(maxY, Math.max(-maxY, o.y)) };
-  };
-  const setZ = (z: number) => {
-    const nz = Math.min(4, Math.max(1, z));
-    setZoom(nz);
-    setOff((o) => clampOff(o, nz));
-  };
+  /** Тримаємо кадр у межах фото */
+  const clamp = useCallback((n: View): View => {
+    if (!img) return n;
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, n.zoom));
+    const s = fit(W, H, n.rot) * zoom;
+    const [hw, hh] = n.rot % 2 ? [H / 2 / s, W / 2 / s] : [W / 2 / s, H / 2 / s]; // половина видимої області в пікселях фото
+    const lim = (c: number, half: number, size: number) => Math.min(Math.max(c, half), Math.max(half, size - half));
+    return { ...n, zoom, cx: lim(n.cx, hw, img.naturalWidth), cy: lim(n.cy, hh, img.naturalHeight) };
+  }, [img, fit, W, H]);
 
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c || !img) return;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    const s = fit * zoom;
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+  const paint = useCallback((ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    if (!img) return;
+    const s = fit(w, h, v.rot) * v.zoom;
+    ctx.save();
     ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, w, h);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, (W - w) / 2 + off.x, (H - h) / 2 + off.y, w, h);
-  }, [img, fit, zoom, off, H]);
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((v.rot * Math.PI) / 2);
+    ctx.scale(s, s);
+    ctx.drawImage(img, -v.cx, -v.cy);
+    ctx.restore();
+  }, [img, v, fit]);
 
-  // колесо миші — нативний слухач, щоб можна було preventDefault
+  useEffect(() => { const ctx = canvas.current?.getContext('2d'); if (ctx) paint(ctx, W, H); }, [paint, W, H]);
+
+  /** Зсув у пікселях канви → зсув центру в пікселях фото */
+  const pan = useCallback((dx: number, dy: number) => setV((cur) => {
+    const s = fit(W, H, cur.rot) * cur.zoom;
+    const a = (-cur.rot * Math.PI) / 2, cos = Math.round(Math.cos(a)), sin = Math.round(Math.sin(a));
+    return clamp({ ...cur, cx: cur.cx - (dx * cos - dy * sin) / s, cy: cur.cy - (dx * sin + dy * cos) / s });
+  }), [fit, clamp, W, H]);
+  const zoomBy = useCallback((k: number) => setV((cur) => clamp({ ...cur, zoom: cur.zoom * k })), [clamp]);
+
+  // коліщатко: preventDefault працює лише з non-passive слухачем
   useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    const h = (e: WheelEvent) => { e.preventDefault(); setZ(zr.current * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
-    c.addEventListener('wheel', h, { passive: false });
-    return () => c.removeEventListener('wheel', h);
-  }, [img]); // eslint-disable-line react-hooks/exhaustive-deps
+    const el = canvas.current;
+    if (!el) return;
+    const h = (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0015)); };
+    el.addEventListener('wheel', h, { passive: false });
+    return () => el.removeEventListener('wheel', h);
+  }, [zoomBy]);
 
-  const onDown = (e: RPE<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.current.size === 2) {
-      const [a, b] = [...pts.current.values()];
-      pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: zr.current };
-    }
-    setDragging(true);
-  };
-  const onMove = (e: RPE<HTMLCanvasElement>) => {
+  const ratio = () => W / (canvas.current?.getBoundingClientRect().width || W); // екранні px → px канви
+  function onMove(e: React.PointerEvent) {
     const p = pts.current.get(e.pointerId);
     if (!p) return;
-    const k = W / e.currentTarget.getBoundingClientRect().width; // екранні px → px кадру
-    if (pts.current.size === 1) {
-      const dx = (e.clientX - p.x) * k, dy = (e.clientY - p.y) * k;
-      p.x = e.clientX; p.y = e.clientY;
-      setOff((o) => clampOff({ x: o.x + dx, y: o.y + dy }, zr.current));
-    } else if (pts.current.size === 2 && pinch.current) {
-      p.x = e.clientX; p.y = e.clientY;
-      const [a, b] = [...pts.current.values()];
-      setZ(pinch.current.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.current.dist);
-    }
-  };
-  const onUp = (e: RPE<HTMLCanvasElement>) => {
-    pts.current.delete(e.pointerId);
-    if (pts.current.size < 2) pinch.current = null;
-    if (pts.current.size === 0) setDragging(false);
-  };
-
-  const onKey = (e: RKE<HTMLCanvasElement>) => {
-    const step = 12;
-    const mv = (dx: number, dy: number) => { e.preventDefault(); setOff((o) => clampOff({ x: o.x + dx, y: o.y + dy }, zr.current)); };
-    switch (e.key) {
-      case 'ArrowLeft': return mv(-step, 0);
-      case 'ArrowRight': return mv(step, 0);
-      case 'ArrowUp': return mv(0, -step);
-      case 'ArrowDown': return mv(0, step);
-      case '+': case '=': e.preventDefault(); return setZ(zr.current * 1.15);
-      case '-': e.preventDefault(); return setZ(zr.current / 1.15);
-      case '0': e.preventDefault(); setZoom(1); setOff({ x: 0, y: 0 });
-    }
-  };
-
-  // скільки пікселів результату на піксель джерела; >1.5 — розмиття
-  const upscale = img ? fit * zoom * (outW / W) : 0;
-  const blurry = upscale > 1.5;
+    const all = [...pts.current.values()];
+    if (all.length === 2) { // щипок: зум за зміною відстані між пальцями
+      const other = all.find((x) => x !== p)!;
+      const before = Math.hypot(p.x - other.x, p.y - other.y), after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+      if (before > 0) zoomBy(after / before);
+    } else pan((e.clientX - p.x) * ratio(), (e.clientY - p.y) * ratio());
+    p.x = e.clientX; p.y = e.clientY;
+  }
+  const onUp = (e: React.PointerEvent) => { pts.current.delete(e.pointerId); if (!pts.current.size) setMoving(false); };
 
   async function save() {
-    if (!img || busy) return;
-    setBusy(true); setErr('');
+    if (!img) return;
+    setBusy(true);
     try {
       const out = document.createElement('canvas');
       out.width = outW; out.height = outH;
-      const ctx = out.getContext('2d');
-      if (!ctx) throw new Error('Браузер не підтримує обробку зображень');
-      const k = outW / W, s = fit * zoom * k;
-      const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, outW, outH);
-      ctx.drawImage(img, (outW - w) / 2 + off.x * k, (outH - h) / 2 + off.y * k, w, h);
+      paint(out.getContext('2d')!, outW, outH);
       const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.9));
-      if (!blob) throw new Error('Не вдалося підготувати зображення');
-      await onSave(blob);
-    } catch (e) {
-      setErr((e as Error).message || 'Не вдалося зберегти');
-    } finally {
-      setBusy(false);
-    }
+      if (blob) await onSave(blob);
+    } finally { setBusy(false); }
   }
 
+  // чи вистачає роздільності: скільки пікселів фото припадає на піксель результату
+  const soft = img ? fit(outW, outH, v.rot) * v.zoom > 1.5 : false;
+
   return (
-    <Modal title={title} onClose={busy ? () => {} : onCancel} wide>
-      <div className={`cropbox${round ? ' round' : ''}${dragging ? ' dragging' : ''}`} style={{ aspectRatio: String(aspect) }}>
-        {!img && !err && <span className="sk cropsk" aria-hidden />}
-        <canvas ref={canvas} width={W} height={H} tabIndex={0}
-          role="img" aria-label="Кадрування: тягніть, щоб змістити; щипок або колесо — масштаб; стрілки — рух"
-          style={{ opacity: img ? 1 : 0 }}
-          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey} />
-        <span className="crop-grid" aria-hidden />
-        <span className="crop-frame" aria-hidden />
-        {err && <div className="cropwarn" role="alert">{err}</div>}
+    <Modal title={title} onClose={busy ? () => {} : onCancel}>
+      {err ? <div className="err">{err}</div> : (
+        <div className={`crop ${moving ? 'moving' : ''} ${round ? 'round' : ''}`} style={{ aspectRatio: `${W} / ${H}` }}>
+          {!img && <span className="sk" style={{ position: 'absolute', inset: 0, height: 'auto' }} />}
+          <canvas ref={canvas} width={W} height={H} tabIndex={0} aria-label="Область кадрування: тягніть фото, щоб обрати ділянку"
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); setMoving(true); }}
+            onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+            onDoubleClick={() => setV((c) => clamp({ ...c, zoom: c.zoom > 1.01 ? 1 : 2 }))}
+            onKeyDown={(e) => {
+              const d = ({ ArrowLeft: [24, 0], ArrowRight: [-24, 0], ArrowUp: [0, 24], ArrowDown: [0, -24] } as Record<string, number[]>)[e.key];
+              if (d) { e.preventDefault(); pan(d[0], d[1]); } else if (e.key === '+' || e.key === '=') zoomBy(1.1); else if (e.key === '-') zoomBy(1 / 1.1);
+            }} />
+          <div className="crop-guide" />
+        </div>
+      )}
+      <div className="inl crop-ctl">
+        <button type="button" className="btn sm" onClick={() => zoomBy(1 / 1.25)} disabled={!img || v.zoom <= 1} aria-label="Зменшити">−</button>
+        <input type="range" min={1} max={MAX_ZOOM} step={0.01} value={v.zoom} disabled={!img} aria-label="Масштаб"
+          onChange={(e) => { const z = Number(e.target.value); setV((c) => clamp({ ...c, zoom: z })); }} />
+        <button type="button" className="btn sm" onClick={() => zoomBy(1.25)} disabled={!img || v.zoom >= MAX_ZOOM} aria-label="Збільшити">+</button>
+        <button type="button" className="btn sm" disabled={!img} title="Повернути на 90°" onClick={() => setV((c) => clamp({ ...c, rot: (c.rot + 1) % 4 }))}>⟳</button>
+        <button type="button" className="btn sm" disabled={!img} title="Скинути" onClick={() => img && setV({ cx: img.naturalWidth / 2, cy: img.naturalHeight / 2, zoom: 1, rot: 0 })}>↺</button>
       </div>
-      <div className="cropbar">
-        <button className="btn sm" onClick={() => setZ(zoom / 1.2)} disabled={!img || busy} aria-label="Віддалити">−</button>
-        <input type="range" min={1} max={4} step={0.01} value={zoom} disabled={!img || busy} aria-label="Масштаб"
-          onChange={(e) => setZ(Number(e.target.value))} />
-        <button className="btn sm" onClick={() => setZ(zoom * 1.2)} disabled={!img || busy} aria-label="Наблизити">+</button>
-        <button className="btn sm" onClick={() => { setZoom(1); setOff({ x: 0, y: 0 }); }} disabled={!img || busy} title="Вписати повністю" aria-label="Вписати повністю">⤢</button>
-      </div>
-      <p className="mu xs">{round ? 'Аватар показується колом. ' : ''}Тягніть фото, щоб обрати ділянку. Що в рамці — те й збережеться.</p>
-      {blurry && img && <p className="xs warnt">Фото замале для цього розміру, результат може розмитися. Краще завантажити більше.</p>}
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn" onClick={onCancel} disabled={busy}>Скасувати</button>
-        <button className={`btn pri grow${busy ? ' is-busy' : ''}`} disabled={!img || busy} onClick={save}>
-          {busy ? <><i className="spinner" />Завантажуємо…</> : 'Обрати'}
-        </button>
+      <p className="mu xs">Тягніть фото, щоб обрати ділянку; коліщатко або два пальці — масштаб. Збережеться рівно те, що в рамці{round ? ' (на сторінці аватар обрізається по колу)' : ''}.</p>
+      {soft && <p className="xs" style={{ color: 'var(--warn)' }}>⚠ Замало пікселів для такого збільшення — результат буде розмитим.</p>}
+      <div className="row">
+        <button className="btn" disabled={busy} onClick={onCancel}>Скасувати</button>
+        <button className={`btn pri ${busy ? 'busy' : ''}`} style={{ flex: 1 }} disabled={busy || !img} onClick={save}>{busy ? 'Зберігаємо…' : 'Зберегти'}</button>
       </div>
     </Modal>
   );

@@ -1,238 +1,132 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { ACCENTS, BGS, BLOCKS, FONTS, PRESETS, SHAPES, THEMES, accentOf, bgStyle } from '@/lib/theme';
+import { ACCENTS, BGS, BLOCKS, DEFAULT_DESIGN, FONTS, PRESETS, SHAPES, THEMES, accentOf, bgStyle } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
-import type { BgId, Design, FontId, Me, ShapeId, ThemeId } from '@/lib/types';
-import Modal from '../Modal';
+import type { BgId, BlockId, Design, FontId, Me, ShapeId, ThemeId } from '@/lib/types';
 import ProfileView from '../profile/ProfileView';
 import MediaCard from './MediaCard';
 
-const DEFAULT: Design = {
-  theme: 'olive', accent: '', bg: 'grid', font: 'modern', shape: 'square',
-  blocks: (['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'] as const).map((id) => ({ id, on: id !== 'ig' && id !== 'x' })),
-};
-type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
-const samePreset = (d: Design, p: Pick<Design, 'theme' | 'bg' | 'font' | 'shape'>) =>
-  d.theme === p.theme && d.bg === p.bg && d.font === p.font && d.shape === p.shape;
+const keys = <T extends string>(o: Record<T, unknown>) => Object.keys(o) as T[];
+const STATUS = { idle: '', saving: ' · зберігаємо…', saved: ' · збережено ✓', error: ' · не збережено ✕' } as const;
 
-/**
- * Дизайн-студія.
- *  - Джерело правди — `cur` (ref): усі зміни йдуть через `commit`, без застарілих замикань.
- *  - Автозбереження: debounce + послідовність (стара відповідь не перетирає нову), явний статус і «повторити».
- *  - Історія змін: «↶ Назад» і Ctrl/⌘+Z.
- *  - Блоки перетягуються пальцем і мишею (pointer events) або кнопками ↑↓.
- *  - Превʼю: праворуч на десктопі, шторкою на телефоні.
- */
-export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved: (d: Design) => void; onMedia?: () => void }) {
+export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved: (d: Design) => void; onMedia: () => unknown }) {
   const toast = useToast();
   const [d, setD] = useState<Design>(me.design);
-  const cur = useRef<Design>(me.design);
-  const hist = useRef<Design[]>([]);
-  const [canUndo, setCanUndo] = useState(false);
-  const [status, setStatus] = useState<SaveState>('saved');
-  const [pvOpen, setPvOpen] = useState(false);
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [overId, setOverId] = useState<string | null>(null);
-  const rows = useRef<Record<string, HTMLDivElement | null>>({});
-  const ptr = useRef<{ id: string } | null>(null);
+  const [drag, setDrag] = useState<BlockId | null>(null);
+  const [over, setOver] = useState<BlockId | null>(null);
+  const [status, setStatus] = useState<keyof typeof STATUS>('idle');
+  const [pv, setPv] = useState(false); // мобільний: превʼю на весь екран
+  const saved = useRef(JSON.stringify(me.design));
+  const latest = useRef(d);
   const seq = useRef(0);
-  const onSavedRef = useRef(onSaved);
-  onSavedRef.current = onSaved;
+  latest.current = d;
 
-  const commit = useCallback((next: Design, track = true) => {
-    if (track) { hist.current = [...hist.current.slice(-29), cur.current]; setCanUndo(true); }
-    cur.current = next;
-    setD(next);
-    setStatus('dirty');
-  }, []);
-  const set = useCallback((patch: Partial<Design>) => commit({ ...cur.current, ...patch }), [commit]);
-
-  const undo = useCallback(() => {
-    const prev = hist.current.pop();
-    setCanUndo(hist.current.length > 0);
-    if (prev) { cur.current = prev; setD(prev); setStatus('dirty'); }
-  }, []);
-
-  const save = useCallback(async (design: Design) => {
-    const my = ++seq.current;
-    setStatus('saving');
+  const save = useCallback(async (next: Design) => {
+    const n = ++seq.current, json = JSON.stringify(next);
     try {
-      await api('/me/design', { method: 'PUT', json: design });
-      if (my !== seq.current) return; // з'явилась новіша відповідь — її і чекаємо
-      onSavedRef.current(design);
-      setStatus(cur.current === design ? 'saved' : 'dirty');
-    } catch (e) {
-      if (my !== seq.current) return;
-      setStatus('error');
-      toast(`Не збережено: ${(e as Error).message}`, 'err');
-    }
-  }, [toast]);
+      await api('/me/design', { method: 'PUT', json: next, keepalive: true });
+      saved.current = json;
+      if (n === seq.current) { setStatus('saved'); onSaved(next); } // застарілі відповіді не перетирають новіший стан
+    } catch (e) { if (n === seq.current) { setStatus('error'); toast((e as Error).message); } }
+  }, [onSaved, toast]);
 
-  // debounce автозбереження
+  // автозбереження з паузою 500 мс; превʼю оновлюється миттєво
   useEffect(() => {
-    if (status !== 'dirty') return;
-    const t = setTimeout(() => save(cur.current), 450);
+    if (JSON.stringify(d) === saved.current) return;
+    setStatus('saving');
+    const t = setTimeout(() => save(d), 500);
     return () => clearTimeout(t);
-  }, [d, status, save]);
+  }, [d, save]);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  // пішли зі сторінки раніше, ніж спрацювала пауза — дозберігаємо останню версію
+  useEffect(() => () => { if (JSON.stringify(latest.current) !== saved.current) void saveRef.current(latest.current); }, []);
 
-  // Ctrl/⌘+Z поза полями вводу
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      const typing = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.isContentEditable;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
-    };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [undo]);
-
-  const reset = () => {
-    if (!window.confirm('Скинути стиль до стандартного? Повернути можна кнопкою «↶ Назад».')) return;
-    commit(DEFAULT);
-  };
-
-  const move = (i: number, dir: number) => {
-    const b = cur.current.blocks;
-    const j = i + dir;
-    if (j < 0 || j >= b.length) return;
-    const nb = [...b];
-    [nb[i], nb[j]] = [nb[j], nb[i]];
-    set({ blocks: nb });
-  };
-  const reorder = (id: string, toIndex: number) => {
-    const b = [...cur.current.blocks];
-    const from = b.findIndex((x) => x.id === id);
-    if (from < 0 || from === toIndex) return;
-    const [m] = b.splice(from, 1);
-    b.splice(toIndex, 0, m);
+  const set = (patch: Partial<Design>) => setD((x) => ({ ...x, ...patch }));
+  const reorder = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= d.blocks.length) return;
+    const b = [...d.blocks];
+    b.splice(to, 0, ...b.splice(from, 1));
     set({ blocks: b });
   };
+  const idx = (id: BlockId) => d.blocks.findIndex((x) => x.id === id);
 
-  // перетягування пальцем і мишею: міняємо місцями, коли вказівник перетнув середину сусіднього рядка
-  const onGripDown = (e: RPE<HTMLButtonElement>, id: string) => {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    ptr.current = { id };
-    setDragId(id);
-  };
-  const onGripMove = (e: RPE<HTMLButtonElement>) => {
-    const st = ptr.current;
-    if (!st) return;
-    const blocks = cur.current.blocks;
-    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-blk]');
-    const overKey = under?.dataset.blk;
-    if (!overKey || overKey === st.id || !under) return;
-    const from = blocks.findIndex((b) => b.id === st.id);
-    const to = blocks.findIndex((b) => b.id === overKey);
-    const r = under.getBoundingClientRect();
-    const past = to > from ? e.clientY > r.top + r.height / 2 : e.clientY < r.bottom - r.height / 2;
-    setOverId(overKey);
-    if (past) reorder(st.id, to);
-  };
-  const onGripEnd = () => { ptr.current = null; setDragId(null); setOverId(null); };
-
-  const activePreset = PRESETS.findIndex(([, p]) => samePreset(d, p) && !d.accent);
-  const t = THEMES[d.theme];
+  const t = THEMES[d.theme] ?? THEMES.olive;
   const ac = accentOf(d);
-  const previewSoldier = useMemo(() => ({ ...me, design: d }), [me, d]);
-
-  const statusView: Record<SaveState, [string, string]> = {
-    saved: ['✓', 'Збережено'], dirty: ['●', 'Є незбережені зміни'], saving: ['⟳', 'Зберігаємо…'], error: ['!', 'Не збережено'],
-  };
-  const [sIcon, sText] = statusView[status];
+  const preview = useMemo(() => ({ ...me, design: d }), [me, d]);
+  // блок увімкнено, але показувати нічого — підказуємо, чому його немає у превʼю
+  const empty: Partial<Record<BlockId, boolean>> = useMemo(() => {
+    const vis = me.social.filter((i) => !i.hidden);
+    return {
+      socials: me.followers.ig + me.followers.tt + me.followers.x === 0, fun: !me.fun.length, goals: !me.goals.length, links: !me.links.length,
+      supporters: !me.supporters.length, reports: !me.reports.length, feed: !me.posts.length && !vis.length,
+      reels: !vis.some((i) => i.type === 'reel'), ig: !vis.some((i) => i.network === 'ig'), x: !vis.some((i) => i.network === 'x'),
+    };
+  }, [me]);
 
   return (
-    <div className="dz">
+    <div className={`dz ${pv ? 'show-pv' : ''}`}>
       <div className="dz-ctl">
-        <div className="dz-bar" role="toolbar" aria-label="Дії зі стилем">
-          <span className={`dstat ${status}`} role="status" aria-live="polite"><i>{sIcon}</i>{sText}
-            {status === 'error' && <button className="lnkbtn" onClick={() => save(cur.current)}>повторити</button>}
-          </span>
-          <span className="grow" />
-          <button className="btn sm" onClick={undo} disabled={!canUndo} title="Скасувати останню зміну (Ctrl/⌘+Z)">↶ Назад</button>
-          <button className="btn sm" onClick={reset}>Скинути</button>
-        </div>
-
-        <MediaCard me={me} kinds={['avatar', 'backdrop']} title="Аватарка і підложка" onDone={() => onMedia?.()} />
-
-        <section className="card pad"><span className="mono">Готові стилі</span>
-          <div className="presets">{PRESETS.map(([n, p], i) => {
+        <MediaCard me={me} kinds={['avatar', 'backdrop', 'share']} title="Фото профілю" onDone={onMedia} />
+        <div className="card pad"><span className="mono">Готові стилі · один дотик</span>
+          <div className="presets">{PRESETS.map(([n, p]) => {
             const pt = THEMES[p.theme], f = FONTS[p.font];
-            const on = i === activePreset;
+            const on = !d.accent && d.theme === p.theme && d.bg === p.bg && d.font === p.font && d.shape === p.shape;
             return (
-              <button key={n} className={`pre ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => commit({ ...cur.current, ...p, accent: '' })}>
+              <button key={n} className={`pre ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => set({ ...p, accent: '' })}>
                 <div className="pz" style={bgStyle(pt, p.bg, pt.ac)}><b style={{ color: pt.tx, fontFamily: f.h, textTransform: f.ht as 'none' }}>{me.callsign}</b><i style={{ background: pt.ac, borderRadius: SHAPES[p.shape][1] }} /></div>
-                <span className="nm">{n}{on && ' ✓'}</span>
+                <span className="nm">{n}</span>
               </button>
             );
           })}</div>
-        </section>
-
-        <section className="card pad"><span className="mono">Палітра</span>
-          <div className="themes">{(Object.keys(THEMES) as ThemeId[]).map((key) => (
+        </div>
+        <div className="card pad"><span className="mono">Палітра</span>
+          <div className="themes">{keys(THEMES).map((key: ThemeId) => (
             <button key={key} className={`chipsw ${d.theme === key ? 'on' : ''}`} aria-pressed={d.theme === key} onClick={() => set({ theme: key })}>
               <span><i style={{ background: THEMES[key].bg }} /><i style={{ background: THEMES[key].p2 }} /><i style={{ background: THEMES[key].ac }} /></span>{THEMES[key].n}
             </button>
           ))}</div>
-        </section>
-
-        <section className="card pad"><span className="mono">Акцент</span>
+          <span className="mono">Акцентний колір</span>
           <div className="dots">
-            {ACCENTS.map((c) => <button key={c} className={`dot ${d.accent === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ accent: c })} title={c} aria-label={`Акцент ${c}`} aria-pressed={d.accent === c} />)}
-            <label className="pick" title="Свій колір" aria-label="Свій колір">+<input type="color" value={ac} onChange={(e) => set({ accent: e.target.value })} /></label>
-            <span className="mono hexlbl">{ac}</span>
             <button className={`chip ${d.accent ? '' : 'on'}`} onClick={() => set({ accent: '' })}>Як у палітрі</button>
+            {ACCENTS.map((c) => <button key={c} className={`dot ${d.accent === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ accent: c })} title={c} aria-label={`Акцент ${c}`} />)}
+            <label className={`pick ${d.accent && !ACCENTS.includes(d.accent) ? 'on' : ''}`} title="Свій колір" style={d.accent && !ACCENTS.includes(d.accent) ? { background: d.accent } : undefined}>+<input type="color" value={ac} onChange={(e) => set({ accent: e.target.value })} /></label>
           </div>
-        </section>
-
-        <section className="card pad"><span className="mono">Фон</span>
-          {me.coverUrl ? (
-            <p className="mu sm">Фон сторінки задано обкладинкою, щоб повернути вибір стандартних фонів приберіть обкладинку.</p>
-          ) : (
-            <div className="bgs">{(Object.keys(BGS) as BgId[]).map((key) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} aria-pressed={d.bg === key} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>
-          )}
-          <MediaCard me={me} kinds={['cover']} title="" compact onDone={() => onMedia?.()} />
-        </section>
-
-        <section className="card pad"><span className="mono">Шрифт</span>
-          <div className="fonts">{(Object.keys(FONTS) as FontId[]).map((key) => <button key={key} className={`ft ${d.font === key ? 'on' : ''}`} aria-pressed={d.font === key} onClick={() => set({ font: key })}><b style={{ fontFamily: FONTS[key].h, textTransform: FONTS[key].ht as 'none' }}>Аа {me.callsign}</b><span>{FONTS[key].n}</span></button>)}</div>
-        </section>
-
-        <section className="card pad"><span className="mono">Форма кнопок і карток</span>
-          <div className="seg">{(Object.keys(SHAPES) as ShapeId[]).map((key) => <button key={key} className={d.shape === key ? 'on' : ''} aria-pressed={d.shape === key} onClick={() => set({ shape: key })}>{SHAPES[key][0]}</button>)}</div>
-        </section>
-
-        <section className="card pad"><span className="mono">Блоки сторінки</span>
-          <p className="mu xs" style={{ margin: '4px 0 8px' }}>Перетягніть за ⋮⋮ (пальцем або мишею) або стрілками. 👁 — показати чи сховати.</p>
-          <div className="blklist">{d.blocks.map((b, i) => (
-            <div key={b.id} data-blk={b.id} ref={(el) => { rows.current[b.id] = el; }}
-              className={`blk ${b.on ? '' : 'off'} ${dragId === b.id ? 'drag' : ''} ${overId === b.id && dragId !== b.id ? 'over' : ''}`}>
-              <button type="button" className="grip" aria-label={`Перетягнути «${BLOCKS[b.id]}». Стрілки вгору і вниз пересувають`}
-                onPointerDown={(e) => onGripDown(e, b.id)} onPointerMove={onGripMove} onPointerUp={onGripEnd} onPointerCancel={onGripEnd} onLostPointerCapture={onGripEnd}
-                onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); } }}>⋮⋮</button>
-              <span className="grow sm">{BLOCKS[b.id]}</span>
-              <button type="button" aria-label="Вище" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-              <button type="button" aria-label="Нижче" onClick={() => move(i, 1)} disabled={i === d.blocks.length - 1}>↓</button>
-              <button type="button" aria-label={b.on ? 'Сховати блок' : 'Показати блок'} title={b.on ? 'Сховати' : 'Показати'}
-                onClick={() => set({ blocks: cur.current.blocks.map((x) => (x.id === b.id ? { ...x, on: !x.on } : x)) })}>{b.on ? '👁' : '＋'}</button>
+        </div>
+        <div className="card pad"><span className="mono">Фон сторінки</span>
+          {!me.coverUrl && <div className="bgs">{keys(BGS).map((key: BgId) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} aria-pressed={d.bg === key} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>}
+          <MediaCard me={me} kinds={['cover']} compact onDone={onMedia} />
+          <p className="mu xs">{me.coverUrl ? 'Фоном є обкладинка. Щоб повернути візерунки — видаліть її (✕).' : 'Або завантажте обкладинку — вона стане фоном замість візерунка.'}</p>
+        </div>
+        <div className="card pad"><span className="mono">Типографіка</span>
+          <div className="fonts">{keys(FONTS).map((key: FontId) => <button key={key} className={`ft ${d.font === key ? 'on' : ''}`} aria-pressed={d.font === key} onClick={() => set({ font: key })}><b style={{ fontFamily: FONTS[key].h, textTransform: FONTS[key].ht as 'none' }}>Аа {me.callsign}</b><span>{FONTS[key].n}</span></button>)}</div>
+          <span className="mono">Форма кнопок і карток</span>
+          <div className="seg">{keys(SHAPES).map((key: ShapeId) => <button key={key} className={d.shape === key ? 'on' : ''} onClick={() => set({ shape: key })}>{SHAPES[key][0]}</button>)}</div>
+        </div>
+        <div className="card pad"><span className="mono">Блоки сторінки · перетягніть або ↑↓</span>
+          <div>{d.blocks.map((b, i) => (
+            <div key={b.id} draggable
+              className={`blk ${b.on ? '' : 'off'} ${drag === b.id ? 'drag' : ''} ${over === b.id && drag !== b.id ? 'over' : ''}`}
+              onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; setDrag(b.id); }} onDragEnd={() => { setDrag(null); setOver(null); }}
+              onDragOver={(e) => { e.preventDefault(); setOver(b.id); }} onDrop={(e) => { e.preventDefault(); if (drag) reorder(idx(drag), i); setOver(null); }}>
+              <span className="grip" aria-hidden>⋮⋮</span>
+              <span className="grow sm">{BLOCKS[b.id]}{b.on && empty[b.id] && <span className="mu xs"> · поки порожній, на сторінці не видно</span>}</span>
+              <button onClick={() => reorder(i, i - 1)} disabled={i === 0} aria-label="Вище">↑</button>
+              <button onClick={() => reorder(i, i + 1)} disabled={i === d.blocks.length - 1} aria-label="Нижче">↓</button>
+              <button className={b.on ? 'eye on' : 'eye'} aria-pressed={b.on} title={b.on ? 'Сховати блок' : 'Показати блок'} onClick={() => set({ blocks: d.blocks.map((x) => (x.id === b.id ? { ...x, on: !x.on } : x)) })}>{b.on ? '👁' : '—'}</button>
             </div>
           ))}</div>
           <p className="mu xs">Шапка (аватар, позивний, кнопка «Написати») завжди зверху.</p>
-        </section>
+        </div>
+        <button className="btn" disabled={JSON.stringify(d) === JSON.stringify(DEFAULT_DESIGN)} onClick={() => window.confirm('Скинути дизайн до стандартного?') && setD(DEFAULT_DESIGN)}>Скинути до стандартного</button>
       </div>
-
-      <aside className="dz-pv" aria-label="Превʼю сторінки">
-        <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={previewSoldier} preview /></div></div>
-        <div className="mono c">Живе превʼю · {sText.toLowerCase()}</div>
-      </aside>
-
-      <button className="pv-fab btn pri" onClick={() => setPvOpen(true)}>👁 Превʼю</button>
-      {pvOpen && (
-        <Modal title="Превʼю сторінки" onClose={() => setPvOpen(false)} wide>
-          <div className="pvsheet"><ProfileView initial={previewSoldier} preview /></div>
-        </Modal>
-      )}
+      <div className="dz-pv">
+        <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={preview} preview /></div></div>
+        <div className="mono c" role="status">Живий перегляд{STATUS[status]}</div>
+        <button className="btn pv-close" onClick={() => setPv(false)}>← До налаштувань</button>
+      </div>
+      <button className="btn pri pv-open" onClick={() => setPv(true)}>👁 Перегляд{STATUS[status]}</button>
     </div>
   );
 }

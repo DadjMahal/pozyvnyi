@@ -10,30 +10,22 @@ use App\Models\PostLike;
 use App\Models\Report;
 use App\Models\ReportConfirmation;
 use App\Models\Soldier;
-use App\Models\User;
-use App\Services\ChatState;
 use App\Services\OpsecFilter;
 use App\Services\TrustScoreService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
-/** Лайки, підтвердження звітів, скарги, фідбек і чат (спільний для донатера й військового) */
+/** Дії донатера: лайки, підтвердження звітів, скарги, чат з військовим */
 class CommunityController extends Controller
 {
-    private const SSE_HEADERS = [
-        'Content-Type' => 'text/event-stream; charset=UTF-8',
-        'Cache-Control' => 'no-cache, private',
-        'X-Accel-Buffering' => 'no',
-    ];
-
     public function like(Request $r, Post $post)
     {
-        $uid = $r->user()->id;
-        $deleted = PostLike::where(['post_id' => $post->id, 'user_id' => $uid])->delete();
-        if ($deleted) $post->decrement('likes_count');
-        else { PostLike::create(['post_id' => $post->id, 'user_id' => $uid]); $post->increment('likes_count'); }
-        $post->touch(); // інвалідує публічний кеш сторінки
-        return ['liked' => ! $deleted, 'likes' => (int) $post->fresh()->likes_count];
+        $key = ['post_id' => $post->id, 'user_id' => $r->user()->id];
+        $liked = ! PostLike::where($key)->delete();
+        if ($liked) PostLike::firstOrCreate($key);
+        // лічильник рахуємо з таблиці — подвійний тап не «розʼїжджається»
+        $post->update(['likes_count' => $likes = PostLike::where('post_id', $post->id)->count()]);
+        return ['liked' => $liked, 'likes' => $likes];
     }
 
     public function confirmReport(Request $r, Report $report, TrustScoreService $trust)
@@ -41,10 +33,9 @@ class CommunityController extends Controller
         $created = ReportConfirmation::firstOrCreate(['report_id' => $report->id, 'user_id' => $r->user()->id])->wasRecentlyCreated;
         if ($created) {
             $report->increment('confirmations_count');
-            $report->touch();
             $trust->recalculate($report->soldier);
         }
-        return ['confirmations' => (int) $report->fresh()->confirmations_count, 'confirmed' => true];
+        return ['confirmations' => $report->fresh()->confirmations_count, 'confirmed' => true];
     }
 
     public function complain(Request $r)
@@ -66,193 +57,190 @@ class CommunityController extends Controller
         Complaint::create([
             'target_type' => 'feedback', 'reason' => 'other',
             'body' => (($d['contact'] ?? null) ? "[контакт: {$d['contact']}] " : '').$d['body'],
-            'reporter_id' => $r->user('sanctum')?->id,
+            'reporter_id' => $r->user()?->id,
         ]);
         return response()->json(['ok' => true], 201);
     }
 
-    // ================= ЧАТ =================
-    // Один набір ендпоінтів для обох учасників. Фішка: співрозмовник бачить текст ДО відправки.
+    // ---- чат: одна логіка для обох сторін (донатер ↔ військовий) ----
+    private const SSE = ['Content-Type' => 'text/event-stream; charset=UTF-8', 'Cache-Control' => 'no-cache, private', 'X-Accel-Buffering' => 'no'];
 
-    /** Усі мої треди (як донатер і як військовий) */
-    public function chats(Request $r)
+    /** Усі мої треди: де я донатер і (для військового) де пишуть мені */
+    public function threads(Request $r)
     {
-        $me = $r->user();
-        $soldierId = $me->soldier?->id;
-        return ChatThread::query()
-            ->where(fn ($q) => $q->where('user_id', $me->id)->when($soldierId, fn ($q) => $q->orWhere('soldier_id', $soldierId)))
-            ->with(['soldier:id,slug,callsign,user_id,avatar_path', 'user:id,name', 'lastMessage'])
-            ->withCount(['messages as unread' => fn ($q) => $q->where('sender_id', '!=', $me->id)->whereNull('read_at')])
+        $me = $r->user()->id;
+        return $this->myThreads($r)
+            ->with(['soldier:id,user_id,slug,callsign,avatar_path', 'user:id,name', 'lastMessage'])
+            ->withCount(['messages as unread' => fn ($q) => $q->where('sender_id', '!=', $me)->whereNull('read_at')])
             ->orderByDesc('last_message_at')->limit(100)->get()
-            ->map(fn (ChatThread $t) => $this->threadApi($t, $me->id))->values();
+            ->map(fn (ChatThread $t) => $this->summary($t, $me));
     }
 
-    /** Відкрити (або створити) тред з військовим за слагом — кнопка «Написати» */
+    /** Донатер відкриває (або створює) тред з військовим */
     public function open(Request $r, string $slug)
     {
+        // чат з будь-яким публічним військовим (draft теж — верифікація добровільна)
         $s = Soldier::where('slug', $slug)->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
         abort_if($s->user_id === $r->user()->id, 422, 'Це ваша сторінка');
         $t = ChatThread::firstOrCreate(['soldier_id' => $s->id, 'user_id' => $r->user()->id]);
-        return $this->threadApi($t->load(['soldier', 'user', 'lastMessage']), $r->user()->id);
+        return $this->summary($t->setRelation('soldier', $s), $r->user()->id);
     }
 
     public function messages(Request $r, ChatThread $thread)
     {
-        $me = $this->participant($r, $thread);
-        $before = (int) $r->query('before', 0);
-        $msgs = $thread->messages()->when($before, fn ($q) => $q->where('id', '<', $before))
-            ->latest('id')->limit(50)->get()->reverse()->values();
+        $me = $this->member($r, $thread);
         $this->markRead($thread, $me);
-        return [
-            'messages' => $msgs->map->toApi($me),
-            'seen' => $this->seenUpTo($thread, $me),
-            'hasMore' => $msgs->count() === 50,
-        ];
+        $before = (int) $r->query('before', 0);
+        $list = $thread->messages()->when($before, fn ($q) => $q->where('id', '<', $before))->latest('id')->limit(50)->get()->reverse()->values();
+        return ['messages' => $list->map->toApi($me), 'more' => $list->count() === 50, 'peerReadId' => $this->peerReadId($thread, $me)];
+    }
+
+    /**
+     * SSE-потік треду: нові повідомлення, позначки «прочитано» і живий драфт співрозмовника
+     * (фішка проєкту: адресат бачить текст ще ДО відправки — і те, як його стирають).
+     * Події шлемо лише при змінах; між ними — один запит у кеш на тік.
+     */
+    public function stream(Request $r, ChatThread $thread)
+    {
+        $me = $this->member($r, $thread);
+        $peer = $this->peerId($thread, $me);
+        $lastId = max(0, (int) $r->query('after', 0));
+        $verKey = "chat:v:{$thread->id}";
+        $draftKey = "chat:draft:{$thread->id}:{$peer}";
+
+        return response()->stream(function () use ($thread, $me, $lastId, $verKey, $draftKey) {
+            @set_time_limit(70);
+            $send = function (string $event, array $data) { echo "event: {$event}\ndata: ".json_encode($data, JSON_UNESCAPED_UNICODE)."\n\n"; };
+            $deadline = microtime(true) + 55; // 55с, далі клієнт перепідключається
+            $ver = false; $draft = false; $readId = -1; $tick = 0;
+            echo ": connected\n\n";
+            while (microtime(true) < $deadline && ! connection_aborted()) {
+                $c = Cache::many([$verKey, $draftKey]);
+                // у БД ходимо лише коли тред змінився (або раз на ~6с — страховка, якщо кеш не спільний)
+                if ($c[$verKey] !== $ver || $tick % 10 === 0) {
+                    $ver = $c[$verKey];
+                    foreach ($thread->messages()->where('id', '>', $lastId)->orderBy('id')->limit(50)->get() as $m) {
+                        $lastId = $m->id;
+                        $send('msg', $m->toApi($me));
+                    }
+                    $this->markRead($thread, $me); // потік відкритий = я читаю
+                    if (($p = $this->peerReadId($thread, $me)) !== $readId) $send('read', ['id' => $readId = $p]);
+                }
+                $d = $c[$draftKey] ?: ['text' => '', 'state' => 'idle'];
+                if ($d !== $draft) $send('draft', $draft = $d);
+                elseif ($tick % 20 === 19) echo ": ping\n\n";
+                @ob_flush(); flush();
+                $tick++;
+                usleep(600000);
+            }
+            $send('reconnect', []);
+            @ob_flush(); flush();
+        }, 200, self::SSE);
+    }
+
+    /** Живий драфт: текст + стан (typing | erasing | paused | erased). Порожній текст без erased = драфту немає. */
+    public function typing(Request $r, ChatThread $thread)
+    {
+        $me = $this->member($r, $thread);
+        $text = mb_substr((string) $r->input('draft', ''), 0, 300);
+        $state = in_array($r->input('state'), ['typing', 'erasing', 'paused', 'erased'], true) ? $r->input('state') : 'typing';
+        $key = "chat:draft:{$thread->id}:{$me}";
+        if ($text === '' && $state !== 'erased') Cache::forget($key);
+        else Cache::put($key, ['text' => $text, 'state' => $state], $state === 'erased' ? 4 : 10);
+        return response()->noContent();
     }
 
     public function send(Request $r, ChatThread $thread, OpsecFilter $opsec)
     {
-        $me = $this->participant($r, $thread);
-        $d = $r->validate(['body' => 'required|string|max:2000', 'client_id' => 'nullable|string|max:40']);
-        $body = trim($d['body']);
-        abort_if($body === '', 422, 'Порожнє повідомлення');
+        $me = $this->member($r, $thread);
+        $body = trim($r->validate(['body' => 'required|string|max:2000'])['body']);
         $opsec->assertClean($body);
         $msg = $thread->messages()->create(['sender_id' => $me, 'body' => $body]);
         $thread->update(['last_message_at' => now()]);
-        ChatState::clearDraft($thread->id, $me);
-        ChatState::bump($thread->id, $this->peerId($thread, $me));
-        return response()->json($msg->toApi($me) + ['clientId' => $d['client_id'] ?? null], 201);
+        Cache::forget("chat:draft:{$thread->id}:{$me}");
+        $this->bump($thread, $this->peerId($thread, $me));
+        return response()->json($msg->toApi($me), 201);
     }
 
-    /** Жива чернетка: адресат бачить, що ви пишете (і що стираєте) */
-    public function draft(Request $r, ChatThread $thread)
-    {
-        $me = $this->participant($r, $thread);
-        $text = (string) ($r->validate(['text' => 'nullable|string|max:2000'])['text'] ?? '');
-        ChatState::setDraft($thread->id, $me, $text);
-        ChatState::touch($me, $thread->id);
-        return response()->noContent();
-    }
-
-    /**
-     * SSE треду: msg · draft · presence · seen.
-     * Цикл читає лише кеш; БД — тільки коли змінилась версія треду. 25 с, далі клієнт перепідключається.
-     */
-    public function stream(Request $r, ChatThread $thread)
-    {
-        $me = $this->participant($r, $thread);
-        $peer = $this->peerId($thread, $me);
-        $after = max(0, (int) $r->query('after', 0));
-
-        return response()->stream(function () use ($thread, $me, $peer, $after) {
-            $lastId = $after; $ver = null; $draftKey = null; $presence = null; $seen = null; $tick = 0;
-            $deadline = microtime(true) + 25;
-            echo ": ok\n\n"; @ob_flush(); flush();
-            while (microtime(true) < $deadline && ! connection_aborted()) {
-                if ($tick % 8 === 0) ChatState::touch($me, $thread->id);
-                $v = ChatState::version($thread->id);
-                if ($v !== $ver) {
-                    $ver = $v;
-                    $new = ChatMessage::where('thread_id', $thread->id)->where('id', '>', $lastId)->orderBy('id')->limit(50)->get();
-                    foreach ($new as $m) { $lastId = $m->id; $this->emit('msg', $m->toApi($me)); }
-                    if ($new->contains(fn ($m) => $m->sender_id !== $me)) $this->markRead($thread, $me);
-                    $s = $this->seenUpTo($thread, $me);
-                    if ($s !== $seen) { $seen = $s; $this->emit('seen', ['id' => $s]); }
-                }
-                $d = ChatState::draft($thread->id, $peer);
-                $k = $d ? $d['at'].'|'.mb_strlen($d['t']) : '';
-                if ($k !== $draftKey) { $draftKey = $k; $this->emit('draft', ['text' => $d['t'] ?? '', 'at' => $d['at'] ?? 0]); }
-                $p = ChatState::presence($peer, $thread->id);
-                if ($p !== $presence) { $presence = $p; $this->emit('presence', ['state' => $p]); }
-                if (++$tick % 30 === 0) echo ": ping\n\n";
-                @ob_flush(); flush();
-                usleep(350000);
-            }
-            $this->emit('reconnect', []);
-            @ob_flush(); flush();
-        }, 200, self::SSE_HEADERS);
-    }
-
-    /** Глобальний SSE: лічильник непрочитаних (для чат-дока на будь-якій сторінці) */
+    /** Глобальний SSE: кількість непрочитаних для бейджа чат-дока. Шле подію лише при зміні. */
     public function notify(Request $r)
     {
-        $u = $r->user();
-        return response()->stream(function () use ($u) {
-            $last = null; $tick = 0;
-            $deadline = microtime(true) + 25;
-            echo ": ok\n\n"; @ob_flush(); flush();
+        $me = $r->user()->id;
+        $ids = $this->myThreads($r)->select('id');
+        return response()->stream(function () use ($me, $ids) {
+            @set_time_limit(70);
+            $deadline = microtime(true) + 55;
+            $ver = false; $unread = -1; $tick = 0;
+            echo ": connected\n\n";
             while (microtime(true) < $deadline && ! connection_aborted()) {
-                if ($tick % 4 === 0) ChatState::touch($u->id);
-                $v = ChatState::userVersion($u->id);
-                if ($v !== $last) {
-                    $last = $v;
-                    $q = $this->unreadQuery($u);
-                    $count = (clone $q)->count();
-                    $lastMsg = $count ? $q->latest('id')->first() : null;
-                    $this->emit('notify', [
-                        'unread' => $count,
-                        'last' => $lastMsg ? ['body' => mb_substr($lastMsg->body, 0, 90), 'thread' => $lastMsg->thread_id] : null,
-                    ]);
+                $v = Cache::get("chat:n:{$me}");
+                if ($v !== $ver || $tick % 8 === 0) {
+                    $ver = $v;
+                    $n = ChatMessage::whereIn('thread_id', clone $ids)->where('sender_id', '!=', $me)->whereNull('read_at')->count();
+                    if ($n !== $unread) echo "event: notify\ndata: ".json_encode(['unread' => $unread = $n])."\n\n";
                 }
-                if (++$tick % 12 === 0) echo ": ping\n\n";
+                if ($tick % 10 === 9) echo ": ping\n\n";
                 @ob_flush(); flush();
-                sleep(1);
+                $tick++;
+                usleep(1500000);
             }
-            $this->emit('reconnect', []);
-        }, 200, self::SSE_HEADERS);
+        }, 200, self::SSE);
     }
 
-    // ---- службові ----
-    private function participant(Request $r, ChatThread $t): int
+    private function myThreads(Request $r)
     {
-        $uid = $r->user()->id;
-        abort_unless($t->user_id === $uid || $t->soldier?->user_id === $uid, 404);
-        return $uid;
-    }
-
-    private function peerId(ChatThread $t, int $me): ?int
-    {
-        return $t->user_id === $me ? $t->soldier?->user_id : $t->user_id;
-    }
-
-    private function markRead(ChatThread $t, int $me): void
-    {
-        $n = $t->messages()->where('sender_id', '!=', $me)->whereNull('read_at')->update(['read_at' => now()]);
-        if ($n) ChatState::bump($t->id, $me, $this->peerId($t, $me));
-    }
-
-    /** Останнє моє повідомлення, яке співрозмовник уже прочитав */
-    private function seenUpTo(ChatThread $t, int $me): int
-    {
-        return (int) $t->messages()->where('sender_id', $me)->whereNotNull('read_at')->max('id');
-    }
-
-    private function unreadQuery(User $u)
-    {
+        $u = $r->user();
         $sid = $u->soldier?->id;
-        $threads = ChatThread::where('user_id', $u->id)->when($sid, fn ($q) => $q->orWhere('soldier_id', $sid))->select('id');
-        return ChatMessage::whereIn('thread_id', $threads)->where('sender_id', '!=', $u->id)->whereNull('read_at');
+        return ChatThread::where(fn ($q) => $q->where('user_id', $u->id)->when($sid, fn ($w) => $w->orWhere('soldier_id', $sid)));
     }
 
-    private function threadApi(ChatThread $t, int $me): array
+    /** Перевірка участі; повертає id поточного користувача */
+    private function member(Request $r, ChatThread $t): int
     {
-        $iAmDonor = $t->user_id === $me;
-        $s = $t->soldier;
-        $peer = $iAmDonor
-            ? ['name' => $s?->callsign ?? 'Військовий', 'slug' => $s?->slug, 'avatar' => $s?->avatar_path ? Storage::disk('public')->url($s->avatar_path) : null]
-            : ['name' => $t->user?->name ?? 'Донатер', 'slug' => null, 'avatar' => null];
-        $last = $t->lastMessage;
+        $me = $r->user()->id;
+        abort_unless($t->user_id === $me || $t->soldier?->user_id === $me, 404);
+        return $me;
+    }
+
+    private function peerId(ChatThread $t, int $me): int
+    {
+        return $t->user_id === $me ? (int) $t->soldier?->user_id : $t->user_id;
+    }
+
+    private function summary(ChatThread $t, int $me): array
+    {
+        $donor = $t->user_id === $me; // я — донатер у цьому треді, співрозмовник — військовий
+        $last = $t->relationLoaded('lastMessage') ? $t->lastMessage : null;
         return [
             'id' => $t->id,
-            'peer' => $peer + ['presence' => ChatState::presence($this->peerId($t, $me), $t->id)],
-            'last' => $last ? ['body' => mb_substr($last->body, 0, 120), 'mine' => $last->sender_id === $me] : null,
+            'title' => ($donor ? $t->soldier?->callsign : $t->user?->name) ?? 'Користувач',
+            'slug' => $donor ? $t->soldier?->slug : null,
+            'avatarUrl' => $donor ? $t->soldier?->mediaUrl('avatar') : null,
+            'last' => $last ? mb_substr($last->body, 0, 80) : null,
+            'lastMine' => $last?->sender_id === $me,
             'at' => $t->last_message_at,
             'unread' => (int) ($t->unread ?? 0),
         ];
     }
 
-    private function emit(string $event, array $data): void
+    private function markRead(ChatThread $t, int $me): void
     {
-        echo "event: $event\ndata: ".json_encode($data, JSON_UNESCAPED_UNICODE)."\n\n";
+        if ($t->messages()->where('sender_id', '!=', $me)->whereNull('read_at')->update(['read_at' => now()])) {
+            $this->bump($t, $me); // співрозмовник побачить ✓✓, мій бейдж — зменшиться
+        }
+    }
+
+    /** id мого останнього повідомлення, яке співрозмовник уже прочитав */
+    private function peerReadId(ChatThread $t, int $me): int
+    {
+        return (int) $t->messages()->where('sender_id', $me)->whereNotNull('read_at')->max('id');
+    }
+
+    /** Сигнал потокам: тред змінився (+ перерахувати бейдж користувача) */
+    private function bump(ChatThread $t, int $notifyUser): void
+    {
+        $v = (string) hrtime(true);
+        Cache::put("chat:v:{$t->id}", $v, 86400);
+        Cache::put("chat:n:{$notifyUser}", $v, 86400);
     }
 }

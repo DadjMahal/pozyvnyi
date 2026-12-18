@@ -13,6 +13,6 @@ class ChatMessage extends Model
 
     public function toApi(int $viewerId): array
     {
-        return ['id' => $this->id, 'mine' => $this->sender_id === $viewerId, 'body' => $this->body, 'createdAt' => $this->created_at];
+        return ['id' => $this->id, 'mine' => $this->sender_id === $viewerId, 'body' => $this->body, 'read' => $this->read_at !== null, 'createdAt' => $this->created_at];
     }
 }

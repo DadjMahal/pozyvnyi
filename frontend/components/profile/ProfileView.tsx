@@ -3,17 +3,19 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ago, ini, k, tlabel } from '@/lib/format';
-import { BT, SOC, themeStyle } from '@/lib/theme';
-import { useToast } from '@/lib/toast';
-import type { BlockId, Net, SocialItem, Soldier } from '@/lib/types';
+import { ago, copyText, ini, k, money, tlabel } from '@/lib/format';
+import { BT, NETS, SOC, themeStyle } from '@/lib/theme';
+import { useAction } from '@/lib/toast';
+import type { BlockId, Net, Post, SocialItem, Soldier } from '@/lib/types';
+import { openChat } from '@/lib/chat';
 import DonateModal, { type ContentRef, type DonateTarget } from '../DonateModal';
 import Modal from '../Modal';
 import { TrustBars, TrustRing, VBadge } from '../Trust';
-import { Img } from '../ui';
-import { PostComposer, ReportComposer } from './Composer';
-import OwnerChecklist from './OwnerChecklist';
+import { PostComposer, ReportComposer } from './Composers';
 import { GoalCard, Media, PostCard, ReportCard, SocialCard, typeLabel } from './parts';
+import FollowButton from '../FollowButton';
+import Announce from './Announce';
+import { Img } from '../ui';
 
 type ModalState =
   | { kind: 'donate'; target: DonateTarget; content?: ContentRef }
@@ -24,51 +26,54 @@ type ModalState =
 const pinSort = (a: { pinned?: boolean; at?: string | null }, b: { pinned?: boolean; at?: string | null }) =>
   Number(!!b.pinned) - Number(!!a.pinned) || new Date(b.at ?? 0).getTime() - new Date(a.at ?? 0).getTime();
 
-/** Сторінка військового: одна для гостя, донатера і власника (власник бачить керування прямо тут). */
-export default function ProfileView({ initial, preview = false, welcome = false }: { initial: Soldier; preview?: boolean; welcome?: boolean }) {
+export default function ProfileView({ initial, preview = false }: { initial: Soldier; preview?: boolean }) {
   const { user } = useAuth();
-  const toast = useToast();
+  const { busy, run, toast } = useAction();
   const [s, setS] = useState(initial);
   const [modal, setModal] = useState<ModalState>(null);
   const [ff, setFf] = useState<'all' | 'site' | Net>('all');
-  const [more, setMore] = useState(false);
-  const [fab, setFab] = useState(false);
+  const [lim, setLim] = useState(5);
+  const [mfab, setMfab] = useState(false);
 
   useEffect(() => setS(initial), [initial]);
-  const reload = useCallback(() => { api<Soldier>(`/soldiers/${initial.slug}`).then(setS).catch(() => {}); }, [initial.slug]);
-  useEffect(() => { if (!preview && user) reload(); }, [user, preview, reload]);
+  const reload = useCallback(() => api<Soldier>(`/soldiers/${initial.slug}`).then(setS).catch(() => {}), [initial.slug]);
+  // SSR віддає гостьову (кешовану) версію; авторизованому довантажуємо персональну: лайки, підтвердження
+  useEffect(() => { if (!preview && user) reload(); }, [user?.id, preview, reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const own = !preview && !!user?.soldier && user.soldier.slug === s.slug;
+  const own = user?.soldier?.slug === s.slug;
+  const mine = own && !preview;
+  // ?new=post|report — швидкий перехід із кабінету одразу у форму
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get('new');
+    if (mine && (want === 'post' || want === 'report')) {
+      setModal({ kind: want === 'post' ? 'wpost' : 'wreport' });
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [mine]);
+
   const vis = useMemo(() => s.social.filter((i) => !i.hidden), [s.social]);
-  const close = () => setModal(null);
   const thank = (content: ContentRef) => setModal({ kind: 'donate-pick', content });
+  const needAuth = () => toast('Увійдіть, щоб виконати дію');
+  const patchPost = (id: number, fn: (p: Post) => Post) => setS((x) => ({ ...x, posts: x.posts.map((p) => (p.id === id ? fn(p) : p)) }));
 
-  const needAuth = () => toast('Увійдіть, щоб виконати дію', 'info');
-  const openChat = () => {
-    if (!user) return needAuth();
-    window.dispatchEvent(new CustomEvent('pz:open-chat', { detail: { slug: s.slug } }));
-  };
-  const openInbox = () => window.dispatchEvent(new CustomEvent('pz:open-chat', { detail: {} }));
-
+  // лайк — оптимістично: відгук миттєвий, при помилці відкочуємо
   async function like(id: number) {
     if (!user) return needAuth();
-    const r = await api<{ liked: boolean; likes: number }>(`/posts/${id}/like`, { method: 'POST' });
-    setS((x) => ({ ...x, posts: x.posts.map((p) => (p.id === id ? { ...p, liked: r.liked, likes: r.likes } : p)) }));
+    const flip = (p: Post) => ({ ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) });
+    patchPost(id, flip);
+    try {
+      const r = await api<{ liked: boolean; likes: number }>(`/posts/${id}/like`, { method: 'POST' });
+      patchPost(id, (p) => ({ ...p, ...r }));
+    } catch (e) { patchPost(id, flip); toast((e as Error).message); }
   }
-  async function confirm(id: number) {
-    if (!user) return needAuth();
+  const confirm = (id: number) => (user ? run(`conf${id}`, async () => {
     const r = await api<{ confirmations: number }>(`/reports/${id}/confirm`, { method: 'POST' });
     setS((x) => ({ ...x, reports: x.reports.map((p) => (p.id === id ? { ...p, confirmed: true, confirmations: r.confirmations } : p)) }));
-    toast('Дякуємо! Ваше підтвердження враховано в рейтингу', 'ok');
-  }
-  async function removePost(id: number) {
-    if (!window.confirm('Видалити цей пост?')) return;
-    try { await api(`/me/posts/${id}`, { method: 'DELETE' }); toast('Пост видалено', 'ok'); reload(); }
-    catch (e) { toast((e as Error).message, 'err'); }
-  }
-  function share() {
+  }, 'Дякуємо! Ваше підтвердження враховано в рейтингу') : needAuth());
+  async function share() {
     const url = `${window.location.origin}/${s.slug}`;
-    navigator.clipboard?.writeText(url).then(() => toast('Посилання скопійовано', 'ok'), () => toast(url, 'info'));
+    if (navigator.share) { try { await navigator.share({ title: s.callsign, url }); } catch { /* скасовано */ } return; }
+    toast((await copyText(url)) ? 'Посилання скопійовано ✓' : url);
   }
 
   const tot = s.followers.ig + s.followers.tt + s.followers.x;
@@ -83,7 +88,7 @@ export default function ProfileView({ initial, preview = false, welcome = false 
     ),
     socials: () => tot > 0 && (
       <>
-        <div className="soc">{(['ig', 'tt', 'x'] as Net[]).map((n) => <button key={n} onClick={() => setModal({ kind: 'soc', net: n })}><span className="mono">{SOC[n].n}</span><b>{s.followers[n] ? k(s.followers[n]) : '—'}</b></button>)}</div>
+        <div className="soc">{NETS.map((n) => <button key={n} onClick={() => setModal({ kind: 'soc', net: n })}><span className="mono">{SOC[n].n}</span><b>{s.followers[n] ? k(s.followers[n]) : '—'}</b></button>)}</div>
         <div className="mono c" style={{ marginTop: 8 }}>Сукупна аудиторія · {k(tot)}</div>
       </>
     ),
@@ -92,7 +97,7 @@ export default function ProfileView({ initial, preview = false, welcome = false 
     ),
     goals: () => s.goals.length > 0 && s.goals.map((g) => <GoalCard key={g.id} g={g} onDonate={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g } })} />),
     reels: () => {
-      const r = vis.filter((i) => i.type === 'reel').sort(pinSort);
+      const r = vis.filter((i) => i.type === 'reel').sort((a, b) => pinSort({ pinned: a.pinned, at: a.publishedAt }, { pinned: b.pinned, at: b.publishedAt }));
       return r.length > 0 && <div className="reels">{r.map((i) => <Media key={i.id} i={i} mode="tile" onOpen={() => setModal({ kind: 'social', item: i })} />)}</div>;
     },
     links: () => s.links.length > 0 && s.links.map((l) => <a key={l.id} className="lnk" href={l.url} target="_blank" rel="noopener noreferrer"><span>{l.emoji || '🔗'}</span><b>{l.title}</b><span className="mu">↗</span></a>),
@@ -103,31 +108,26 @@ export default function ProfileView({ initial, preview = false, welcome = false 
     },
     x: () => {
       const r = vis.filter((i) => i.network === 'x').slice(0, 3);
-      return r.length > 0 && r.map((i) => <SocialCard key={i.id} i={i} onOpen={() => setModal({ kind: 'social', item: i })} />);
+      return r.length > 0 && r.map((i) => <SocialCard key={i.id} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} />);
     },
     feed: () => {
       if (!s.posts.length && !vis.length) return null;
-      const nets = (['ig', 'tt', 'x'] as Net[]).filter((n) => vis.some((i) => i.network === n));
+      const nets = NETS.filter((n) => vis.some((i) => i.network === n));
       const all = [
-        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as 'site' | Net, at: p.createdAt, pinned: false,
-          node: <PostCard key={`p${p.id}`} name={s.callsign} p={p} onLike={() => like(p.id)} onThank={() => thank({ type: 'post', id: p.id })} onDelete={own ? () => removePost(p.id) : undefined} /> })),
-        ...vis.map((i) => ({ key: `s${i.id}`, src: i.network as 'site' | Net, at: i.publishedAt, pinned: i.pinned,
-          node: <SocialCard key={`s${i.id}`} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
+        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onLike={() => like(p.id)} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => window.confirm('Видалити цей пост?') && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено') : undefined} /> })),
+        ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
       ].filter((x) => ff === 'all' || x.src === ff).sort(pinSort);
-      const lim = more ? 60 : 5;
       return (
         <>
-          <div className="chips" style={{ marginBottom: 10 }} role="tablist" aria-label="Фільтр стрічки">
-            {([['all', 'Усе'], ['site', 'На сайті'], ...nets.map((n) => [n, SOC[n].n])] as [typeof ff, string][]).map(([v, n]) => (
-              <button key={v} role="tab" aria-selected={ff === v} className={`chip ${ff === v ? 'on' : ''}`} onClick={() => { setFf(v); setMore(false); }}>{n}</button>
-            ))}
+          <div className="chips" style={{ marginBottom: 10 }}>
+            {([['all', 'Усе'], ['site', 'На сайті'], ...nets.map((n) => [n, SOC[n].n])] as [typeof ff, string][]).map(([v, n]) => <button key={v} className={`chip ${ff === v ? 'on' : ''}`} aria-pressed={ff === v} onClick={() => { setFf(v); setLim(5); }}>{n}</button>)}
           </div>
           {all.length ? all.slice(0, lim).map((x) => x.node) : <div className="card empty mu">Поки порожньо</div>}
-          {all.length > lim && <button className="btn wide" onClick={() => setMore(true)}>Показати ще {all.length - lim}</button>}
+          {all.length > lim && <button className="btn wide" onClick={() => setLim(lim + 10)}>Показати ще {Math.min(10, all.length - lim)} з {all.length - lim}</button>}
         </>
       );
     },
-    reports: () => s.reports.length > 0 && s.reports.map((r) => <ReportCard key={r.id} r={r} onConfirm={() => confirm(r.id)} />),
+    reports: () => s.reports.length > 0 && s.reports.map((r) => <ReportCard key={r.id} r={r} busy={busy === `conf${r.id}`} onConfirm={() => confirm(r.id)} />),
   };
 
   let n = 0;
@@ -145,18 +145,12 @@ export default function ProfileView({ initial, preview = false, welcome = false 
     );
   });
 
-  // обкладинка = фон сторінки; стандартні стилі фону знімаємо, щоб не перебивали її
-  const baseStyle = themeStyle(s.design);
-  const pageStyle = s.coverUrl
-    ? { ...baseStyle, background: `var(--bg) url(${s.coverUrl}) center / cover no-repeat ${preview ? 'scroll' : 'fixed'}`, backgroundSize: undefined, backgroundPosition: undefined, backgroundRepeat: undefined, backgroundAttachment: undefined, backgroundColor: undefined, backgroundImage: undefined }
-    : baseStyle;
-
   return (
-    <div className={`pg shape-${s.design.shape}`} style={pageStyle}>
+    <div className={`pg shape-${s.design.shape} ${s.coverUrl ? 'has-cover' : ''}`} style={themeStyle(s.design, s.coverUrl, preview)}>
       <div className="page">
-        <div className="cover tac" style={s.backdropUrl ? { backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.backdropUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
-          <span className="mono">pozyvnyi.ua/{s.slug}</span>
-          <button className="icon" onClick={share}>⧉ Поділитись</button>
+        {/* підложка (backdrop) = фон смужки з адресою і кнопкою «Поділитись» */}
+        <div className="cover tac" style={s.backdropUrl ? { backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${JSON.stringify(s.backdropUrl)})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+          <span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button>
         </div>
         <div className="head">
           <div className="avwrap">
@@ -167,67 +161,71 @@ export default function ProfileView({ initial, preview = false, welcome = false 
           {s.roleTitle ? <div className="mu sm">{s.roleTitle}</div> : null}
           {(s.front || s.unit) ? <div className="mono">◉ {s.front || s.unit}{s.since ? ` · з ${s.since}` : ''}</div> : null}
           {s.bio && <p className="bio">{s.bio}</p>}
-          {!preview && (
-            <div className="row wrapx ctas">
-              {own ? (<>
-                <button className="btn pri sm" onClick={() => setModal({ kind: 'wpost' })}>＋ Пост</button>
-                <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
-                <button className="btn sm" onClick={openInbox}>💬 Чати</button>
-                <Link className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</Link>
-              </>) : (
-                <button className="btn pri sm" onClick={openChat}>💬 Написати</button>
-              )}
-            </div>
-          )}
+          {!preview && <div className="mu xs">{s.platformFollowers ?? 0} стежать на ПОЗИВНОМУ</div>}
+          <div className="row wrapx" style={{ justifyContent: 'center', marginTop: 6 }}>
+            {!mine && !preview && <FollowButton soldier={s} onChange={(f, n) => setS((x) => ({ ...x, following: f, platformFollowers: n }))} />}
+            {mine && <>
+              <button className="btn pri sm" onClick={() => setModal({ kind: 'wpost' })}>＋ Пост</button>
+              <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
+              <Link className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</Link>
+              <button className="btn sm" onClick={() => openChat()}>💬 Чати</button>
+              <Link className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</Link>
+              <Link className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</Link>
+            </>}
+            {!own && <button className="btn pri sm" onClick={() => openChat(s.slug)}>💬 Написати</button>}
+            {!own && s.donate.enabled && <button className="btn sm" onClick={() => setModal({ kind: 'donate', target: { type: 'free' } })}>💛 Підтримати</button>}
+          </div>
         </div>
-
-        {own && <OwnerChecklist s={s} welcome={welcome} onPost={() => setModal({ kind: 'wpost' })} />}
-        {s.status !== 'verified' && !preview && <div className="alert" style={{ marginTop: 16 }}>◷ Профіль ще проходить верифікацію. Донатити можна, але рейтинг довіри поки низький.</div>}
+        {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? '◷ Профіль проходить верифікацію.' : '○ Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
+        {s.stream && !preview && <Announce a={s.stream} />}
         {rendered}
+
+        {mine && (
+          <>
+            <button className="mfab-toggle" onClick={() => setMfab(!mfab)} title="Додати контент" aria-expanded={mfab}>{mfab ? '✕' : '＋'}</button>
+            <div className={`mfab ${mfab ? 'open' : ''}`}>
+              <button className="btn pri" onClick={() => { setMfab(false); setModal({ kind: 'wpost' }); }}>＋ Пост</button>
+              <button className="btn" onClick={() => { setMfab(false); setModal({ kind: 'wreport' }); }}>📋 Звіт</button>
+            </div>
+          </>
+        )}
 
         <section>
           <div className="sh"><span className="mono">[ СТРІМИ ]</span><span className="mu sm">військові в live</span></div>
           <div className="card empty tac" style={{ padding: 26 }}>
             <div style={{ fontSize: 34 }}>🎥</div>
-            <b>Скоро</b>
-            <div className="mu sm">Стріми з фронту — у наступному релізі. Оверлей і QR уже є в <Link href="/streamkit/">Stream Kit</Link>.</div>
+            <b>Coming Soon</b>
+            <div className="mu sm">Стріми з фронту — плануємо на наступний реліз</div>
           </div>
         </section>
       </div>
 
-      {own && (
-        <div className="mfabwrap">
-          <div className={`mfab ${fab ? 'open' : ''}`}>
-            <button className="btn pri" onClick={() => { setFab(false); setModal({ kind: 'wpost' }); }}>＋ Пост</button>
-            <button className="btn" onClick={() => { setFab(false); setModal({ kind: 'wreport' }); }}>📋 Звіт</button>
-          </div>
-          <button className="mfab-toggle" aria-expanded={fab} aria-label="Додати контент" onClick={() => setFab(!fab)}>{fab ? '✕' : '＋'}</button>
-        </div>
-      )}
-
-      {modal?.kind === 'donate' && <DonateModal soldier={s} target={modal.target} content={modal.content} onClose={close} onDone={reload} />}
-      {modal?.kind === 'wpost' && <PostComposer s={s} onClose={close} onDone={reload} />}
-      {modal?.kind === 'wreport' && <ReportComposer s={s} onClose={close} onDone={reload} />}
+      {modal?.kind === 'donate' && <DonateModal soldier={s} target={modal.target} content={modal.content} onClose={() => setModal(null)} onDone={reload} />}
+      {modal?.kind === 'wpost' && <PostComposer s={s} onClose={() => setModal(null)} onDone={reload} />}
+      {modal?.kind === 'wreport' && <ReportComposer s={s} onClose={() => setModal(null)} onDone={reload} />}
       {modal?.kind === 'donate-pick' && (
-        <Modal title="Задонатити за контент" onClose={close}>
+        <Modal title="Задонатити за контент" onClose={() => setModal(null)}>
           <p className="mu sm">Оберіть, на що саме піде донат:</p>
           {s.goals.filter((g) => !g.closed).map((g) => (
-            <button key={`g${g.id}`} className="srow pick" onClick={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g }, content: modal.content })}>
-              <span className="grow"><b className="sm">🎯 {g.title}</b><span className="mu xs">{k(g.raised / 100)} з {k(g.target / 100)} ₴</span></span><span className="btn sm">Обрати</span>
+            <button key={g.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+              onClick={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g }, content: modal.content })}>
+              <span className="grow"><b className="sm">🎯 {g.title}</b><div className="mu xs">{money(g.raised)} з {money(g.target)}</div></span><span className="btn sm">Обрати</span>
             </button>
           ))}
           {s.fun.map((f) => (
-            <button key={`f${f.id}`} className="srow pick" onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f }, content: modal.content })}>
-              <span className="grow"><b className="sm">{f.emoji} {f.title}</b><span className="mu xs">₴{Math.round(f.price / 100)}</span></span><span className="btn sm">Обрати</span>
+            <button key={f.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+              onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f }, content: modal.content })}>
+              <span className="grow"><b className="sm">{f.emoji} {f.title}</b><div className="mu xs">{money(f.price)}</div></span><span className="btn sm">Обрати</span>
             </button>
           ))}
-          <button className="srow pick" onClick={() => setModal({ kind: 'donate', target: { type: 'free' }, content: modal.content })}>
-            <span className="grow"><b className="sm">💛 На вільні потреби</b><span className="mu xs">найпотрібніше підрозділу зараз</span></span><span className="btn sm">Обрати</span>
+          <button className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+            onClick={() => setModal({ kind: 'donate', target: { type: 'free' }, content: modal.content })}>
+            <span className="grow"><b className="sm">💛 На вільні потреби</b><div className="mu xs">туди, де зараз найпотрібніше</div></span><span className="btn sm">Обрати</span>
           </button>
         </Modal>
       )}
       {modal?.kind === 'trust' && (
-        <Modal title={`Рейтинг довіри · ${s.callsign}`} onClose={close}>
+        <Modal title={`Рейтинг довіри · ${s.callsign}`} onClose={() => setModal(null)}>
           <div className="row"><TrustRing v={s.trust.score} size={72} /><div><b>{tlabel(s.trust.score)}</b><div className="mu sm">Оновлюється на основі дій військового та спільноти</div></div></div>
           <TrustBars parts={s.trust.parts} />
           <div className="note">Рейтинг знижується, якщо збір закрито без звіту довше ніж 14 днів або спільнота надсилає обґрунтовані скарги.</div>
@@ -235,7 +233,7 @@ export default function ProfileView({ initial, preview = false, welcome = false 
         </Modal>
       )}
       {modal?.kind === 'soc' && (
-        <Modal title={SOC[modal.net].n} onClose={close}>
+        <Modal title={SOC[modal.net].n} onClose={() => setModal(null)}>
           {s.followers[modal.net] ? (
             <>
               <div className="row"><span className={`sbadge ${modal.net}`}>{SOC[modal.net].i}</span><div><b>{k(s.followers[modal.net])} підписників</b><div className="mu sm">✓ акаунт підтверджено через OAuth</div></div></div>
@@ -245,12 +243,12 @@ export default function ProfileView({ initial, preview = false, welcome = false 
         </Modal>
       )}
       {modal?.kind === 'social' && (
-        <Modal title={`${SOC[modal.item.network].n} · ${typeLabel(modal.item)}`} onClose={close} wide>
+        <Modal title={`${SOC[modal.item.network].n} · ${typeLabel(modal.item)}`} onClose={() => setModal(null)}>
           {modal.item.embedUrl && modal.item.type !== 'tweet'
-            ? <iframe className="embed" src={modal.item.embedUrl} allow="encrypted-media; fullscreen" title="Публікація" loading="lazy" />
+            ? <iframe className="embed" src={modal.item.embedUrl} allow="encrypted-media; fullscreen" loading="lazy" title={modal.item.caption ?? 'Публікація'} />
             : modal.item.type === 'tweet' ? <p style={{ fontSize: 18 }}>{modal.item.caption}</p>
             : <Media i={modal.item} mode="feed" onOpen={() => {}} />}
-          {modal.item.type !== 'tweet' && modal.item.caption && <p>{modal.item.caption}</p>}
+          {modal.item.type !== 'tweet' && <p>{modal.item.caption}</p>}
           <div className="pills"><span className="pill">{modal.item.type === 'reel' ? `▶ ${k(modal.item.metric)} переглядів` : `♡ ${k(modal.item.metric)}`}</span><span className="pill">{ago(modal.item.publishedAt)}</span></div>
           {s.fun[0] && <button className="btn pri wide" onClick={() => thank({ type: 'social', id: modal.item.id })}>{s.fun[0].emoji} Подякувати за контент · ₴{Math.round(s.fun[0].price / 100)}</button>}
           {modal.item.permalink && <a className="btn wide" href={modal.item.permalink} target="_blank" rel="noopener noreferrer">Відкрити в {SOC[modal.item.network].n} ↗</a>}

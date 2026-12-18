@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
-import type { BgId, BlockId, Design, FontId, ShapeId, ThemeId } from './types';
+import type { BgId, BlockId, Design, FontId, Net, ShapeId, ThemeId, TrustParts } from './types';
+
+export const NETS: Net[] = ['ig', 'tt', 'x'];
 
 type Theme = { n: string; bg: string; p1: string; p2: string; ln: string; ln2: string; tx: string; mu: string; ac: string; ol: string; on: string };
 export const THEMES: Record<ThemeId, Theme> = {
@@ -36,7 +38,7 @@ export const BT: Partial<Record<BlockId, [string, string]>> = {
   supporters: ['Хто вже підтримав', ''], ig: ['Instagram', ''], x: ['X / Twitter', ''], feed: ['Останні події', ''], reports: ['Звіти', 'куди пішли гроші'],
 };
 export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' }, fb: { n: 'Facebook', i: 'FB' } } as const;
-export const TP: [keyof import('./types').TrustParts, string, number, string][] = [
+export const TP: [keyof TrustParts, string, number, string][] = [
   ['v', 'Верифікація', 30, 'Селфі у військовій формі, перевірка модератором'],
   ['r', 'Звітність', 30, 'Збори, закриті звітом із чеками'],
   ['s', 'Швидкість звітів', 15, 'Звіт протягом 14 днів після закриття'],
@@ -53,36 +55,63 @@ export const onColor = (h: string) => {
   return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#111' : '#fff';
 };
 
-export function bgStyle(t: Theme, bg: BgId, ac: string): CSSProperties {
-  const b = t.bg;
+/**
+ * Фонові шари без кольору (колір — окремо, через --bg). Одна функція для свотчів, превʼю і сторінки:
+ * вони завжди виглядають однаково. Сторінка читає --pg-* у globals.css (без інлайн-шорткатів).
+ */
+export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?: string } {
   switch (bg) {
-    case 'grid': return { background: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px),${b}`, backgroundSize: '36px 36px' };
+    case 'grid': return { image: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px)`, size: '36px 36px' };
     case 'camo': return {
-      background: [
+      image: [
         `radial-gradient(ellipse 70px 42px at 20% 30%,${hexA(t.ol, 0.34)} 60%,transparent 62%)`,
         `radial-gradient(ellipse 52px 76px at 72% 58%,${hexA(t.ol, 0.26)} 60%,transparent 62%)`,
         `radial-gradient(ellipse 90px 34px at 42% 86%,${hexA(t.mu, 0.15)} 60%,transparent 62%)`,
         `radial-gradient(ellipse 44px 54px at 88% 14%,${hexA(t.ol, 0.3)} 60%,transparent 62%)`,
-        `radial-gradient(ellipse 60px 30px at 8% 72%,${hexA(t.mu, 0.13)} 60%,transparent 62%)`, b,
-      ].join(','), backgroundSize: '220px 220px',
+        `radial-gradient(ellipse 60px 30px at 8% 72%,${hexA(t.mu, 0.13)} 60%,transparent 62%)`,
+      ].join(','),
+      size: '220px 220px',
     };
-    case 'stripes': return { background: `repeating-linear-gradient(-45deg,${hexA(t.ol, 0.14)} 0 12px,transparent 12px 24px),${b}` };
-    case 'topo': return { background: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px),${b}` };
-    case 'glow': return { background: `radial-gradient(circle at 50% 0%,${hexA(ac, 0.22)},transparent 60%),${b}` };
-    default: return { background: b };
+    case 'stripes': return { image: `repeating-linear-gradient(-45deg,${hexA(t.ol, 0.14)} 0 12px,transparent 12px 24px)` };
+    case 'topo': return { image: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px)` };
+    case 'glow': return { image: `radial-gradient(circle at 50% 0%,${hexA(ac, 0.22)},transparent 60%)` };
+    default: return { image: 'none' };
   }
+}
+
+export function bgStyle(t: Theme, bg: BgId, ac: string): CSSProperties {
+  const p = bgParts(t, bg, ac);
+  return { backgroundColor: t.bg, backgroundImage: p.image, backgroundSize: p.size ?? 'auto', backgroundRepeat: 'repeat' };
 }
 
 export const accentOf = (d: Pick<Design, 'theme' | 'accent'>) => d.accent || (THEMES[d.theme] ?? THEMES.olive).ac;
 export const onOf = (d: Pick<Design, 'theme' | 'accent'>) => (d.accent ? onColor(d.accent) : (THEMES[d.theme] ?? THEMES.olive).on);
 
-export function themeStyle(d: Design): CSSProperties {
+/**
+ * Стиль сторінки профілю. Усе — CSS-змінні: фон (--pg-*) рахується в одному місці (globals.css).
+ * cover — URL обкладинки (замість шаблону). preview — превʼю в дизайн-студії: без fixed, щоб не розтягувалось на весь екран.
+ */
+export function themeStyle(d: Design, cover?: string | null, preview = false): CSSProperties {
   const t = THEMES[d.theme] ?? THEMES.olive;
   const f = FONTS[d.font] ?? FONTS.modern;
   const ac = accentOf(d);
+  const p = bgParts(t, d.bg, ac);
   const vars: Record<string, string> = {
     '--bg': t.bg, '--p1': t.p1, '--p2': t.p2, '--ln': t.ln, '--ln2': t.ln2, '--tx': t.tx, '--mu': t.mu, '--ac': ac, '--ol': t.ol,
     '--on': onOf(d), '--hf': f.h, '--ht': f.ht, '--hs': f.hs, '--r': (SHAPES[d.shape] ?? SHAPES.square)[1],
+    '--pg-image': p.image, '--pg-size': p.size ?? 'auto', '--pg-repeat': 'repeat', '--pg-pos': '0 0', '--pg-attach': 'scroll',
   };
-  return { ...(vars as CSSProperties), fontFamily: f.b, color: t.tx, ...bgStyle(t, d.bg, ac) };
+  if (cover) Object.assign(vars, {
+    '--cover': `url(${JSON.stringify(cover)})`,
+    '--pg-image': `url(${JSON.stringify(cover)})`, '--pg-size': 'cover', '--pg-repeat': 'no-repeat', '--pg-pos': 'center',
+    '--pg-attach': preview ? 'scroll' : 'fixed',
+  });
+  return { ...(vars as CSSProperties), fontFamily: f.b, color: t.tx };
 }
+
+const BLOCK_ORDER: BlockId[] = ['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'];
+/** Стандартний дизайн (дзеркало Soldier::defaultDesign на бекенді) */
+export const DEFAULT_DESIGN: Design = {
+  theme: 'olive', accent: '', bg: 'grid', font: 'modern', shape: 'square',
+  blocks: BLOCK_ORDER.map((id) => ({ id, on: id !== 'ig' && id !== 'x' })),
+};

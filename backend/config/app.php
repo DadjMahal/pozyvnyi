@@ -9,6 +9,7 @@ return [
     'fallback_locale' => 'en',
     'faker_locale' => 'uk_UA',
     'key' => env('APP_KEY'),
+    'sha' => env('APP_SHA', 'dev'),
     'cipher' => 'AES-256-CBC',
     'previous_keys' => [],
     'maintenance' => ['driver' => 'file'],

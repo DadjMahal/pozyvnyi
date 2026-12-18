@@ -7,6 +7,11 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\DonationFeedController;
 use App\Http\Controllers\Api\DonorController;
+use App\Http\Controllers\Api\FeedController;
+use App\Http\Controllers\Api\FollowController;
+use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\Me\StreamController;
+use App\Http\Controllers\Api\Me\UserProfileController;
 use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\IntentController;
 use App\Http\Controllers\Api\Me\ContentController;
@@ -19,12 +24,12 @@ use App\Http\Controllers\Webhooks\MonobankWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Публічне ----------
-// Cache-Control для анонімних GET: браузер/CDN не смикають API на кожен перехід
-Route::get('stats', [PublicController::class, 'stats'])->middleware('public.cache:60');
-Route::get('soldiers', [PublicController::class, 'soldiers'])->middleware('public.cache:30');
-Route::get('soldiers/{slug}', [PublicController::class, 'soldier'])->middleware('public.cache:15');
-Route::get('donations/recent', [DonationFeedController::class, 'recent'])->middleware('public.cache:10');
-Route::get('meta', [MetaController::class, 'index'])->middleware('public.cache:300');
+Route::get('stats', [PublicController::class, 'stats']);
+Route::get('soldiers', [PublicController::class, 'soldiers']);
+Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
+Route::get('donations/recent', [DonationFeedController::class, 'recent']);
+Route::get('meta', [MetaController::class, 'index']);
+Route::get('users/{slug}', [UserController::class, 'show'])->middleware('public.cache:30');
 Route::post('feedback', [CommunityController::class, 'feedback'])->middleware('throttle:6,1');
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
@@ -32,8 +37,7 @@ Route::get('intents/{code}', [IntentController::class, 'show']);
 Route::post('intents/{code}/opened', [IntentController::class, 'opened']);
 
 Route::middleware('throttle:auth')->group(function () {
-    // «Майже в 1 клік»: вхід або реєстрація однією формою (роль — на онбордингу)
-    Route::post('auth/quick', [AuthController::class, 'quick']);
+    Route::post('auth/register', [AuthController::class, 'register']);
     Route::post('auth/login', [AuthController::class, 'login']);
 });
 
@@ -60,17 +64,29 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('complaints', [CommunityController::class, 'complain']);
     Route::get('me/donor', [DonorController::class, 'index']);
 
-    // Чат: однакові ендпоінти для обох учасників треду
+    // стеження і стрічка (будь-яка роль: стежити можуть і військові, і донатери)
+    Route::post('soldiers/{slug}/follow', [FollowController::class, 'store'])->middleware('throttle:60,1');
+    Route::delete('soldiers/{slug}/follow', [FollowController::class, 'destroy'])->middleware('throttle:60,1');
+    Route::get('me/following', [FollowController::class, 'mine']);
+    Route::get('me/feed', [FeedController::class, 'index']);
+
+    // особистий профіль акаунта (донатер і військовий)
+    Route::get('me/profile', [UserProfileController::class, 'show']);
+    Route::patch('me/profile', [UserProfileController::class, 'update']);
+    Route::post('me/avatar', [UserProfileController::class, 'uploadAvatar']);
+    Route::delete('me/avatar', [UserProfileController::class, 'deleteAvatar']);
+
+    // чат: однакові маршрути для донатера і військового
     Route::get('notify', [CommunityController::class, 'notify']);
-    Route::get('chats', [CommunityController::class, 'chats']);
-    Route::post('chats/open/{slug}', [CommunityController::class, 'open']);
-    Route::get('chats/{thread}/messages', [CommunityController::class, 'messages'])->whereNumber('thread');
-    Route::get('chats/{thread}/stream', [CommunityController::class, 'stream'])->whereNumber('thread');
-    Route::post('chats/{thread}/draft', [CommunityController::class, 'draft'])->whereNumber('thread')->middleware('throttle:typing');
-    Route::post('chats/{thread}/messages', [CommunityController::class, 'send'])->whereNumber('thread')->middleware('throttle:chat');
+    Route::get('threads', [CommunityController::class, 'threads']);
+    Route::post('chats/{slug}', [CommunityController::class, 'open']);
+    Route::get('threads/{thread}/messages', [CommunityController::class, 'messages']);
+    Route::get('threads/{thread}/stream', [CommunityController::class, 'stream']);
+    Route::post('threads/{thread}/typing', [CommunityController::class, 'typing'])->middleware('throttle:240,1');
+    Route::post('threads/{thread}/messages', [CommunityController::class, 'send'])->middleware('throttle:chat');
 
     // ---------- Кабінет військового ----------
-    Route::prefix('me')->middleware('role:soldier')->group(function () {
+    Route::prefix('me')->middleware(['role:soldier', 'bust'])->group(function () {
         Route::get('soldier', [ProfileController::class, 'show']);
         Route::patch('soldier', [ProfileController::class, 'update']);
         Route::put('design', [ProfileController::class, 'design']);
@@ -80,6 +96,10 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
         Route::post('verification', [ProfileController::class, 'submitVerification']);
         Route::get('stats', [ProfileController::class, 'stats']);
         Route::get('donations', [ProfileController::class, 'donations']);
+
+        // анонс стріму
+        Route::put('stream', [StreamController::class, 'update']);
+        Route::delete('stream', [StreamController::class, 'destroy']);
 
         Route::post('fun-items', [ContentController::class, 'storeFun']);
         Route::delete('fun-items/{item}', [ContentController::class, 'destroyFun']);
@@ -106,7 +126,6 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
         Route::patch('social/{network}', [SocialController::class, 'updateAccount']);
         Route::delete('social/{network}', [SocialController::class, 'disconnect']);
         Route::patch('social-items/{item}', [SocialController::class, 'updateItem']);
-
     });
 
     // ---------- Адмінка ----------

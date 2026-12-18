@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { money, pct } from '@/lib/format';
+import { copyText, money, pct } from '@/lib/format';
 import type { FunItem, Goal, Intent, Soldier } from '@/lib/types';
 import Modal from './Modal';
 
@@ -64,8 +64,8 @@ export default function DonateModal({ soldier, target, content, onClose, onDone 
     }
   }
 
-  function copy(text: string) {
-    navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
+  async function copy(text: string) {
+    if (await copyText(text)) setCopied(true);
   }
 
   function opened() {

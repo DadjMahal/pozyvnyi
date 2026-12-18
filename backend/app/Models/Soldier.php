@@ -3,6 +3,7 @@ namespace App\Models;
 
 use App\Services\TrustScoreService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class Soldier extends Model
@@ -17,7 +18,23 @@ class Soldier extends Model
             'design' => 'array',
             'followers' => 'array',
             'verified_at' => 'datetime',
+            'stream_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // будь-яка зміна профілю (дизайн, медіа, довіра) скидає кеш публічної сторінки
+        static::saved(fn (Soldier $s) => $s->forgetPublic());
+    }
+
+    public function forgetPublic(): void { Cache::forget("public:soldier:{$this->slug}"); }
+
+    /** Публічний URL медіа: avatar | backdrop | cover | share */
+    public function mediaUrl(string $kind): ?string
+    {
+        $path = $this->{$kind.'_path'};
+        return $path ? Storage::disk('public')->url($path) : null;
     }
 
     public static function defaultDesign(): array
@@ -43,6 +60,7 @@ class Soldier extends Model
     public function donations() { return $this->hasMany(Donation::class); }
     public function intents() { return $this->hasMany(DonationIntent::class); }
     public function threads() { return $this->hasMany(ChatThread::class); }
+    public function follows() { return $this->hasMany(Follow::class); }
 
     public function primaryJar(): ?Jar
     {
@@ -54,6 +72,13 @@ class Soldier extends Model
 
     public function followersSafe(): array { return array_merge(['ig' => 0, 'tt' => 0, 'x' => 0, 'fb' => 0], $this->followers ?? []); }
 
+    /** Анонс стріму, поки він актуальний (до 6 год після початку). null — анонсу немає. */
+    public function streamAnnouncement(): ?array
+    {
+        if (! $this->stream_at || $this->stream_at->lt(now()->subHours(6))) return null;
+        return ['title' => $this->stream_title, 'at' => $this->stream_at->toIso8601String(), 'platform' => $this->stream_platform, 'url' => $this->stream_url];
+    }
+
     /** Коротка картка для каталогу */
     public function toCard(): array
     {
@@ -61,7 +86,7 @@ class Soldier extends Model
         return [
             'slug' => $this->slug,
             'callsign' => $this->callsign,
-            'avatarUrl' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
+            'avatarUrl' => $this->mediaUrl('avatar'),
             'roleTitle' => $this->role_title,
             'front' => $this->front,
             'status' => $this->status,
@@ -70,32 +95,15 @@ class Soldier extends Model
             'theme' => $this->design['theme'] ?? 'olive',
             'followers' => $this->followersSafe(),
             'networks' => $this->socialAccounts->pluck('network')->values(),
-            'reportsCount' => $this->reports_count ?? $this->reports()->count(),
+            'reportsCount' => $this->reports_count ?? $this->reports()->where('status', 'published')->count(),
             'goal' => $goal?->toApi(),
         ];
-    }
-
-    /** Накладає персональні прапорці (лайкнув / підтвердив) на кешовану публічну сторінку */
-    public function withViewerFlags(array $page, User $viewer): array
-    {
-        $postIds = collect($page['posts'])->pluck('id');
-        $reportIds = collect($page['reports'])->pluck('id');
-        $liked = PostLike::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->flip();
-        $confirmed = ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->flip();
-        $page['posts'] = collect($page['posts'])->map(fn ($p) => ['liked' => $liked->has($p['id'])] + $p)->values();
-        $page['reports'] = collect($page['reports'])->map(fn ($r) => ['confirmed' => $confirmed->has($r['id'])] + $r)->values();
-        return $page;
     }
 
     /** Повна публічна сторінка. $owner=true — для кабінету (включно з прихованим контентом) */
     public function toPublic(?User $viewer = null, bool $owner = false): array
     {
-        $this->loadMissing([
-            'funItems', 'goals', 'links', 'reports.files', 'socialAccounts', 'jars', 'monoConnection',
-            // стрічка: останні 30 постів і 60 публікацій соцмереж — сторінка не росте безмежно
-            'posts' => fn ($q) => $q->limit(30),
-            'socialItems' => fn ($q) => $q->latest('published_at')->limit(60),
-        ]);
+        $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems', 'socialAccounts', 'jars', 'monoConnection']);
         $postIds = $this->posts->pluck('id');
         $reportIds = $this->reports->pluck('id');
         $liked = $viewer ? PostLike::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->all() : [];
@@ -104,7 +112,7 @@ class Soldier extends Model
 
         $supporters = $this->donations()->with('intent.donor:id,name')->where('is_public', true)
             ->latest('occurred_at')->limit(8)->get()
-            ->map(fn (Donation $d) => ['name' => $d->publicName(), 'label' => $d->publicLabel()])->values()->all();
+            ->map(fn (Donation $d) => ['name' => $d->publicName(), 'label' => $d->publicLabel(), 'at' => $d->occurred_at?->toIso8601String()]);
 
         return [
             'id' => $this->id,
@@ -123,10 +131,13 @@ class Soldier extends Model
                 'confirmations' => (int) $this->reports->sum('confirmations_count'),
             ],
             'followers' => $this->followersSafe(),
-            'avatarUrl' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
-            'backdropUrl' => $this->backdrop_path ? Storage::disk('public')->url($this->backdrop_path) : null,
-            'coverUrl' => $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null,
-            'shareUrl' => $this->share_path ? Storage::disk('public')->url($this->share_path) : null,
+            'avatarUrl' => $this->mediaUrl('avatar'),
+            'backdropUrl' => $this->mediaUrl('backdrop'),
+            'coverUrl' => $this->mediaUrl('cover'),
+            'shareUrl' => $this->mediaUrl('share'),
+            'platformFollowers' => $this->follows()->count(),
+            'following' => $viewer ? Follow::where('user_id', $viewer->id)->where('soldier_id', $this->id)->exists() : false,
+            'stream' => $this->streamAnnouncement(),
             'design' => $this->design ?? self::defaultDesign(),
             'links' => $this->links->map->toApi()->values(),
             'fun' => $this->funItems->map->toApi()->values(),

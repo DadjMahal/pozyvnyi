@@ -1,22 +1,23 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
 
-/** Модалка: на мобільних — шторка знизу; Esc і клік по фону закривають; фокус і скрол сторінки керовані */
-export default function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export default function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const sheet = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
     const h = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
     window.addEventListener('keydown', h);
-    document.body.classList.add('modal-open');
-    sheet.current?.querySelector<HTMLElement>('input,textarea,select,button:not(.x)')?.focus({ preventScroll: true });
-    return () => { window.removeEventListener('keydown', h); document.body.classList.remove('modal-open'); prev?.focus?.(); };
+    // сторінка під модалкою не скролиться; фокус — у вікно (Esc і Tab працюють одразу)
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    sheet.current?.focus();
+    return () => { window.removeEventListener('keydown', h); document.body.style.overflow = prev; };
   }, []);
   return (
+    // mousedown, а не click: виділення тексту з відпусканням поза вікном його не закриває
     <div className="ov" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={sheet} className={`sheet${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={sheet}>
         <div className="mh"><span className="mono">{title}</span><button className="x" onClick={onClose} aria-label="Закрити">✕</button></div>
         {children}
       </div>

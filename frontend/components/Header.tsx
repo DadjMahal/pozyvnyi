@@ -1,30 +1,33 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
-import { ini } from '@/lib/format';
 
 export default function Header() {
   const { user, ready, signOut } = useAuth();
   const path = usePathname();
   const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  const on = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? 'on' : '');
   const mine = user?.soldier?.slug;
-  const on = (p: string) => (p === '/' ? path === '/' : path.startsWith(p)) ? 'on' : '';
   return (
     <header className="top">
-      <Link className="logo" href={mine ? `/${mine}` : '/'} aria-label="ПОЗИВНИЙ — на головну"><i /><span>ПОЗИВНИЙ</span></Link>
-      <nav aria-label="Основна навігація">
-        <Link className={on('/')} href="/"><span className="nico">🧭</span><span className="ntx">Огляд</span></Link>
-        <Link className={on('/trust')} href="/trust"><span className="nico">🛡</span><span className="ntx">Довіра</span></Link>
-        {!ready ? <span className="sk" style={{ width: 70, height: 28 }} /> : user ? (
+      <Link className="logo" href="/"><i />ПОЗИВНИЙ</Link>
+      <nav>
+        <Link className={`${on('/')} hide-s`} href="/">Огляд</Link>
+        {user && <Link className={on('/feed')} href="/feed">Стрічка</Link>}
+        <Link className={on('/trust')} href="/trust">Довіра</Link>
+        {user ? (
           <>
-            <Link className={on('/cabinet')} href="/cabinet"><span className="nico">⚙</span><span className="ntx">{user.role === 'soldier' ? 'Кабінет' : 'Мої донати'}</span></Link>
-            {mine && <Link className={`hav ${path === `/${mine}` ? 'on' : ''}`} href={`/${mine}`} title="Моя сторінка">{user.soldier?.avatarUrl ? <img src={user.soldier.avatarUrl} alt="" /> : ini(user.soldier?.callsign ?? user.name)}</Link>}
-            <button className="ghost" title="Вийти" aria-label="Вийти" onClick={async () => { await signOut(); router.push('/'); }}>⏻</button>
+            {mine && <Link className={on(`/${mine}`)} href={`/${mine}`}>Моя сторінка</Link>}
+            <Link className={on('/cabinet')} href="/cabinet">Кабінет</Link>
+            <button className={`ghost ${leaving ? 'busy' : ''}`} title={`Вийти (${user.name})`} aria-label="Вийти" disabled={leaving}
+              onClick={async () => { if (!window.confirm('Вийти з акаунта?')) return; setLeaving(true); await signOut(); setLeaving(false); router.push('/'); }}>⏻</button>
           </>
-        ) : (
+        ) : ready ? (
           <Link className="btn pri sm" href="/join">Увійти</Link>
-        )}
+        ) : <span className="sk" style={{ width: 76, height: 30 }} />}
       </nav>
     </header>
   );

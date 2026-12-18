@@ -7,8 +7,6 @@ use Illuminate\Support\Str;
 class Donation extends Model
 {
     protected $guarded = [];
-    /** зміни оновлюють soldiers.updated_at → публічний кеш сторінки інвалідується */
-    protected $touches = ['soldier'];
 
     protected function casts(): array
     {

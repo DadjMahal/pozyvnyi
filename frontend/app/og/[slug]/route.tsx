@@ -1,29 +1,30 @@
 import { ImageResponse } from 'next/og';
-import { serverApi } from '@/lib/api';
-import type { Soldier } from '@/lib/types';
+import { fetchSoldier } from '@/lib/server';
 
 export const runtime = 'nodejs';
 
 // Кириличний статичний шрифт, тягнемо один раз на процес
 let fontData: ArrayBuffer | null = null;
-async function font(): Promise<ArrayBuffer | Buffer> {
+async function font(): Promise<ArrayBuffer | null> {
   if (!fontData) {
     try {
-      fontData = await (await fetch('https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf')).arrayBuffer();
-    } catch { return Buffer.alloc(0); }
+      const r = await fetch('https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf');
+      if (r.ok) fontData = await r.arrayBuffer();
+    } catch { /* без мережі малюємо вбудованим шрифтом */ }
   }
-  return fontData!;
+  return fontData;
 }
 
 /** OG-картка військового 1200×630. Якщо вантажив свою мініатюру — редирект на неї. */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const s = await serverApi<Soldier>(`/soldiers/${slug}`, 60);
+  const { data: s } = await fetchSoldier(slug);
   if (!s) return new Response('not found', { status: 404 });
   if (s.shareUrl) return Response.redirect(s.shareUrl, 302);
 
   const goal = s.goals.find((g) => !g.closed);
   const accent = s.design.accent || '#d6c47c';
+  const f = await font();
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', background: '#0b0d09', color: '#e9e6da', padding: 60, flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -40,6 +41,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         </div>
       </div>
     ),
-    { width: 1200, height: 630, fonts: [{ name: 'NotoSans', data: await font(), weight: 700, style: 'normal' }] },
+    {
+      width: 1200, height: 630,
+      fonts: f ? [{ name: 'NotoSans', data: f, weight: 700, style: 'normal' }] : undefined, // порожній шрифт валив генерацію
+      headers: { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600' },
+    },
   );
 }

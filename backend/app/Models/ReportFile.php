@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Storage;
 class ReportFile extends Model
 {
     protected $guarded = [];
-    protected $touches = ['report'];
-
-    public function report() { return $this->belongsTo(Report::class); }
 
     public function toApi(): array
     {

@@ -4,7 +4,7 @@ return [
     'admin_url' => env('ADMIN_URL', 'http://localhost:3001'),
 
     // Слаги, які не можна зайняти (вони — маршрути фронтенду)
-    'reserved_slugs' => ['join', 'verify', 'cabinet', 'trust', 'api', 'admin', 'login', 'logout', 'go', 'about', 'help', 'privacy', 'terms', 'odminka-rozminka', 'onboard'],
+    'reserved_slugs' => ['d', 'feed', 'qr', 'join', 'verify', 'cabinet', 'trust', 'api', 'admin', 'login', 'logout', 'go', 'about', 'help', 'privacy', 'terms', 'odminka-rozminka', 'onboard', 'oauth', 'og', 'overlay', 'streamkit', 'up'],
 
     'intent' => [
         'ttl_minutes' => (int) env('INTENT_TTL_MINUTES', 45),
