@@ -26,6 +26,8 @@ services:
     env_file: ../backend/.env
     environment:
       APP_SHA: ${APP_SHA:-dev}
+      # SSE-стріми (notify/chat) тримають воркер ~25 с — без пулу вбудований сервер блокує весь API
+      PHP_CLI_SERVER_WORKERS: "10"
     volumes:
       # аплоади (медіа, чеки, селфі) мають переживати recreate контейнера
       - storage_data:/app/storage

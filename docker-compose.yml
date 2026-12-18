@@ -25,6 +25,9 @@ services:
     restart: unless-stopped
     build: ./backend
     env_file: ./backend/.env
+    environment:
+      # SSE-стріми тримають воркер — пул для локальної розробки
+      PHP_CLI_SERVER_WORKERS: "8"
     volumes:
       - ./backend:/app
       - backend_vendor:/app/vendor
