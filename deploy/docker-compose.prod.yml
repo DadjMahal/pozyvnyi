@@ -26,6 +26,9 @@ services:
     env_file: ../backend/.env
     environment:
       APP_SHA: ${APP_SHA:-dev}
+    volumes:
+      # аплоади (медіа, чеки, селфі) мають переживати recreate контейнера
+      - storage_data:/app/storage
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }
@@ -71,3 +74,4 @@ volumes:
   pgdata:
   caddydata:
   caddyconfig:
+  storage_data:
