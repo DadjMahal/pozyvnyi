@@ -188,7 +188,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
 
         <section className="card pad"><span className="mono">Фон</span>
           {me.coverUrl ? (
-            <p className="mu sm">Фон задано обкладинкою. Щоб повернути шаблони фону, приберіть обкладинку.</p>
+            <p className="mu sm">Фон сторінки задано обкладинкою, щоб повернути вибір стандартних фонів приберіть обкладинку.</p>
           ) : (
             <div className="bgs">{(Object.keys(BGS) as BgId[]).map((key) => <button key={key} className={`bg-sw ${d.bg === key ? 'on' : ''}`} aria-pressed={d.bg === key} onClick={() => set({ bg: key })}><span style={bgStyle(t, key, ac)} />{BGS[key]}</button>)}</div>
           )}
