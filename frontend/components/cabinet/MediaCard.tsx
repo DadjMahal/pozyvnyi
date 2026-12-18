@@ -7,7 +7,7 @@ import CropModal from './CropModal';
 
 const KINDS = [
   { kind: 'avatar', n: 'Аватарка', hint: 'круглий кроп 1:1 · 512×512', aspect: 1, round: true, outW: 512, outH: 512 },
-  { kind: 'backdrop', n: 'Підложка за аватаркою', hint: 'квадрат 1:1 · 640×640', aspect: 1, round: true, outW: 640, outH: 640 },
+  { kind: 'backdrop', n: 'Підложка (смужка адреси)', hint: 'кроп 4:1 · 1600×400 — фон смужки «pozyvnyi.ua/…»', aspect: 4, round: false, outW: 1600, outH: 400 },
   { kind: 'cover', n: 'Обкладинка (фон сторінки)', hint: 'кроп 16:9 · 1920×1080 — фон сторінки', aspect: 16 / 9, round: false, outW: 1920, outH: 1080 },
   { kind: 'share', n: 'Мініатюра для соцмереж', hint: 'кроп 1.9:1 · 1200×630 — для шерингу', aspect: 1200 / 630, round: false, outW: 1200, outH: 630 },
 ] as const;

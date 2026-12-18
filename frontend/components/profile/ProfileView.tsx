@@ -107,9 +107,6 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       const lim = more ? 60 : 5;
       return (
         <>
-          <div className="chips" style={{ marginBottom: 10 }}>
-            {([['all', 'Усе'], ['site', 'На сайті'], ...nets.map((n) => [n, SOC[n].n])] as [typeof ff, string][]).map(([v, n]) => <button key={v} className={`chip ${ff === v ? 'on' : ''}`} onClick={() => { setFf(v); setMore(false); }}>{n}</button>)}
-          </div>
           {all.length ? all.slice(0, lim).map((x) => x.node) : <div className="card empty mu">Поки порожньо</div>}
           {all.length > lim && <button className="btn wide" onClick={() => setMore(true)}>Показати ще {all.length - lim}</button>}
         </>
@@ -133,16 +130,26 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     );
   });
 
+  // обкладинка (cover) = фон сторінки: контент скролиться, фон стоїть на місці (fixed)
+  const pageStyle = {
+    ...themeStyle(s.design),
+    ...(s.coverUrl ? {
+      backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.coverUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundAttachment: 'fixed',
+    } : {}),
+  };
+
   return (
-    <div className={`pg shape-${s.design.shape}`} style={themeStyle(s.design)}>
+    <div className={`pg shape-${s.design.shape}`} style={pageStyle}>
       <div className="page">
-        {/* обкладинка = фон прямокутної смужки з адресою і кнопкою «Поділитись» */}
-        <div className="cover tac" style={s.coverUrl ? { backgroundImage: `linear-gradient(rgba(6,8,4,.35), rgba(6,8,4,.35)), url(${s.coverUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+        {/* підложка (backdrop) = фон прямокутної смужки з адресою і кнопкою «Поділитись» */}
+        <div className="cover tac" style={s.backdropUrl ? { backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.backdropUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
           <span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button>
         </div>
         <div className="head">
           <div className="avwrap">
-            {s.backdropUrl && <span className="avback" style={{ backgroundImage: `url(${s.backdropUrl})` }} />}
             <div className="av xl">{s.avatarUrl ? <img src={s.avatarUrl} alt={s.callsign} /> : ini(s.callsign)}</div>
           </div>
           <h1>{s.callsign}</h1>
@@ -166,7 +173,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
 
         {own && !preview && (
           <section>
-            <div className="sh"><span className="mono">[ ЧАТИ ]</span><span className="mu sm">листування з донатерами</span></div>
+            <div className="sh"><span className="mono">[ ЧАТИ ]</span><span className="mu sm">листування з позивними</span></div>
             <div className="card pad"><OwnerChats /></div>
           </section>
         )}
@@ -182,7 +189,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
         )}
 
         <section>
-          <div className="sh"><span className="mono">[ СТРІМИ ]</span><span className="mu sm">прямі включення з позицій</span></div>
+          <div className="sh"><span className="mono">[ СТРІМИ ]</span><span className="mu sm">військові в live</span></div>
           <div className="card empty tac" style={{ padding: 26 }}>
             <div style={{ fontSize: 34 }}>🎥</div>
             <b>Coming Soon</b>

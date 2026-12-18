@@ -29,11 +29,11 @@ export const PRESETS: [string, Pick<Design, 'theme' | 'bg' | 'font' | 'shape'>][
 ];
 export const BLOCKS: Record<BlockId, string> = {
   trust: 'Рейтинг довіри', socials: 'Соцмережі · лічильники', fun: 'Смаколики', goals: 'Збори', reels: 'Відео · Reels і TikTok',
-  links: 'Посилання', supporters: 'Хто підтримав', ig: 'Instagram · сітка', x: 'X · останні пости', feed: 'Стрічка (сайт + соцмережі)', reports: 'Звіти',
+  links: 'Посилання', supporters: 'Хто підтримав', ig: 'Instagram · сітка', x: 'X · останні пости', feed: 'Останні події', reports: 'Звіти',
 };
 export const BT: Partial<Record<BlockId, [string, string]>> = {
   fun: ['Смаколики', 'донат в один тап'], goals: ['Збори', 'серйозні речі'], reels: ['Відео', 'Reels · TikTok'], links: ['Посилання', ''],
-  supporters: ['Хто вже підтримав', ''], ig: ['Instagram', ''], x: ['X / Twitter', ''], feed: ['Стрічка', 'сайт + соцмережі'], reports: ['Звіти', 'куди пішли гроші'],
+  supporters: ['Хто вже підтримав', ''], ig: ['Instagram', ''], x: ['X / Twitter', ''], feed: ['Останні події', ''], reports: ['Звіти', 'куди пішли гроші'],
 };
 export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' }, fb: { n: 'Facebook', i: 'FB' } } as const;
 export const TP: [keyof import('./types').TrustParts, string, number, string][] = [

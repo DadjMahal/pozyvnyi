@@ -280,6 +280,7 @@ details.card .btn.pri{margin-top:18px}
 .busy::after,.busyzone .card::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid var(--ac);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* --- Лейзі-плейсхолдер: мерехтить, поки зображення вантажиться --- */
-.media img,.thumbs img,.mthumb{background:linear-gradient(100deg,var(--ln) 40%,var(--ln2) 50%,var(--ln) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+/* --- Лейзі-плейсхолдер: мерехтить, поки зображення вантажиться (лише під <img>, які перекривають його коли завантажаться) --- */
+.media img,.thumbs img,.av img,.pvthumb img{background:linear-gradient(100deg,var(--ln) 40%,var(--ln2) 50%,var(--ln) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+.mthumb{background-color:var(--ln)}
 @keyframes shimmer{to{background-position:-200% 0}}
