@@ -9,6 +9,7 @@ import EmojiPicker from '../EmojiPicker';
 export default function ContentEditor({ me, reload }: { me: Me; reload: () => Promise<void> }) {
   const toast = useToast();
   const [bio, setBio] = useState(me.bio ?? '');
+  const [prof, setProf] = useState({ callsign: me.callsign ?? '', role_title: me.roleTitle ?? '', unit: me.unit ?? '' });
   const [link, setLink] = useState({ emoji: '', title: '', url: '' });
   const [fun, setFun] = useState({ emoji: '', title: '', price: '', jar_id: '' });
   const [goal, setGoal] = useState({ title: '', description: '', target: '', urgent: false, jar_id: '' });
@@ -20,8 +21,14 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
   return (
     <div className="grid2">
       <div className="card pad"><span className="mono">Про себе</span>
-        <textarea rows={4} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
-        <button className="btn pri" onClick={() => run(() => api('/me/soldier', { method: 'PATCH', json: { bio } }), 'Збережено')}>Зберегти</button>
+        <label>Позивний<input value={prof.callsign} maxLength={40} onChange={(e) => setProf({ ...prof, callsign: e.target.value })} /></label>
+        <label>Професія / спеціальність<input value={prof.role_title} maxLength={80} placeholder="напр. сапер, медик, зв'язківець" onChange={(e) => setProf({ ...prof, role_title: e.target.value })} /></label>
+        <label>Напрямок (публічно)<input value={prof.unit} maxLength={80} placeholder="напр. Запорізький напрямок" onChange={(e) => setProf({ ...prof, unit: e.target.value })} /></label>
+        <button className="btn" onClick={() => run(() => api('/me/soldier', { method: 'PATCH', json: { callsign: prof.callsign, role_title: prof.role_title, unit_public: prof.unit } }), 'Збережено')}>Зберегти дані</button>
+        <label style={{ marginTop: 10 }}>Про себе
+          <textarea rows={4} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
+        </label>
+        <button className="btn pri" onClick={() => run(() => api('/me/soldier', { method: 'PATCH', json: { bio } }), 'Збережено')}>Зберегти опис</button>
       </div>
       <div className="card pad"><span className="mono">Посилання</span>
         {me.links.map((l) => <div className="srow" key={l.id}><span className="sm">{l.emoji} {l.title} <span className="mu xs">{l.url}</span></span><button className="x" onClick={() => run(() => api(`/me/links/${l.id}`, { method: 'DELETE' }))}>✕</button></div>)}
