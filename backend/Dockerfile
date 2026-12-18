@@ -3,7 +3,9 @@ FROM php:8.3-cli
 ARG APP_SHA=dev
 ENV APP_SHA=${APP_SHA}
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev libicu-dev \
-    && docker-php-ext-install pdo_pgsql zip intl bcmath pcntl \
+    libfreetype6-dev libjpeg62-turbo-dev libpng-dev ffmpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql zip intl bcmath pcntl gd \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app

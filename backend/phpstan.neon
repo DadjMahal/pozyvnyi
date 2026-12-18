@@ -1,0 +1,19 @@
+includes:
+    - ./vendor/nunomaduro/larastan/extension.neon
+    - ./phpstan-baseline.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - database/seeders
+        - routes
+    excludePaths:
+        analyse:
+            - */dbg_*.php
+            - restore_grim.php (?)
+            - sim_donation.php
+    ignoreErrors:
+        # динаміка, яку статаналіз не бачить (низка відомих патернів)
+        - '#Access to an undefined property App\\Models\\[A-Za-z]+::\$(likes_count|confirmations_count)#'
+        - '#Dynamic call to static method#'

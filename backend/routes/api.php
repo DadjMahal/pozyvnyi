@@ -24,6 +24,7 @@ Route::get('soldiers', [PublicController::class, 'soldiers']);
 Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
 Route::get('donations/recent', [DonationFeedController::class, 'recent']);
 Route::get('meta', [MetaController::class, 'index']);
+Route::post('feedback', [CommunityController::class, 'feedback'])->middleware('throttle:6,1');
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
 Route::get('intents/{code}', [IntentController::class, 'show']);

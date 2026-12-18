@@ -3,18 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 import Modal from '../Modal';
 
 /**
- * Кропер без зовнішніх залежностей: панорамування драгом, зум слайдером,
- * маска (круг для аватарки/підложки, прямокутник для обкладинки).
- * Експорт у JPEG заданого розміру через canvas.
+ * Кропер без залежностей: фіксована рамка-маска (позамаскована область затемнена),
+ * зум слайдером від 1× (вписано) до 4×, драг для панорамування з коректним клампом.
  */
 export default function CropModal({
-  file, aspect = 1, round = false, outW, outH, title, onCancel, onSave,
+  file, aspect = 1, outW, outH, title, onCancel, onSave,
 }: {
-  file: File; aspect?: number; round?: boolean; outW: number; outH: number; title: string;
+  file: File; aspect?: number; outW: number; outH: number; title: string;
   onCancel: () => void; onSave: (blob: Blob) => void;
 }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
-  const [scale, setScale] = useState(1);
+  const [fit, setFit] = useState(1);       // мінімальний зум (зображення вписано в рамку)
+  const [zoom, setZoom] = useState(1);     // множник 1..4
   const [off, setOff] = useState({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -28,20 +28,33 @@ export default function CropModal({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // мінімальний зум, щоб заповнити рамку
   useEffect(() => {
     if (!img || !canvas.current) return;
-    const c = canvas.current, W = c.width, H = c.height;
-    const fit = Math.max(W / img.width, H / img.height);
-    setScale(fit);
+    const c = canvas.current;
+    const s = Math.max(c.width / img.width, c.height / img.height);
+    setFit(s);
+    setZoom(1);
     setOff({ x: 0, y: 0 });
   }, [img]);
+
+  const scale = fit * zoom;
+
+  // кламп: зображення не відрывається від рамки
+  function clamp(o: { x: number; y: number }) {
+    if (!img || !canvas.current) return o;
+    const W = canvas.current.width, H = canvas.current.height;
+    const w = img.width * scale, h = img.height * scale;
+    const maxX = Math.max(0, (w - W) / 2);
+    const maxY = Math.max(0, (h - H) / 2);
+    return { x: Math.max(-maxX, Math.min(o.x, maxX)), y: Math.max(-maxY, Math.min(o.y, maxY)) };
+  }
 
   function draw() {
     const c = canvas.current;
     if (!c || !img) return;
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
+    // чорний фон + зображення
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, c.width, c.height);
     const w = img.width * scale, h = img.height * scale;
@@ -50,16 +63,6 @@ export default function CropModal({
 
   useEffect(() => { draw(); }, [img, scale, off]);
 
-  function clamp(o: { x: number; y: number }) {
-    if (!img || !canvas.current) return o;
-    const W = canvas.current.width, H = canvas.current.height;
-    const w = img.width * scale / 2, h = img.height * scale / 2;
-    return {
-      x: Math.max(-(img.width * scale) / 2 + W / 2 - (W / 2 - Math.min(W / 2, w)), Math.min(o.x, (img.width * scale) / 2 - W / 2 + (W / 2 - Math.min(W / 2, w)))),
-      y: Math.max(-(img.height * scale) / 2 + H / 2, Math.min(o.y, (img.height * scale) / 2 - H / 2)),
-    };
-  }
-
   async function save() {
     if (!img || !canvas.current) return;
     setBusy(true);
@@ -67,32 +70,49 @@ export default function CropModal({
       const out = document.createElement('canvas');
       out.width = outW; out.height = outH;
       const ctx = out.getContext('2d')!;
-      // масштаб переносимо: показ і вихід мають однаковий aspect
       const k = outW / canvas.current.width;
       const w = img.width * scale * k, h = img.height * scale * k;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, outW, outH);
       ctx.drawImage(img, (outW - w) / 2 + off.x * k, (outH - h) / 2 + off.y * k, w, h);
-      const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.88));
+      const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.9));
       if (blob) onSave(blob);
     } finally { setBusy(false); }
   }
 
+  const H = Math.round(400 / aspect);
+
   return (
     <Modal title={title} onClose={onCancel}>
-      <canvas
-        ref={canvas}
-        width={400}
-        height={Math.round(400 / aspect)}
-        style={{ width: '100%', borderRadius: 8, cursor: 'grab', touchAction: 'none', display: 'block' }}
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => { if (!drag.current) return; setOff(clamp({ x: off.x + (e.clientX - drag.current.x), y: off.y + (e.clientY - drag.current.y) })); drag.current = { x: e.clientX, y: e.clientY }; }}
-        onPointerUp={() => { drag.current = null; }}
-      />
-      <div className="inl" style={{ marginTop: 10 }}>
-        <span className="mu sm">зум</span>
-        <input type="range" min={scale * 0.98 || 1} max={(scale || 1) * 4} step={scale * 0.02 || 0.02} defaultValue={scale}
-          onChange={(e) => setScale(Number(e.target.value))} style={{ flex: 1 }} />
+      <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden' }}>
+        <canvas
+          ref={canvas}
+          width={400}
+          height={H}
+          style={{ width: '100%', display: 'block', cursor: 'grab', touchAction: 'none' }}
+          onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId); }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            setOff(clamp({ x: off.x + (e.clientX - drag.current.x), y: off.y + (e.clientY - drag.current.y) }));
+            drag.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={() => { drag.current = null; }}
+        />
+        {/* рамка-маска поверх канвасу: видно, що саме обирається */}
+        <div style={{
+          position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, margin: 'auto',
+          width: '82%', height: '82%', pointerEvents: 'none',
+          boxShadow: '0 0 0 9999px rgba(0,0,0,.45)',
+          border: '2px dashed var(--ac, #d6c47c)', borderRadius: aspect === 1 ? '50%' : 0,
+        }} />
       </div>
-      <div className="row" style={{ marginTop: 10 }}>
+      <div className="inl" style={{ marginTop: 12 }}>
+        <span className="mu sm">зум</span>
+        <input type="range" min={1} max={4} step={0.05} value={zoom}
+          onChange={(e) => { const z = Number(e.target.value); setZoom(z); setOff(clamp(off)); }} style={{ flex: 1 }} />
+        <span className="mono sm">×{zoom.toFixed(1)}</span>
+      </div>
+      <div className="row" style={{ marginTop: 12 }}>
         <button className="btn" onClick={onCancel}>Скасувати</button>
         <button className="btn pri" style={{ flex: 1 }} disabled={busy || !img} onClick={save}>{busy ? 'Готуємо…' : 'Обрати'}</button>
       </div>

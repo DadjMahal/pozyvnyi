@@ -1,0 +1,4615 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$donations_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$donations_sum_amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$monoConnection\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$verifications\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Verification\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 10
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$callsign on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$driver on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$front on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$full_name on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$ref_code on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$role_title on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$slug on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$user on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot access property \$webhook_status on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method delete\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method latest\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method limit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method only\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method tokens\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method update\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:approve\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:audit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:dashboard\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:recalcTrust\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:reject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:saveSettings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:settings\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:soldiers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:updateSoldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:updateUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:users\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:verificationFile\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\AdminController\:\:verifications\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$groupBy of method Illuminate\\Support\\Collection\<int,App\\Models\\Donation\>\:\:groupBy\(\) expects \(callable\(App\\Models\\Donation, int\)\: \(int\|string\|Stringable\|UnitEnum\)\)\|list\<Closure\|string\>\|string, Closure\(mixed\)\: mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Part \$a \(array\|string\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''actor'' is not found in App\\Models\\AuditLog model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''donations'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''monoConnection'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''referrer'' is not found in App\\Models\\Verification model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Verification model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Relation ''verifications'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Unable to resolve the template type TGroupKey in call to method Illuminate\\Support\\Collection\<int,App\\Models\\Donation\>\:\:groupBy\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>driver" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/Admin/AdminController.php
+
+		-
+			message: '#^Binary operation "\+" between mixed and array\{id\: mixed, soldier\: mixed, updatedAt\: mixed\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot access property \$soldier on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot access property \$updated_at on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method addMinutes\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method subHours\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method toAdmin\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on App\\Models\\Donation\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on App\\Models\\MonoConnection\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:candidates\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:connections\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:donations\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:intents\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:match\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:resubscribe\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\FinanceController\:\:unmatch\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, array\<string\>\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''donation'' is not found in App\\Models\\DonationIntent model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''goal'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''intent'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''jar'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''jars'' is not found in App\\Models\\MonoConnection model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\DonationIntent model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\MonoConnection model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/FinanceController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Report\:\:\$files\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Report\:\:\$goal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Report\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\ModerationController\:\:complaints\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\ModerationController\:\:reports\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\ModerationController\:\:resolveComplaint\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Admin\\ModerationController\:\:updateReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Relation ''files'' is not found in App\\Models\\Report model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Relation ''goal'' is not found in App\\Models\\Report model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Relation ''reporter'' is not found in App\\Models\\Complaint model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Relation ''resolver'' is not found in App\\Models\\Complaint model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Report model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Admin/ModerationController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot access property \$name on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot access property \$onboarded_at on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot access property \$soldier on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot call method currentAccessToken\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot call method forceFill\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Cannot call method load\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:login\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:logout\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:me\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:onboard\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:register\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$callsign of static method App\\Support\\Slug\:\:make\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_strtolower expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Hash\:\:check\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Laravel\\Sanctum\\PersonalAccessToken\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatThread\:\:\$lastMessage\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatThread\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatThread\:\:\$unread_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatThread\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Report\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Binary operation "\." between ''''\|non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$body on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$confirmations_count on App\\Models\\Report\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 20
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$likes_count on App\\Models\\Post\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$name on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$role on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$soldier on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot access property \$user_id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method create\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method latest\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method limit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method orderBy\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method reverse\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method update\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot call method whereNull\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:complain\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:confirmReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:feedback\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:like\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:messages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:myChats\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:notify\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:send\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:soldierMessages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:soldierReply\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:soldierThreads\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:stream\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CommunityController\:\:typing\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Complaint\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\ChatThread\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Parameter \#1 \$text of method App\\Services\\OpsecFilter\:\:assertClean\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Part \$counterpartId \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Part \$d\[''contact''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Relation ''lastMessage'' is not found in App\\Models\\ChatThread model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Relation ''messages'' is not found in App\\Models\\ChatThread model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\ChatThread model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ChatThread model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\ChatThread\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/Api/CommunityController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Cannot access property \$callsign on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Cannot access property \$slug on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\DonationFeedController\:\:recent\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Donation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Parameter \#3 \$callback of static method Illuminate\\Cache\\Repository\:\:remember\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Relation ''intent'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Donation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Return type of call to static method Illuminate\\Cache\\Repository\:\:remember\(\) contains unresolvable type\.$#'
+			identifier: staticMethod.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/DonationFeedController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot access property \$callsign on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot access property \$slug on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\DonorController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Donation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Relation ''intent'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Donation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/DonorController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\IntentController\:\:opened\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\IntentController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\IntentController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Parameter \#3 \$user of method App\\Services\\Donations\\DonationIntentService\:\:create\(\) expects App\\Models\\User\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Relation ''donation'' is not found in App\\Models\\DonationIntent model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/IntentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Goal\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Binary operation "\*" between mixed and 100 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 3
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot access property \$raised on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot access property \$status on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot access property \$title on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot access property \$trust_score on App\\Models\\Soldier\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method count\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method create\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method exists\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method findOrFail\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method report\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method update\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Cannot call method whereKey\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:closeGoal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:destroyFun\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:destroyLink\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:destroyPost\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:storeFun\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:storeGoal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:storeLink\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:storePost\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:storeReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:updateGoal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Parameter \#1 \$jarId of method App\\Http\\Controllers\\Api\\Me\\ContentController\:\:ownJar\(\) expects int\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Parameter \#1 \$text of method App\\Services\\OpsecFilter\:\:assertClean\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Relation ''files'' is not found in App\\Models\\Report model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ContentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Jar\:\:\$donations_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$jars\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$monoConnection\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''available_jars'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''balance'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''goal'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''sendId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access offset ''title'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$driver on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$meta on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$token on mixed\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot access property \$webhook_secret on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method delete\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method exists\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method fresh\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method load\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method update\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method webhookUrl\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:cleanupJars\(\) has parameter \$keepIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:jars\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:lite\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:primary\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:rename\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\MonobankController\:\:token\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:get\(\) expects \(int\|string\), mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$token of method App\\Services\\Monobank\\MonobankClient\:\:clientInfo\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$token of method App\\Services\\Monobank\\MonobankClient\:\:setWebhook\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Parameter \#2 \$url of method App\\Services\\Monobank\\MonobankClient\:\:setWebhook\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Relation ''donations'' is not found in App\\Models\\Jar model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>webhook_secret" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/Me/MonobankController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$jars\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$latestVerification\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$monoConnection\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$share_path\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$socialAccounts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Binary operation "\-" between mixed and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Call to static method disk\(\) on an unknown class App\\Http\\Controllers\\Api\\Me\\Storage\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''bgs'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''blocks'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''fonts'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''on'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''shapes'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access offset ''themes'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access property \$closed_at on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot access property \$title on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method delete\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method map\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method url\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot call method whereDoesntHave\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:deleteMedia\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:design\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:donations\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:stats\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:submitVerification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:uploadMedia\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\ProfileController\:\:verification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Parameter \#1 \$file of method App\\Services\\MediaSanitizer\:\:clean\(\) expects Illuminate\\Http\\UploadedFile, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Parameter \#1 \$values of static method Illuminate\\Validation\\Rule\:\:in\(\) expects array\|Illuminate\\Contracts\\Support\\Arrayable\|string\|UnitEnum, mixed given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 3
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''goal'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''intent'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''jar'' is not found in App\\Models\\Donation model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''latestVerification'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''monoConnection'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Relation ''socialAccounts'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$socialAccounts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Soldier\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Binary operation "\-" between int\<1, max\> and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''client_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''client_key'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''client_secret'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''n'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''sid'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''t'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access offset ''v'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method firstOrFail\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method latest\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method limit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:account\(\) should return App\\Models\\SocialAccount but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:callback\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:connect\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:disconnect\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:syncNow\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:updateAccount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\Me\\SocialController\:\:updateItem\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, App\\Models\\Soldier\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Soldier\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Crypt\:\:encryptString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Parameter \#3 \$verifier of method App\\Services\\Social\\SocialProvider\:\:exchange\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Relation ''socialAccounts'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Me/SocialController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Http/Controllers/Api/MetaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\MetaController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/MetaController.php
+
+		-
+			message: '#^Binary operation "\-" between int\<1, max\> and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Binary operation "\." between ''Google OAuth не…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Binary operation "\." between ''\|'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Binary operation "\." between mixed and non\-falsy\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''client_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''client_secret'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''email'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''p'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''redirect'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''sub'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Cannot access offset ''t'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\OAuthController\:\:callback\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\OAuthController\:\:diiaSandbox\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\OAuthController\:\:redirect\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strstr expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_strtolower expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$token of static method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:withToken\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Cannot call method isStaff\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PublicController\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PublicController\:\:soldiers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PublicController\:\:stats\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Parameter \#1 \$viewer of method App\\Models\\Soldier\:\:toPublic\(\) expects App\\Models\\User\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Relation ''goals'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Relation ''report'' is not found in App\\Models\\Goal model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Relation ''reports'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Relation ''socialAccounts'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Controller\:\:currentSoldier\(\) should return App\\Models\\Soldier but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Cannot access offset ''account'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''data'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''statementItem'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot call method first\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Webhooks\\MonobankWebhookController\:\:handle\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Webhooks\\MonobankWebhookController\:\:ping\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Parameter \#1 \$jarId of job class App\\Jobs\\ProcessMonobankItem constructor expects int in App\\Jobs\\ProcessMonobankItem\:\:dispatch\(\), mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Webhooks/MonobankWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\EnsureRole\:\:handle\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Middleware/EnsureRole.php
+
+		-
+			message: '#^Method App\\Jobs\\ProcessMonobankItem\:\:__construct\(\) has parameter \$item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Jobs/ProcessMonobankItem.php
+
+		-
+			message: '#^Method App\\Models\\AuditLog\:\:actor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Method App\\Models\\AuditLog\:\:record\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Method App\\Models\\ChatMessage\:\:thread\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ChatMessage.php
+
+		-
+			message: '#^Method App\\Models\\ChatMessage\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/ChatMessage.php
+
+		-
+			message: '#^Method App\\Models\\ChatThread\:\:lastMessage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ChatThread.php
+
+		-
+			message: '#^Method App\\Models\\ChatThread\:\:messages\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ChatThread.php
+
+		-
+			message: '#^Method App\\Models\\ChatThread\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ChatThread.php
+
+		-
+			message: '#^Method App\\Models\\ChatThread\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/ChatThread.php
+
+		-
+			message: '#^Method App\\Models\\Complaint\:\:reporter\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Complaint.php
+
+		-
+			message: '#^Method App\\Models\\Complaint\:\:resolver\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Complaint.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$goal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$intent\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$jar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' · '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access offset 0 on non\-empty\-list\<string\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$content_type on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$donor on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$donor_name on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$is_anonymous on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$label on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$message on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot access property \$name on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot call method displayCode\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Cannot call method only\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:goal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:intent\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:jar\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:publicName\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DonationIntent\:\:\$donation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DonationIntent\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Cannot access property \$amount on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Cannot call method only\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:donation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:donor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:jar\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:toAdmin\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\DonationIntent\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/DonationIntent.php
+
+		-
+			message: '#^Method App\\Models\\FunItem\:\:jar\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/FunItem.php
+
+		-
+			message: '#^Method App\\Models\\FunItem\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/FunItem.php
+
+		-
+			message: '#^Method App\\Models\\FunItem\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/FunItem.php
+
+		-
+			message: '#^Method App\\Models\\Goal\:\:jar\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Goal.php
+
+		-
+			message: '#^Method App\\Models\\Goal\:\:report\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Goal.php
+
+		-
+			message: '#^Method App\\Models\\Goal\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Goal.php
+
+		-
+			message: '#^Method App\\Models\\Goal\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Goal.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Jar\:\:connection\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Jar\:\:donations\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Jar\:\:setSendIdAttribute\(\) has parameter \$v with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Jar\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Jar\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Jar.php
+
+		-
+			message: '#^Method App\\Models\\Link\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Link.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MonoConnection\:\:\$jars\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Method App\\Models\\MonoConnection\:\:jars\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Method App\\Models\\MonoConnection\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Method App\\Models\\MonoConnection\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/MonoConnection.php
+
+		-
+			message: '#^Method App\\Models\\Post\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Method App\\Models\\Post\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<0, non\-falsy\-string\>\|iterable\<0, non\-falsy\-string\>\|null, array\{\}\|array\{non\-falsy\-string\}\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, list\<string\>\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Parameter \#2 \$count of function array_fill expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Report\:\:\$files\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Report.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Cannot call method count\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Report.php
+
+		-
+			message: '#^Method App\\Models\\Report\:\:files\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Method App\\Models\\Report\:\:goal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Method App\\Models\\Report\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Method App\\Models\\Report\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Report.php
+
+		-
+			message: '#^Method App\\Models\\ReportFile\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/ReportFile.php
+
+		-
+			message: '#^Cannot access offset ''v'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Setting.php
+
+		-
+			message: '#^Method App\\Models\\SocialAccount\:\:items\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^Method App\\Models\\SocialAccount\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^Method App\\Models\\SocialAccount\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/SocialAccount.php
+
+		-
+			message: '#^Method App\\Models\\SocialItem\:\:account\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialItem.php
+
+		-
+			message: '#^Method App\\Models\\SocialItem\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/SocialItem.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$funItems\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$goals\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$jars\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$links\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$posts\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$reports\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$share_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$socialAccounts\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$socialItems\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot access property \$driver on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot access property \$map on mixed\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method count\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method filter\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method first\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method latest\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method limit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method map\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method pluck\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method sortBy\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method sortByDesc\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method sum\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 7
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:defaultDesign\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:donations\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:followersSafe\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:funItems\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:goals\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:intents\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:jars\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:latestVerification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:links\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:monoConnection\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:posts\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:primaryJar\(\) should return App\\Models\\Jar\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:reports\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:socialAccounts\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:socialItems\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:threads\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:toCard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:toPublic\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:verifications\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Offset ''accent'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Offset ''theme'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Parameter \#1 \$path of method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''funItems'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''goals'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''jars'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''links'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''monoConnection'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''posts'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''reports'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''socialAccounts'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Relation ''socialItems'' is not found in App\\Models\\Soldier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>driver" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot access property \$callsign on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot access property \$slug on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot access property \$status on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Verification\:\:\$referrer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Cannot call method only\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Method App\\Models\\Verification\:\:referrer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Method App\\Models\\Verification\:\:reviewer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Method App\\Models\\Verification\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Method App\\Models\\Verification\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Verification.php
+
+		-
+			message: '#^Binary operation "\*" between mixed and int\<1, 99\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Binary operation "\-" between mixed and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Binary operation "\." between string\|null and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot access property \$emoji on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot access property \$jar on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot access property \$price on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot access property \$title on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot call method findOrFail\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Method App\\Services\\Donations\\DonationIntentService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Parameter \#1 \$jar of method App\\Services\\Donations\\DonationIntentService\:\:tagAmount\(\) expects App\\Models\\Jar, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Parameter \#1 \$jar of method App\\Services\\Monobank\\JarLinkBuilder\:\:build\(\) expects App\\Models\\Jar, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_substr expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Parameter \#1 \$value of method Carbon\\Carbon\:\:subMinutes\(\) expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Donations/DonationIntentService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Donation\:\:\$intent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Goal\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Goal\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Goal\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Goal\>\:\:increment\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot access offset ''match_window_after'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot access offset ''match_window_before'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot access property \$target_id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot access property \$target_type on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot call method addMinutes\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot call method subMinutes\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Method App\\Services\\Donations\\DonationMatcher\:\:ingest\(\) has parameter \$item with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Parameter \#1 \$description of static method App\\Models\\Donation\:\:maskName\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Parameter \#2 \$i of method App\\Services\\Donations\\DonationMatcher\:\:link\(\) expects App\\Models\\DonationIntent, App\\Models\\DonationIntent\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Parameter \#2 \$timezone of static method Carbon\\Carbon\:\:createFromTimestamp\(\) expects DateTimeZone\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Donations/DonationMatcher.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Process\\ProcessResult\:\:stderr\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Call to static method disk\(\) on an unknown class App\\Services\\Storage\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Cannot call method put\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Method App\\Services\\MediaSanitizer\:\:clean\(\) should return string\|null but returns string\|false\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Method App\\Services\\MediaSanitizer\:\:cleanImage\(\) should return string but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Method App\\Services\\MediaSanitizer\:\:cleanVideo\(\) should return string but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Parameter \#1 \$data of function imagecreatefromstring expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_substr expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/MediaSanitizer.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: array.invalidKey
+			count: 2
+			path: app/Services/Monobank/JarLinkBuilder.php
+
+		-
+			message: '#^Binary operation "\." between ''monobank\: '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:clientInfo\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:clientInfo\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:publicJar\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:publicJar\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:statement\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Method App\\Services\\Monobank\\MonobankClient\:\:statement\(\) should return array but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Parameter \#1 \$url of static method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:baseUrl\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Monobank/MonobankClient.php
+
+		-
+			message: '#^Parameter \#3 \$public_key of function openssl_verify expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Monobank/WebhookSignature.php
+
+		-
+			message: '#^Cannot access offset ''created_time'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''fan_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''followers_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''full_picture'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''message'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''permalink_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\FacebookProvider\:\:exchange\(\) should return array\{access_token\: string, refresh_token\: string\|null, expires_in\: int\|null, external_id\: string, handle\: string\|null, followers\: int\} but returns array\{access_token\: mixed, refresh_token\: null, expires_in\: null, external_id\: string, handle\: mixed, followers\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\FacebookProvider\:\:fetchRecent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\FacebookProvider\:\:profile\(\) should return array\{followers\: int, handle\: string\|null\} but returns array\{followers\: int, handle\: mixed\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\Carbon\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/Social/FacebookProvider.php
+
+		-
+			message: '#^Cannot access offset ''access_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''caption'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''expires_in'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''followers_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''like_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''media_type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''media_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''permalink'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''thumbnail_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''timestamp'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''user_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot access offset ''username'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\InstagramProvider\:\:exchange\(\) should return array\{access_token\: string, refresh_token\: string\|null, expires_in\: int\|null, external_id\: string, handle\: string\|null, followers\: int\} but returns array\{access_token\: mixed, refresh_token\: null, expires_in\: mixed, external_id\: string, handle\: mixed, followers\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\InstagramProvider\:\:fetchRecent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\InstagramProvider\:\:profile\(\) should return array\{followers\: int, handle\: string\|null\} but returns array\{followers\: int, handle\: mixed\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/InstagramProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\SocialProvider\:\:fetchRecent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Social/SocialProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SocialAccount\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Binary operation "\+" between mixed and array\{soldier_id\: int\<0, max\>, network\: string\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Cannot access offset ''external_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Cannot call method followersSafe\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Cannot call method update\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:fill\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$s of method App\\Services\\TrustScoreService\:\:recalculate\(\) expects App\\Models\\Soldier, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/SocialSyncService.php
+
+		-
+			message: '#^Cannot access offset ''access_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''cover_image_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''create_time'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''display_name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''duration'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''embed_link'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''expires_in'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''follower_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''open_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''refresh_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''share_url'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''title'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''video_description'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''view_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\TikTokProvider\:\:exchange\(\) should return array\{access_token\: string, refresh_token\: string\|null, expires_in\: int\|null, external_id\: string, handle\: string\|null, followers\: int\} but returns array\{access_token\: mixed, refresh_token\: mixed, expires_in\: mixed, external_id\: string, handle\: string\|null, followers\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\TikTokProvider\:\:fetchRecent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\TikTokProvider\:\:profile\(\) should return array\{followers\: int, handle\: string\|null\} but returns array\{followers\: int, handle\: mixed\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Parameter \#1 \$token of static method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:withToken\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/TikTokProvider.php
+
+		-
+			message: '#^Cannot access offset ''access_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''created_at'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''expires_in'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''followers_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''like_count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''public_metrics'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''refresh_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''text'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot access offset ''username'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\XProvider\:\:exchange\(\) should return array\{access_token\: string, refresh_token\: string\|null, expires_in\: int\|null, external_id\: string, handle\: string\|null, followers\: int\} but returns array\{access_token\: mixed, refresh_token\: mixed, expires_in\: mixed, external_id\: string, handle\: mixed, followers\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\XProvider\:\:fetchRecent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Method App\\Services\\Social\\XProvider\:\:profile\(\) should return array\{followers\: int, handle\: string\|null\} but returns array\{followers\: int, handle\: mixed\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Parameter \#1 \$token of static method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:withToken\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Parameter \#1 \$token of static method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:withToken\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Parameter \#1 \$username of method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:withBasicAuth\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Part \$t\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Services/Social/XProvider.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Binary operation "\*" between mixed and 3 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Binary operation "\*" between mixed and 8 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Binary operation "/" between int\<0, max\> and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot access property \$closed_at on mixed\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot access property \$published_at on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot access property \$receipts_count on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method count\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 7
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method filter\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method firstWhere\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method lt\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method sum\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot call method withCount\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Parameter \#1 \$num of function abs expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function substr expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Slug.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Slug.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 2
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Cannot call method create\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Cannot call method doesntExist\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Cannot call method create\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: database/seeders/LoadTestSeeder.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: database/seeders/LoadTestSeeder.php
+
+		-
+			message: '#^Access to protected property App\\Models\\Jar\:\:\$connection\.$#'
+			identifier: property.protected
+			count: 2
+			path: routes/console.php
+
+		-
+			message: '#^Cannot access property \$token on string\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Cannot call method copy\(\) on Illuminate\\Support\\Carbon\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Cannot call method update\(\) on string\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#1 \$array of static method Illuminate\\Support\\Arr\:\:only\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#1 \$longJarId of method App\\Services\\Monobank\\MonobankClient\:\:publicJar\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#1 \$token of method App\\Services\\Monobank\\MonobankClient\:\:statement\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#1 \$value of method Carbon\\Carbon\:\:subDays\(\) expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#2 \$account of method App\\Services\\Monobank\\MonobankClient\:\:statement\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#3 \$from of method App\\Services\\Monobank\\MonobankClient\:\:statement\(\) expects int, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Relation ''connection'' is not found in App\\Models\\Jar model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: routes/console.php

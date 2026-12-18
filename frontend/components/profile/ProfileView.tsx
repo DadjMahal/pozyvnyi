@@ -15,6 +15,7 @@ import OwnerChats from './OwnerChats';
 
 type ModalState =
   | { kind: 'donate'; target: DonateTarget; content?: ContentRef }
+  | { kind: 'donate-pick'; content?: ContentRef }
   | { kind: 'chat' } | { kind: 'trust' } | { kind: 'soc'; net: Net } | { kind: 'social'; item: SocialItem }
   | { kind: 'wpost' } | { kind: 'wreport' } | null;
 
@@ -29,7 +30,10 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   const [ff, setFf] = useState<'all' | 'site' | Net>('all');
   const [more, setMore] = useState(false);
   const [postBody, setPostBody] = useState('');
+  const [postFiles, setPostFiles] = useState<File[]>([]);
   const [postBusy, setPostBusy] = useState(false);
+  const [repFiles, setRepFiles] = useState<{ receipts: File[]; photos: File[] }>({ receipts: [], photos: [] });
+  const [mfab, setMfab] = useState(false);
   const [rep, setRep] = useState({ goal_id: '', title: '', body: '', spent: '' });
   const [repBusy, setRepBusy] = useState(false);
 
@@ -39,7 +43,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
 
   const own = user?.soldier?.slug === s.slug;
   const vis = useMemo(() => s.social.filter((i) => !i.hidden), [s.social]);
-  const thank = (content: ContentRef) => s.fun[0] && setModal({ kind: 'donate', target: { type: 'fun', item: s.fun[0] }, content });
+  const thank = (content: ContentRef) => setModal({ kind: 'donate-pick', content });
   const needAuth = () => { toast('Увійдіть, щоб виконати дію'); };
 
   async function like(id: number) {
@@ -165,6 +169,16 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           </section>
         )}
 
+        {own && !preview && (
+          <>
+            <button className="mfab-toggle" onClick={() => setMfab(!mfab)} title="Додати контент">{mfab ? '✕' : '＋'}</button>
+            <div className={`mfab ${mfab ? 'open' : ''}`}>
+              <button className="btn pri" onClick={() => { setMfab(false); setModal({ kind: 'wpost' }); }}>＋ Пост</button>
+              <button className="btn" onClick={() => { setMfab(false); setModal({ kind: 'wreport' }); }}>📋 Звіт</button>
+            </div>
+          </>
+        )}
+
         <section>
           <div className="sh"><span className="mono">[ СТРІМИ ]</span><span className="mu sm">прямі включення з позицій</span></div>
           <div className="card empty tac" style={{ padding: 26 }}>
@@ -182,12 +196,53 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           <label>Що відбувається?
             <textarea rows={6} maxLength={3000} value={postBody} onChange={(e) => setPostBody(e.target.value)} placeholder="Пост з фронту — без географії і номерів частин…" />
           </label>
-          <button className="btn pri wide" disabled={postBusy || postBody.trim().length < 3}
+          <label style={{ marginTop: 10 }}>📷 Фото / відео (до 6, як в інстаграмі)
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4"
+              onChange={(e) => { setPostFiles([...(e.target.files ?? [])].slice(0, 6)); e.target.value = ''; }} />
+          </label>
+          {postFiles.length > 0 && (
+            <div className="thumbs">
+              {postFiles.map((f, i) => (
+                <span key={i} className="pvthumb">
+                  {f.type.startsWith('video') ? <video src={URL.createObjectURL(f)} muted /> : <img src={URL.createObjectURL(f)} alt="" />}
+                  <button className="x" onClick={() => setPostFiles(postFiles.filter((_, j) => j !== i))}>✕</button>
+                </span>
+              ))}
+            </div>
+          )}
+          <button className="btn pri wide" style={{ marginTop: 10 }} disabled={postBusy || (postBody.trim().length < 3 && !postFiles.length)}
             onClick={async () => {
               setPostBusy(true);
-              try { await api('/me/posts', { method: 'POST', json: { body: postBody } }); setPostBody(''); setModal(null); reload(); toast('Пост опубліковано'); }
-              catch (e) { toast((e as Error).message); } finally { setPostBusy(false); }
+              try {
+                const fd = new FormData();
+                fd.append('body', postBody);
+                postFiles.forEach((f) => fd.append('media[]', f));
+                await api('/me/posts', { method: 'POST', form: fd });
+                setPostBody(''); setPostFiles([]); setModal(null); reload(); toast('Пост опубліковано');
+              } catch (e) { toast((e as Error).message); } finally { setPostBusy(false); }
             }}>{postBusy ? 'Публікуємо…' : 'Опублікувати'}</button>
+          <p className="mu xs">Гео і метадані з фото/відео стираються автоматично (безпека).</p>
+        </Modal>
+      )}
+      {modal?.kind === 'donate-pick' && (
+        <Modal title="Задонатити за контент" onClose={() => setModal(null)}>
+          <p className="mu sm">Оберіть, на що саме піде донат:</p>
+          {s.goals.filter((g) => !g.closed).map((g) => (
+            <button key={g.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+              onClick={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g }, content: modal.content })}>
+              <span className="grow"><b className="sm">🎯 {g.title}</b><div className="mu xs">{money(g.raised)} з {money(g.target)}</div></span><span className="btn sm">Обрати</span>
+            </button>
+          ))}
+          {s.fun.map((f) => (
+            <button key={f.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+              onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f }, content: modal.content })}>
+              <span className="grow"><b className="sm">{f.emoji} {f.title}</b><div className="mu xs">{money(f.price)}</div></span><span className="btn sm">Обрати</span>
+            </button>
+          ))}
+          <button className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
+            onClick={() => setModal({ kind: 'donate', target: { type: 'free' }, content: modal.content })}>
+            <span className="grow"><b className="sm">💛 На вільні потреби</b><div className="mu xs">найпер urgentніша потреба</div></span><span className="btn sm">Обрати</span>
+          </button>
         </Modal>
       )}
       {modal?.kind === 'wreport' && (
@@ -200,19 +255,38 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
             </select>
           </label>
           <label>Заголовок<input value={rep.title} maxLength={120} placeholder={"Звіт по збору"} onChange={(e) => setRep({ ...rep, title: e.target.value })} /></label>
-          <label>Що куплено, де фото чеків
+          <label>Що куплено — деталі
             <textarea rows={5} maxLength={5000} value={rep.body} onChange={(e) => setRep({ ...rep, body: e.target.value })} placeholder="Деталі: що, де, за скільки…" />
           </label>
           <label>Витрачено (₴)<input type="number" min={0} value={rep.spent} onChange={(e) => setRep({ ...rep, spent: e.target.value })} /></label>
+          <label>🧾 Чеки (jpg/png/pdf, до 10)
+            <input type="file" multiple accept="image/jpeg,image/png,application/pdf"
+              onChange={(e) => { setRepFiles({ ...repFiles, receipts: [...(e.target.files ?? [])].slice(0, 10) }); e.target.value = ''; }} />
+          </label>
+          <label>📷 Фото товарів (окремо від чеків, до 10)
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => { setRepFiles({ ...repFiles, photos: [...(e.target.files ?? [])].slice(0, 10) }); e.target.value = ''; }} />
+          </label>
+          {(repFiles.receipts.length > 0 || repFiles.photos.length > 0) && (
+            <p className="sm">Обрано: 🧾 {repFiles.receipts.length} чек(ів), 📷 {repFiles.photos.length} фото</p>
+          )}
           <button className="btn pri wide" disabled={repBusy || !rep.goal_id || rep.body.trim().length < 10 || !rep.spent}
             onClick={async () => {
               setRepBusy(true);
               try {
-                await api('/me/reports', { method: 'POST', json: { goal_id: Number(rep.goal_id), title: rep.title || undefined, body: rep.body, spent: Number(rep.spent) } });
-                setRep({ goal_id: '', title: '', body: '', spent: '' }); setModal(null); reload(); toast('Звіт опубліковано — довіра зросла');
+                const fd = new FormData();
+                fd.append('goal_id', rep.goal_id);
+                if (rep.title) fd.append('title', rep.title);
+                fd.append('body', rep.body);
+                fd.append('spent', rep.spent);
+                repFiles.receipts.forEach((f) => fd.append('receipts[]', f));
+                repFiles.photos.forEach((f) => fd.append('photos[]', f));
+                await api('/me/reports', { method: 'POST', form: fd });
+                setRep({ goal_id: '', title: '', body: '', spent: '' }); setRepFiles({ receipts: [], photos: [] });
+                setModal(null); reload(); toast('Звіт опубліковано — довіра зросла');
               } catch (e) { toast((e as Error).message); } finally { setRepBusy(false); }
             }}>{repBusy ? 'Публікуємо…' : 'Опублікувати звіт'}</button>
-          <p className="mu xs">Чеки та фото можна додати пізніше через підтримку — зараз текст і суми.</p>
+          <p className="mu xs">Метадані (гео, пристрій) з фото стираються автоматично.</p>
         </Modal>
       )}
       {modal?.kind === 'trust' && (

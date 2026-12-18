@@ -47,6 +47,18 @@ class CommunityController extends Controller
         return response()->json(['ok' => true], 201);
     }
 
+    /** «Знайшли помилку чи є пропозиція?» — зворотний зв'язок у скарги (адмінка бачить). */
+    public function feedback(Request $r)
+    {
+        $d = $r->validate(['body' => 'required|string|min:5|max:2000', 'contact' => 'nullable|string|max:120']);
+        Complaint::create([
+            'target_type' => 'feedback', 'reason' => 'other',
+            'body' => ($d['contact'] ? "[контакт: {$d['contact']}] " : '').$d['body'],
+            'reporter_id' => $r->user()?->id,
+        ]);
+        return response()->json(['ok' => true], 201);
+    }
+
     // ---- чат: сторона донатера ----
     public function myChats(Request $r)
     {
@@ -151,7 +163,8 @@ class CommunityController extends Controller
 
     private function thread(Request $r, string $slug): ChatThread
     {
-        $s = Soldier::where('slug', $slug)->where('status', 'verified')->firstOrFail();
+        // чат з будь-яким публічним військовим (draft теж — верифікація добровільна)
+        $s = Soldier::where('slug', $slug)->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
         abort_if($s->user_id === $r->user()->id, 422, 'Це ваша сторінка');
         return ChatThread::firstOrCreate(['soldier_id' => $s->id, 'user_id' => $r->user()->id]);
     }

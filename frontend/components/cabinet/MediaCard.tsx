@@ -17,7 +17,7 @@ export default function MediaCard({ me, onDone, kinds, title = 'Фото про�
   me: Me; onDone: () => void; kinds?: readonly string[]; title?: string; compact?: boolean;
 }) {
   const toast = useToast();
-  const [crop, setCrop] = useState<{ file: File; kind: string; aspect: number; round: boolean; outW: number; outH: number } | null>(null);
+  const [crop, setCrop] = useState<{ file: File; kind: string; aspect: number; outW: number; outH: number } | null>(null);
   const pick = useRef<HTMLInputElement>(null);
   const pendingKind = useRef<string>('');
 
@@ -55,7 +55,7 @@ export default function MediaCard({ me, onDone, kinds, title = 'Фото про�
           e.target.value = '';
           if (!f) return;
           const k = KINDS.find((x) => x.kind === pendingKind.current)!;
-          setCrop({ file: f, kind: k.kind, aspect: k.aspect, round: k.round, outW: k.outW, outH: k.outH });
+          setCrop({ file: f, kind: k.kind, aspect: k.aspect, outW: k.outW, outH: k.outH });
         }} />
       {shown.map((k) => {
         const url = k.kind === 'avatar' ? me.avatarUrl : k.kind === 'backdrop' ? me.backdropUrl : k.kind === 'share' ? (me as Me & { shareUrl?: string }).shareUrl : me.coverUrl;
@@ -68,7 +68,7 @@ export default function MediaCard({ me, onDone, kinds, title = 'Фото про�
           </div>
         );
       })}
-      {crop && <CropModal file={crop.file} aspect={crop.aspect} round={crop.round} outW={crop.outW} outH={crop.outH}
+      {crop && <CropModal file={crop.file} aspect={crop.aspect} outW={crop.outW} outH={crop.outH}
         title={`Кроп · ${KINDS.find((x) => x.kind === crop.kind)!.n}`} onCancel={() => setCrop(null)} onSave={save} />}
     </div>
   );

@@ -7,6 +7,7 @@ use App\Models\Goal;
 use App\Models\Link;
 use App\Models\Post;
 use App\Models\Report;
+use App\Services\MediaSanitizer;
 use App\Services\OpsecFilter;
 use App\Services\TrustScoreService;
 use Illuminate\Http\Request;
@@ -78,16 +79,26 @@ class ContentController extends Controller
     // ---- пости ----
     public function storePost(Request $r, OpsecFilter $opsec)
     {
-        $d = $r->validate(['body' => 'required|string|max:3000', 'media' => 'nullable|file|mimetypes:image/jpeg,image/png,image/webp,video/mp4|max:51200']);
+        $d = $r->validate([
+            'body' => 'required|string|max:3000',
+            'media' => 'nullable|array|max:6',
+            'media.*' => 'file|mimetypes:image/jpeg,image/png,image/webp,video/mp4|max:51200',
+        ]);
         $opsec->assertClean($d['body']);
         $s = $this->currentSoldier();
-        $path = null; $type = null;
-        if ($file = $r->file('media')) {
-            // TODO: прибирання EXIF/геотегів (Intervention Image / ffmpeg) у фоновій задачі
-            $path = $file->store("posts/{$s->id}", 'public');
-            $type = str_starts_with($file->getMimeType(), 'video') ? 'video' : 'photo';
+        $paths = []; $types = [];
+        foreach ($r->file('media', []) as $file) {
+            $clean = $this->sanitizer->clean($file, "posts/{$s->id}");
+            $paths[] = $clean;
+            $types[] = str_starts_with($file->getMimeType(), 'video') ? 'video' : 'photo';
         }
-        $post = $s->posts()->create(['body' => $d['body'], 'media_path' => $path, 'media_type' => $type]);
+        $post = $s->posts()->create([
+            'body' => $d['body'],
+            'media_path' => $paths[0] ?? null,
+            'media_type' => $types[0] ?? null,
+            'media_paths' => $paths ?: null,
+            'media_types' => $types ?: null,
+        ]);
         return response()->json($post->toApi(), 201);
     }
 
@@ -99,6 +110,8 @@ class ContentController extends Controller
     }
 
     // ---- звіти ----
+    public function __construct(private MediaSanitizer $sanitizer) {}
+
     public function storeReport(Request $r, TrustScoreService $trust)
     {
         $d = $r->validate([
@@ -123,7 +136,7 @@ class ContentController extends Controller
             ]);
             foreach (['receipts' => 'receipt', 'photos' => 'photo'] as $field => $kind) {
                 foreach ($r->file($field, []) as $file) {
-                    $report->files()->create(['path' => $file->store("reports/{$s->id}", 'public'), 'mime' => $file->getMimeType(), 'kind' => $kind]);
+                    $report->files()->create(['path' => $this->sanitizer->clean($file, "reports/{$s->id}"), 'mime' => $file->getMimeType(), 'kind' => $kind]);
                 }
             }
             return $report;

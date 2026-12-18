@@ -34,14 +34,29 @@ export function GoalCard({ g, onDonate }: { g: Goal; onDonate?: () => void }) {
 }
 
 export function PostCard({ s, p, onLike, onThank }: { s: Soldier; p: Post; onLike: () => void; onThank?: () => void }) {
+  const media = p.media?.length ? p.media : (p.mediaUrl ? [{ url: p.mediaUrl, type: p.mediaType ?? 'photo' }] : []);
   return (
     <div className="card post">
       <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div></div>
-      {p.mediaUrl && <div className="media">{p.mediaType === 'video' ? <video src={p.mediaUrl} controls preload="metadata" /> : <img src={p.mediaUrl} alt="" />}</div>}
-      <p style={{ marginTop: p.mediaUrl ? 0 : 10, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+      {media.length === 1 && (
+        <div className="media">
+          {media[0].type === 'video'
+            ? <video src={media[0].url} controls preload="metadata" />
+            : <img src={media[0].url} alt="" loading="lazy" decoding="async" />}
+        </div>
+      )}
+      {media.length > 1 && (
+        <div className="media album">
+          {media.slice(0, 4).map((m, i) => m.type === 'video'
+            ? <video key={i} src={m.url} controls preload="metadata" />
+            : <img key={i} src={m.url} alt="" loading="lazy" decoding="async" className={i === 3 && media.length > 4 ? 'more' : ''} />)}
+          {media.length > 4 && <span className="alb-more">+{media.length - 4}</span>}
+        </div>
+      )}
+      <p style={{ marginTop: media.length ? 0 : 10, whiteSpace: 'pre-wrap' }}>{p.body}</p>
       <div className="row" style={{ marginTop: 10, gap: 0 }}>
         <button className={`like ${p.liked ? 'on' : ''}`} onClick={onLike}>{p.liked ? '♥' : '♡'} {k(p.likes)}</button>
-        {onThank && s.fun[0] && <button className="like" onClick={onThank}>{s.fun[0].emoji} {s.fun[0].title} за контент</button>}
+        {onThank && <button className="like" onClick={onThank}>💰 Задонатити за контент</button>}
       </div>
     </div>
   );

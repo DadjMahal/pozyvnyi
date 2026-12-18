@@ -17,16 +17,15 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
   const [d, setD] = useState<Design>(me.design);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const first = useRef(true);
+  const dirty = JSON.stringify(d) !== JSON.stringify(me.design);
+  const [saving, setSaving] = useState(false);
 
-  // автозбереження з затримкою
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const t = setTimeout(() => {
-      api<Design>('/me/design', { method: 'PUT', json: d }).then(onSaved).catch((e) => toast((e as Error).message));
-    }, 600);
-    return () => clearTimeout(t);
-  }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  // збереження — явне, плаваючою кнопкою біля превʼю
+  const save = async () => {
+    setSaving(true);
+    try { await api<Design>('/me/design', { method: 'PUT', json: d }); onSaved(d); toast('Зміни застосовано ✓'); }
+    catch (e) { toast((e as Error).message); } finally { setSaving(false); }
+  };
 
   const t = THEMES[d.theme];
   const ac = accentOf(d);
@@ -98,9 +97,14 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
         </div>
         <button className="btn" onClick={() => setD(DEFAULT)}>Скинути до стандартного</button>
       </div>
-      <div className="dz-pv">
+      <div className="dz-pv" style={{ position: 'relative' }}>
         <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={{ ...me, design: d }} preview /></div></div>
-        <div className="mono c">Живий перегляд · зберігається автоматично</div>
+        {dirty && (
+          <button className="btn pri" style={{ position: 'sticky', bottom: 14, marginLeft: 'auto', display: 'block', boxShadow: '0 6px 20px rgba(0,0,0,.5)' }} disabled={saving} onClick={save}>
+            {saving ? 'Зберігаємо…' : '💾 Зберегти зміни'}
+          </button>
+        )}
+        <div className="mono c">Живий перегляд · зміни видно одразу, збереження — кнопкою</div>
       </div>
     </div>
   );

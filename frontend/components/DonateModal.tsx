@@ -6,7 +6,7 @@ import { money, pct } from '@/lib/format';
 import type { FunItem, Goal, Intent, Soldier } from '@/lib/types';
 import Modal from './Modal';
 
-export type DonateTarget = { type: 'fun'; item: FunItem } | { type: 'goal'; goal: Goal };
+export type DonateTarget = { type: 'fun'; item: FunItem } | { type: 'goal'; goal: Goal } | { type: 'free' };
 export type ContentRef = { type: 'post' | 'social'; id: number };
 type Step = 'form' | 'handoff' | 'waiting' | 'done' | 'timeout';
 
@@ -34,6 +34,7 @@ export default function DonateModal({ soldier, target, content, onClose, onDone 
   const [intent, setIntent] = useState<Intent | null>(null);
 
   const total = target.type === 'fun' ? target.item.price * qty : Math.round(amount * 100);
+  // 'free' теж іде як amount
 
   async function create() {
     setBusy(true); setErr('');
@@ -43,7 +44,7 @@ export default function DonateModal({ soldier, target, content, onClose, onDone 
         json: {
           soldier: soldier.slug,
           target_type: target.type,
-          target_id: target.type === 'fun' ? target.item.id : target.goal.id,
+          target_id: target.type === 'fun' ? target.item.id : target.type === 'goal' ? target.goal.id : undefined,
           quantity: qty,
           amount: target.type === 'goal' ? amount : undefined,
           message: msg || undefined,
@@ -100,9 +101,15 @@ export default function DonateModal({ soldier, target, content, onClose, onDone 
               <div className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><b>×{qty}</b><button onClick={() => setQty(Math.min(99, qty + 1))}>+</button></div>
               <div className="chips" style={{ justifyContent: 'center' }}>{[1, 3, 5, 10].map((n) => <button key={n} className={`chip ${qty === n ? 'on' : ''}`} onClick={() => setQty(n)}>×{n}{n === 10 ? ' на всю зміну' : ''}</button>)}</div>
             </>
-          ) : (
+          ) : target.type === 'goal' ? (
             <>
               <div><b style={{ fontSize: 18 }}>{target.goal.title}</b><div className="bar"><i style={{ width: `${pct(target.goal)}%` }} /></div><span className="mono">{money(target.goal.raised)} з {money(target.goal.target)}</span></div>
+              <div className="chips">{[100, 500, 1000, 5000].map((v) => <button key={v} className={`chip ${amount === v ? 'on' : ''}`} onClick={() => setAmount(v)}>₴{v.toLocaleString('uk-UA')}</button>)}</div>
+              <input type="number" min={10} value={amount} onChange={(e) => setAmount(Number(e.target.value) || 0)} />
+            </>
+          ) : (
+            <>
+              <div><b style={{ fontSize: 18 }}>💛 На вільні потреби</b><div className="mu">найпер urgentніша потреба підрозділу</div></div>
               <div className="chips">{[100, 500, 1000, 5000].map((v) => <button key={v} className={`chip ${amount === v ? 'on' : ''}`} onClick={() => setAmount(v)}>₴{v.toLocaleString('uk-UA')}</button>)}</div>
               <input type="number" min={10} value={amount} onChange={(e) => setAmount(Number(e.target.value) || 0)} />
             </>

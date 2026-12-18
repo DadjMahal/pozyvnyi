@@ -27,6 +27,9 @@ jobs:
       - name: Tests (sqlite)
         run: vendor/bin/phpunit
         working-directory: backend
+      - name: Static analysis (PHPStan/Larastan, level max + baseline)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        working-directory: backend
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'

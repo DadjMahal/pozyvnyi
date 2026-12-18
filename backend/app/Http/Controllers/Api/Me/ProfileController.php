@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Donation;
 use App\Models\Soldier;
 use App\Models\Verification;
+use App\Services\MediaSanitizer;
 use App\Services\TrustScoreService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -78,7 +79,7 @@ class ProfileController extends Controller
         $col = $kind.'_path';
         // приберемо попередній файл
         if ($old = $s->$col) Storage::disk('public')->delete($old);
-        $path = $data['file']->store("media/{$s->id}", 'public');
+        $path = app(MediaSanitizer::class)->clean($data['file'], "media/{$s->id}");
         $s->update([$col => $path]);
         return response()->json(['url' => Storage::disk('public')->url($path), 'kind' => $kind], 201);
     }

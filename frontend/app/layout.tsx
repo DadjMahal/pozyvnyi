@@ -5,6 +5,7 @@ import Providers from '@/components/Providers';
 import Header from '@/components/Header';
 import LiveTicker from '@/components/LiveTicker';
 import ChatDock from '@/components/ChatDock';
+import Feedback from '@/components/Feedback';
 import { serverApi } from '@/lib/api';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <LiveTicker />
           <ChatDock />
+          <Feedback />
           <main>{children}</main>
           <footer className="bottom"><span className="mono">ПОЗИВНИЙ · ми не приймаємо платежі — гроші йдуть напряму в банки військових</span></footer>
         </Providers>

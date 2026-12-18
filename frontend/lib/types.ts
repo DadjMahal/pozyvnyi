@@ -15,8 +15,10 @@ export interface Goal {
   urgent: boolean; closed: boolean; closedAt?: string | null; jarId?: number | null;
 }
 export interface LinkItem { id: number; emoji?: string | null; title: string; url: string }
+export interface PostMedia { url: string; type: 'photo' | 'video' }
 export interface Post {
   id: number; body: string; mediaType?: 'photo' | 'video' | null; mediaUrl?: string | null;
+  media?: PostMedia[];
   likes: number; liked: boolean; createdAt: string;
 }
 export interface SocialItem {
