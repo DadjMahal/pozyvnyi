@@ -61,6 +61,7 @@ class Soldier extends Model
         return [
             'slug' => $this->slug,
             'callsign' => $this->callsign,
+            'avatarUrl' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
             'roleTitle' => $this->role_title,
             'front' => $this->front,
             'status' => $this->status,

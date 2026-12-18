@@ -10,7 +10,7 @@ export default function SoldierCard({ s }: { s: Card }) {
   return (
     <Link className="card sc" href={`/${s.slug}`}>
       <div className="row">
-        <div className="av" style={{ background: accentOf(d), color: onOf(d) }}>{ini(s.callsign)}</div>
+        <div className="av" style={{ background: accentOf(d), color: onOf(d) }}>{s.avatarUrl ? <img src={s.avatarUrl} alt={s.callsign} loading="lazy" /> : ini(s.callsign)}</div>
         <div className="grow">
           <div className="cs">{s.callsign} <VBadge status={s.status} /></div>
           <div className="mu sm">{[s.roleTitle, s.front].filter(Boolean).join(' · ')}</div>

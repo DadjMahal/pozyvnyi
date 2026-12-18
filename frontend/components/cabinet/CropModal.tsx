@@ -108,10 +108,12 @@ export default function CropModal({
       </div>
       <div className="inl" style={{ marginTop: 12 }}>
         <span className="mu sm">зум</span>
-        <input type="range" min={1} max={4} step={0.05} value={zoom}
+        <input type="range" min={1} max={4} step={0.01} value={zoom} className="cropzoom"
           onChange={(e) => { const z = Number(e.target.value); setZoom(z); setOff(clamp(off)); }} style={{ flex: 1 }} />
-        <span className="mono sm">×{zoom.toFixed(1)}</span>
+        <span className="mono sm">×{zoom.toFixed(2)}</span>
+        <button type="button" className="btn sm" title="Повернути у вписаний вигляд" onClick={() => { setZoom(1); setOff({ x: 0, y: 0 }); }}>↺</button>
       </div>
+      <p className="mu xs">1× — усе фото вписано в рамку. Тягни фото, щоб обрати ділянку; поза рамкою затемнено і не потрапить у результат.</p>
       <div className="row" style={{ marginTop: 12 }}>
         <button className="btn" onClick={onCancel}>Скасувати</button>
         <button className="btn pri" style={{ flex: 1 }} disabled={busy || !img} onClick={save}>{busy ? 'Готуємо…' : 'Обрати'}</button>

@@ -241,9 +241,8 @@ details.card .btn.pri{margin-top:18px}
 /* --- Виправлення: вкладки без скролу на десктопі, кастомний скрол, fb-бейдж, album, pvthumb --- */
 @media(min-width:760px){.tabs{overflow-x:visible;flex-wrap:wrap}}
 .tabs::-webkit-scrollbar{display:none}
-.sbadge.fb{background:#1877f2}
-.sbadge.fb::after{content:"f";font:800 15px Arial,sans-serif}
-.sbadge.fb{font-size:0}
+.sbadge.fb{background:#1877f2;display:flex;align-items:center;justify-content:center;font-size:0}
+.sbadge.fb::after{content:"f";font:800 17px/1 Arial,sans-serif;transform:translateY(-1px)}
 .media.album{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative}
 .media.album video,.media.album img{width:100%;height:150px;object-fit:cover;border-radius:6px}
 .alb-more{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font:700 12px var(--mono);padding:3px 8px;border-radius:99px}

@@ -133,10 +133,20 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     );
   });
 
+  // обкладинка = фон сторінки: контент скролиться, фон стоїть на місці (fixed)
+  const pageStyle = {
+    ...themeStyle(s.design),
+    ...(s.coverUrl ? {
+      backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.coverUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundAttachment: 'fixed',
+    } : {}),
+  };
+
   return (
-    <div className={`pg shape-${s.design.shape}`} style={themeStyle(s.design)}>
+    <div className={`pg shape-${s.design.shape}`} style={pageStyle}>
       <div className="page">
-        {s.coverUrl && <div className="pcover" style={{ backgroundImage: `url(${s.coverUrl})` }} />}
         <div className="cover tac"><span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button></div>
         <div className="head">
           <div className="avwrap">

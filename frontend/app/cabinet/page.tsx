@@ -25,7 +25,8 @@ function Cabinet() {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
-  const tab = params.get('tab') || 'ov';
+  // вкладка — локальний стейт: перемикання без перезавантаження сторінки (URL синхронізуємо shallow)
+  const [tab, setTab] = useState(params.get('tab') || 'ov');
   const [me, setMe] = useState<Me | null>(null);
 
   const reload = useCallback(async () => { setMe(await api<Me>('/me/soldier')); }, []);
@@ -46,7 +47,10 @@ function Cabinet() {
   if (user && user.role !== 'soldier') return <DonorHome />;
   if (!me) return <div className="wrap"><div className="spin" /></div>;
 
-  const go = (t: string) => router.replace(`/cabinet?tab=${t}`, { scroll: false });
+  const go = (t: string) => {
+    setTab(t);
+    window.history.replaceState(null, '', `/cabinet?tab=${t}`);
+  };
   // пости, звіти і чати тепер на сторінці профілю
   const panels: Record<string, ReactNode> = {
     ov: <Overview me={me} go={go} />,
@@ -60,7 +64,7 @@ function Cabinet() {
   return (
     <div className="wrap">
       <div className="cabhead">
-        <div className="av" style={{ background: accentOf(me.design), color: onOf(me.design) }}>{ini(me.callsign)}</div>
+        <div className="av" style={{ background: accentOf(me.design), color: onOf(me.design) }}>{me.avatarUrl ? <img src={me.avatarUrl} alt={me.callsign} /> : ini(me.callsign)}</div>
         <div className="grow"><span className="mono">Кабінет</span><h2>{me.callsign} <VBadge status={me.status} /></h2></div>
         <Link className="btn" href={`/${me.slug}`}>Моя сторінка ↗</Link>
       </div>

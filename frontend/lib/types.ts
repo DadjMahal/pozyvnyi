@@ -50,6 +50,7 @@ export interface Me extends Soldier {
 }
 export interface SoldierCard {
   slug: string; callsign: string; roleTitle?: string | null; front?: string | null; status: string;
+  avatarUrl?: string | null;
   trust: number; accent: string; theme: ThemeId; followers: Record<Net, number>; networks: Net[];
   reportsCount: number; goal: Goal | null;
 }
