@@ -91,7 +91,7 @@ export function ReportCard({ r, onConfirm }: { r: Report; onConfirm: () => void 
         <div><span className="mono">Залишок</span><b>{money(Math.max(0, r.raised - r.spent))}</b></div>
       </div>
       <p className="sm" style={{ whiteSpace: 'pre-wrap' }}>{r.body}</p>
-      {r.photos.length > 0 && <div className="thumbs">{r.photos.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" /></a>)}</div>}
+      {r.photos.length > 0 && <div className="thumbs">{r.photos.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" loading="lazy" decoding="async" /></a>)}</div>}
       <div className="pills" style={{ marginTop: 10 }}><span className="pill">🧾 {r.receipts} чек(ів)</span><span className="pill">📷 {r.photos.length} фото</span><span className="pill">👥 {r.confirmations} підтверджень</span></div>
       <button className="btn sm" style={{ marginTop: 12 }} disabled={r.confirmed} onClick={onConfirm}>{r.confirmed ? '✓ Ви підтвердили' : '👍 Звіт переконливий'}</button>
     </div>

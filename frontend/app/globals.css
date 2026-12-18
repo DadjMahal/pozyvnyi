@@ -267,3 +267,19 @@ details.card .btn.pri{margin-top:18px}
 
 /* смужка адреси з обкладинкою — трохи вища, щоб фото було видно */
 .pg .cover{padding:14px 16px;border-radius:12px 12px 0 0;background-color:var(--p1)}
+
+/* --- Превʼю телефона: в один рівень, sticky, адаптивна висота --- */
+.dz-pv{align-items:flex-start}
+.phone{height:auto;max-height:calc(100vh - 96px);min-height:560px;display:flex;flex-direction:column}
+.pvin{flex:1;overflow-y:auto;min-height:0}
+@media(max-width:900px){.phone{max-height:none;min-height:0}}
+
+/* --- Лоадер на кнопках/зонах запитів --- */
+.busy{pointer-events:none;opacity:.65;position:relative}
+.busyzone button{pointer-events:none;opacity:.6}
+.busy::after,.busyzone .card::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid var(--ac);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- Лейзі-плейсхолдер: мерехтить, поки зображення вантажиться --- */
+.media img,.thumbs img,.mthumb{background:linear-gradient(100deg,var(--ln) 40%,var(--ln2) 50%,var(--ln) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+@keyframes shimmer{to{background-position:-200% 0}}

@@ -16,12 +16,14 @@ export default function ContentEditor({ me, reload }: { me: Me; reload: () => Pr
   const [fun, setFun] = useState({ emoji: '', title: '', price: '', jar_id: '' });
   const [goal, setGoal] = useState({ title: '', description: '', target: '', urgent: false, jar_id: '' });
 
+  const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>, ok?: string) => {
-    try { await fn(); await reload(); if (ok) toast(ok); } catch (e) { toast((e as Error).message); }
+    setBusy(true);
+    try { await fn(); await reload(); if (ok) toast(ok); } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
   };
 
   return (
-    <div className="grid2">
+    <div className={`grid2${busy ? ' busyzone' : ''}`}>
       <div className="card pad"><span className="mono">Про себе</span>
         <label>Позивний<input value={prof.callsign} maxLength={40} onChange={(e) => setProf({ ...prof, callsign: e.target.value })} /></label>
         <label>Професія / спеціальність<input value={prof.role_title} maxLength={80} placeholder="напр. сапер, медик, зв'язківець" onChange={(e) => setProf({ ...prof, role_title: e.target.value })} /></label>

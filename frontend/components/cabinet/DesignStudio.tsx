@@ -17,13 +17,24 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
   const [d, setD] = useState<Design>(me.design);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const dirty = JSON.stringify(d) !== JSON.stringify(me.design);
+  const first = useRef(true);
   const [saving, setSaving] = useState(false);
 
-  // збереження — явне, плаваючою кнопкою біля превʼю
-  const save = async () => {
+  // автозбереження: зміни застосовуються миттєво, превʼю живе
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const t = setTimeout(async () => {
+      setSaving(true);
+      try { await api<Design>('/me/design', { method: 'PUT', json: d }); onSaved(d); }
+      catch (e) { toast((e as Error).message); } finally { setSaving(false); }
+    }, 500);
+    return () => clearTimeout(t);
+  }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const reset = async () => {
+    setD(DEFAULT);
     setSaving(true);
-    try { await api<Design>('/me/design', { method: 'PUT', json: d }); onSaved(d); toast('Зміни застосовано ✓'); }
+    try { await api<Design>('/me/design', { method: 'PUT', json: DEFAULT }); onSaved(DEFAULT); toast('Скинуто до стандартного ✓'); }
     catch (e) { toast((e as Error).message); } finally { setSaving(false); }
   };
 
@@ -95,16 +106,11 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
           ))}</div>
           <p className="mu xs">Шапка (аватар, позивний, кнопка «Написати») завжди зверху.</p>
         </div>
-        <button className="btn" onClick={() => setD(DEFAULT)}>Скинути до стандартного</button>
+        <button className={`btn ${saving ? 'busy' : ''}`} disabled={saving} onClick={reset}>Скинути до стандартного</button>
       </div>
       <div className="dz-pv" style={{ position: 'relative' }}>
         <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={{ ...me, design: d }} preview /></div></div>
-        {dirty && (
-          <button className="btn pri" style={{ position: 'sticky', bottom: 14, marginLeft: 'auto', display: 'block', boxShadow: '0 6px 20px rgba(0,0,0,.5)' }} disabled={saving} onClick={save}>
-            {saving ? 'Зберігаємо…' : '💾 Зберегти зміни'}
-          </button>
-        )}
-        <div className="mono c">Живий перегляд · зміни видно одразу, збереження — кнопкою</div>
+        <div className="mono c">Живий перегляд · зміни застосовуються миттєво{saving ? ' · зберігаємо…' : ''}</div>
       </div>
     </div>
   );
