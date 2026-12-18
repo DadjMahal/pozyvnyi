@@ -108,7 +108,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
         </div>
         <button className={`btn ${saving ? 'busy' : ''}`} disabled={saving} onClick={reset}>Скинути до стандартного</button>
       </div>
-      <div className="dz-pv" style={{ position: 'relative' }}>
+      <div className="dz-pv">
         <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={{ ...me, design: d }} preview /></div></div>
         <div className="mono c">Живий перегляд · зміни застосовуються миттєво{saving ? ' · зберігаємо…' : ''}</div>
       </div>
