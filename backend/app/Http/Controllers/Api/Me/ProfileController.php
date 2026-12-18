@@ -16,6 +16,11 @@ class ProfileController extends Controller
     public function show(Request $r)
     {
         $s = $this->currentSoldier()->load(['latestVerification', 'monoConnection.jars', 'socialAccounts']);
+        // код поручителя є в кожного: генеруємо ліниво при першому вході в кабінет
+        if (! $s->ref_code) {
+            $s->update(['ref_code' => strtoupper(\Illuminate\Support\Str::random(8))]);
+            $s->refresh();
+        }
         return $s->toPublic($r->user(), true) + [
             'verification' => $s->latestVerification?->toApi(),
             'monobank' => $s->monoConnection?->toApi(),
@@ -98,11 +103,15 @@ class ProfileController extends Controller
     {
         $s = $this->currentSoldier();
         abort_if(in_array($s->status, ['pending', 'verified', 'blocked'], true), 422, 'Заявка вже подана або профіль верифіковано');
-        // Спрощена верифікація: селфі у військовій формі, без ПІБ і документів.
+        // Дані профілю мусять бути заповнені ЗАЗДАЛЕГІДЬ (у «Про мене»); заявка = селфі + код поручителя
+        $missing = collect([
+            'позивний' => $s->callsign,
+            'спеціальність' => $s->role_title,
+            'напрямок' => $s->unit_public ?: $s->front,
+        ])->filter(fn ($v) => ! trim((string) $v))->keys();
+        abort_if($missing->isNotEmpty(), 422, 'Спершу заповніть у «Про мене»: '.$missing->implode(', '));
+
         $data = $r->validate([
-            'callsign' => 'required|string|min:2|max:40',
-            'role_title' => 'nullable|string|max:80',
-            'front' => 'nullable|string|max:80',
             'selfie' => 'required|image|max:10240',
             'referrer_code' => 'nullable|string|max:12',
         ]);
@@ -116,11 +125,7 @@ class ProfileController extends Controller
             'selfie_path' => $r->file('selfie')->store($dir, 'local'),
             'referrer_soldier_id' => $referrer?->id,
         ]);
-        $s->update([
-            'callsign' => $data['callsign'],
-            'role_title' => $data['role_title'] ?? null, 'front' => $data['front'] ?? 'Не вказано',
-            'status' => 'pending',
-        ]);
+        $s->update(['status' => 'pending']);
         $trust->recalculate($s);
         return response()->json(['status' => 'pending'], 201);
     }
