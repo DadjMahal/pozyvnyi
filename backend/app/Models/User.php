@@ -32,7 +32,8 @@ class User extends Authenticatable
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->role,
-            'needsRole' => $this->onboarded_at === null, // новачок з OAuth: роль ще не обрана
+            // новачок з OAuth: роль ще не обрана. Старі акаунти з роллю — не турбуємо онбордом
+            'needsRole' => $this->onboarded_at === null && $this->role === null,
             'soldier' => $s ? ['id' => $s->id, 'slug' => $s->slug, 'callsign' => $s->callsign, 'status' => $s->status] : null,
         ];
     }

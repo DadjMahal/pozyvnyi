@@ -67,12 +67,16 @@ class AuthController extends Controller
     public function onboard(Request $r)
     {
         $user = $r->user();
-        abort_if($user->onboarded_at !== null, 422, 'Роль уже обрано');
+        // idempotentно: старі акаунти з роллю просто позначаємо як пройшовших
+        if ($user->onboarded_at !== null) {
+            return ['user' => $user->load('soldier')->toApi()];
+        }
         $data = $r->validate([
-            'role' => 'required|in:donor,soldier',
+            'role' => 'nullable|in:donor,soldier',
             'callsign' => 'nullable|string|min:2|max:40',
             'role_title' => 'nullable|string|max:80',
         ]);
+        $data['role'] = $data['role'] ?? $user->role;
 
         $user->forceFill(['role' => $data['role'], 'onboarded_at' => now()])->save();
         if ($data['role'] === 'soldier' && ! $user->soldier) {
