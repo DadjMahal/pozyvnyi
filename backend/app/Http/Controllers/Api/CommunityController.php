@@ -53,7 +53,7 @@ class CommunityController extends Controller
         $d = $r->validate(['body' => 'required|string|min:5|max:2000', 'contact' => 'nullable|string|max:120']);
         Complaint::create([
             'target_type' => 'feedback', 'reason' => 'other',
-            'body' => ($d['contact'] ? "[контакт: {$d['contact']}] " : '').$d['body'],
+            'body' => (($d['contact'] ?? null) ? "[контакт: {$d['contact']}] " : '').$d['body'],
             'reporter_id' => $r->user()?->id,
         ]);
         return response()->json(['ok' => true], 201);
