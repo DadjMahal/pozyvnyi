@@ -133,21 +133,13 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     );
   });
 
-  // обкладинка = фон сторінки: контент скролиться, фон стоїть на місці (fixed)
-  const pageStyle = {
-    ...themeStyle(s.design),
-    ...(s.coverUrl ? {
-      backgroundImage: `linear-gradient(rgba(6,8,4,.45), rgba(6,8,4,.55)), url(${s.coverUrl})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundAttachment: 'fixed',
-    } : {}),
-  };
-
   return (
-    <div className={`pg shape-${s.design.shape}`} style={pageStyle}>
+    <div className={`pg shape-${s.design.shape}`} style={themeStyle(s.design)}>
       <div className="page">
-        <div className="cover tac"><span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button></div>
+        {/* обкладинка = фон прямокутної смужки з адресою і кнопкою «Поділитись» */}
+        <div className="cover tac" style={s.coverUrl ? { backgroundImage: `linear-gradient(rgba(6,8,4,.35), rgba(6,8,4,.35)), url(${s.coverUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+          <span className="mono">pozyvnyi.ua/{s.slug}</span><button className="icon" onClick={share}>⧉ Поділитись</button>
+        </div>
         <div className="head">
           <div className="avwrap">
             {s.backdropUrl && <span className="avback" style={{ backgroundImage: `url(${s.backdropUrl})` }} />}

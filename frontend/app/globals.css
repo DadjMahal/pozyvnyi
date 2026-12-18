@@ -264,3 +264,6 @@ details.card .btn.pri{margin-top:18px}
 .mfab button{min-width:130px}
 .mfab-toggle{display:none;position:fixed;right:18px;bottom:82px;z-index:57;width:50px;height:50px;border-radius:50%;font-size:22px;background:var(--ol);color:#fff;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 @media(max-width:760px){.mfab-toggle{display:block}}
+
+/* смужка адреси з обкладинкою — трохи вища, щоб фото було видно */
+.pg .cover{padding:14px 16px;border-radius:12px 12px 0 0;background-color:var(--p1)}
