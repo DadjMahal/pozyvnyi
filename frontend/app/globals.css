@@ -232,7 +232,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:30px;background-ima
 /* Join: margin контейнера (графічні вугли по краях), паддінг зменшено компенсаторно */
 .narrow{padding:28px 20px 28px;margin:56px auto 72px}
 .join-oa{margin-bottom:12px}
-details.card{margin-bottom:24px}
+details.card{margin-bottom:0}
 details.card summary{margin-bottom:0}
 details.card label{margin-top:14px}
 details.card .seg{margin:14px 0 4px}
