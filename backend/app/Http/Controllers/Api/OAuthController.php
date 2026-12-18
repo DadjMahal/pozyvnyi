@@ -95,7 +95,7 @@ class OAuthController extends Controller
         $diiaId = 'sandbox-'.substr(hash('sha256', ($data['name'] ?? 'гість').('|'.config('app.key'))), 0, 40); // стабільний на ім'я, 48 символів
         $name = ($data['name'] ?? '') ?: 'Гість Дії';
         $user = User::where('diia_id', $diiaId)->first()
-            ?? User::create(['name' => $name, 'diia_id' => $diiaId, 'role' => 'donor', 'password' => Str::random(32)]);
+            ?? User::create(['name' => $name, 'diia_id' => $diiaId, 'password' => Str::random(32)]); // роль обере онборд
 
         abort_if($user->is_blocked, 403, 'Акаунт заблоковано');
         return ['token' => $user->createToken('oauth-diia-sandbox')->plainTextToken, 'user' => $user->load('soldier')->toApi()];
@@ -129,8 +129,7 @@ class OAuthController extends Controller
                 'name' => $ui['name'] ?? strstr($ui['email'], '@', true),
                 'email' => mb_strtolower($ui['email']),
                 'google_id' => $ui['sub'],
-                'role' => 'donor',
-                'password' => Str::random(32), // вхід тільки через Google
+                'password' => Str::random(32), // вхід тільки через Google; роль обере онборд
             ]);
         }
         return $user;

@@ -32,6 +32,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = async () => {
+    setManual(false);
     setD(DEFAULT);
     setSaving(true);
     try { await api<Design>('/me/design', { method: 'PUT', json: DEFAULT }); onSaved(DEFAULT); toast('Скинуто до стандартного ✓'); }
@@ -40,7 +41,10 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
 
   const t = THEMES[d.theme];
   const ac = accentOf(d);
-  const set = (patch: Partial<Design>) => setD((x) => ({ ...x, ...patch }));
+  // найлогічніша поведінка виділення: пресет підсвічений, доки після нього не чіпали жоден окремий контрол;
+  // остання дія (пресет або окремий контрол) визначає, що саме виділено
+  const [manual, setManual] = useState(false);
+  const set = (patch: Partial<Design>) => { setManual(true); setD((x) => ({ ...x, ...patch })); };
   const move = (i: number, dir: number) => {
     const j = i + dir; if (j < 0 || j >= d.blocks.length) return;
     const b = [...d.blocks]; [b[i], b[j]] = [b[j], b[i]]; set({ blocks: b });
@@ -59,9 +63,9 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
         <div className="card pad"><span className="mono">Готові стилі</span>
           <div className="presets">{PRESETS.map(([n, p]) => {
             const pt = THEMES[p.theme], f = FONTS[p.font];
-            const on = d.theme === p.theme && d.bg === p.bg && d.font === p.font && d.shape === p.shape;
+            const on = !manual && d.theme === p.theme && d.bg === p.bg && d.font === p.font && d.shape === p.shape;
             return (
-              <button key={n} className={`pre ${on ? 'on' : ''}`} onClick={() => set({ ...p, accent: '' })}>
+              <button key={n} className={`pre ${on ? 'on' : ''}`} onClick={() => { setManual(false); set({ ...p, accent: '' }); }}>
                 <div className="pz" style={bgStyle(pt, p.bg, pt.ac)}><b style={{ color: pt.tx, fontFamily: f.h, textTransform: f.ht as 'none' }}>{me.callsign}</b><i style={{ background: pt.ac, borderRadius: SHAPES[p.shape][1] }} /></div>
                 <span className="nm">{n}</span>
               </button>
