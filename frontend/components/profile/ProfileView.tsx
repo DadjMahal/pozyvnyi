@@ -107,6 +107,9 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       const lim = more ? 60 : 5;
       return (
         <>
+          <div className="chips" style={{ marginBottom: 10 }}>
+            {([['all', 'Усе'], ['site', 'На сайті'], ...nets.map((n) => [n, SOC[n].n])] as [typeof ff, string][]).map(([v, n]) => <button key={v} className={`chip ${ff === v ? 'on' : ''}`} onClick={() => { setFf(v); setMore(false); }}>{n}</button>)}
+          </div>
           {all.length ? all.slice(0, lim).map((x) => x.node) : <div className="card empty mu">Поки порожньо</div>}
           {all.length > lim && <button className="btn wide" onClick={() => setMore(true)}>Показати ще {all.length - lim}</button>}
         </>
