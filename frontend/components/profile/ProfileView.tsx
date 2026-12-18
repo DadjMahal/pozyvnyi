@@ -157,8 +157,8 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           </div>
           <h1>{s.callsign}</h1>
           <VBadge status={s.status} />
-          <div className="mu sm">{[s.roleTitle, s.unit].filter(Boolean).join(' · ')}</div>
-          <div className="mono">◉ {s.front}{s.since ? ` · з ${s.since}` : ''}</div>
+          {s.roleTitle || s.unit ? <div className="mu sm">{[s.roleTitle, s.unit].filter(Boolean).join(' · ')}</div> : null}
+          {s.front ? <div className="mono">◉ {s.front}{s.since ? ` · з ${s.since}` : ''}</div> : null}
           {s.bio && <p className="bio">{s.bio}</p>}
           <div className="row wrapx" style={{ justifyContent: 'center', marginTop: 6 }}>
             {own && !preview && <>
