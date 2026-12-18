@@ -229,13 +229,14 @@ footer.bottom{text-align:center;padding:30px;border-top:1px solid var(--ln)}
 select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .mediarow.incard{padding:8px 0}
 
-/* Join: щедріші відступи (шапка липка — контент не должен підлізати під неї) */
-.narrow{padding-top:96px;padding-bottom:90px}
+/* Join: margin контейнера (графічні вугли по краях), паддінг зменшено компенсаторно */
+.narrow{padding:28px 20px 28px;margin:56px auto 72px}
 .join-oa{margin-bottom:12px}
 details.card{margin-bottom:24px}
-details.card summary{margin-bottom:16px}
+details.card summary{margin-bottom:0}
 details.card label{margin-top:14px}
-details.card .seg{margin-bottom:4px}
+details.card .seg{margin:14px 0 4px}
+details.card .btn.pri{margin-top:18px}
 
 /* --- Виправлення: вкладки без скролу на десктопі, кастомний скрол, fb-бейдж, album, pvthumb --- */
 @media(min-width:760px){.tabs{overflow-x:visible;flex-wrap:wrap}}
