@@ -29,9 +29,16 @@ class SocialController extends Controller
     {
         abort_unless(in_array($network, ['ig', 'tt', 'x', 'fb'], true), 404);
         // без ключів застосуну соцмережі redirect на зламаний URL — даємо зрозумілу підказку
-        $cfg = config('services.'.$network);
-        $key = $cfg['client_id'] ?? $cfg['client_key'] ?? null;
-        abort_if(empty($key) || empty($cfg['client_secret']), 422, match ($network) {
+        /** @var array<string, string|null> $cfg */
+        $cfg = (array) match ($network) {
+            'ig' => config('services.instagram'),
+            'tt' => config('services.tiktok'),
+            'fb' => config('services.facebook'),
+            default => config('services.x'),
+        };
+        $key = $cfg['client_id'] ?? $cfg['client_key'] ?? $cfg['app_id'] ?? null;
+        $secret = $cfg['client_secret'] ?? $cfg['app_secret'] ?? null;
+        abort_if(empty($key) || empty($secret), 422, match ($network) {
             'ig' => 'Instagram не підключено: потрібен застосунок Meta for Developers (INSTAGRAM_CLIENT_ID/SECRET у backend/.env, тип Instagram API with Instagram Login).',
             'tt' => 'TikTok не підключено: потрібен застосунок у TikTok for Developers (TIKTOK_CLIENT_KEY/SECRET).',
             'x' => 'X не підключено: потрібен застосунок у X Developer Portal (X_CLIENT_ID/SECRET, redirect '.rtrim(config('app.url'), '/').'/api/social/x/callback).',
