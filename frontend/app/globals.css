@@ -543,3 +543,78 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 .repostlbl{font:600 12px var(--mono);color:var(--mu);margin:0 0 6px 2px}
 .postbody{white-space:pre-wrap;margin-top:8px;line-height:1.5;word-break:break-word}
 
+
+
+/* ===================== v7.1: піктограми, медіа edge-to-edge, стрічка-листалка, підтвердження, меню поста ===================== */
+.card.post{padding:0 0 12px;overflow:hidden}
+.card.post>.phead{padding:12px 14px 0;align-items:center}
+.card.post>.postbody,.card.post>.pactions,.card.post>.cmt-all,.card.post>.cmt-line,.card.post>.like,.card.post>.edited-tag{margin-left:14px;margin-right:14px}
+.card.post>.postbody{margin-top:6px;font-size:14px}
+.card.post>.edited-tag{display:inline-block;margin-top:2px}
+.card.post .media{margin:0;border-radius:0;background:#000}
+.card.post .mimg{border-radius:0;width:100%;height:auto;display:block;max-height:78vh;object-fit:contain}
+.mframe{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none}
+.heart-burst{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;display:flex;align-items:center;justify-content:center;color:#fff;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55));animation:heartBurst .85s ease-out forwards;pointer-events:none}
+@keyframes heartBurst{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}45%{transform:scale(1)}75%{opacity:1}100%{transform:scale(1.12);opacity:0}}
+.pico{display:inline-flex;color:inherit}
+.pico.pop{animation:heartPop .35s ease-out}
+@keyframes heartPop{0%{transform:scale(.6)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pact{padding:6px 8px;min-height:44px;gap:4px}
+.pact svg{display:block}
+.pact b{font:700 14px var(--sans);color:inherit}
+.pactions{margin-top:8px;border-top:0;padding-top:0}
+.pact-end{margin-left:auto}
+.cmt-all{background:none;border:0;color:var(--mu);padding:6px 0;cursor:pointer;font:600 13px var(--sans);text-align:left}
+.cmt-line{font-size:14px;line-height:1.45;padding:1px 0}
+.cmt-line b{margin-right:4px}
+.phead .grow{min-width:0}
+.feedwho{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;min-width:0}
+.feedwho .av{width:36px;height:36px;font-size:13px;flex:none}
+.repostlbl{font:600 12px var(--mono);color:var(--mu);margin:12px 14px 0}
+.feedshell{max-width:520px;margin:0 auto}
+.snapfeed{height:calc(100dvh - 150px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.snapfeed::-webkit-scrollbar{display:none}
+.snapitem{scroll-snap-align:start;scroll-snap-stop:always;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:4px 0 10px}
+.snapitem>.card{margin:0}
+.snap-sentinel{text-align:center;padding:18px;font-size:12px;color:var(--mu);scroll-snap-align:start}
+@media (max-width:640px){.snapfeed{height:calc(100dvh - 128px)}}
+.pmenu-wrap{position:relative;margin-left:auto}
+.pmenu-btn{background:none;border:0;color:var(--mu);cursor:pointer;padding:6px;border-radius:8px;line-height:0}
+.pmenu-btn:hover{color:var(--tx);background:var(--p2)}
+.pmenu{position:absolute;right:0;top:36px;min-width:210px;background:var(--p1,#101418);border:1px solid var(--ln2);border-radius:12px;padding:6px;z-index:50;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.pmenu button{display:flex;gap:10px;align-items:center;background:none;border:0;color:var(--tx);padding:10px;border-radius:8px;cursor:pointer;font:600 13px var(--sans);text-align:left}
+.pmenu button:hover{background:var(--p2)}
+.pmenu .danger{color:var(--bad)}
+.edit-area{width:100%;resize:vertical;min-height:120px}
+.revs{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
+.rev{padding:10px 0;border-bottom:1px dashed var(--ln)}
+.rev p{white-space:pre-wrap;margin-top:4px;word-break:break-word}
+.rev.cur{border-bottom:2px solid var(--ac)}
+.cfm-back{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.cfm{max-width:360px;width:100%;padding:20px}
+.cfm-msg{font-size:15px;line-height:1.45;margin-bottom:16px}
+.cfm-btns{display:flex;gap:8px;justify-content:flex-end}
+.btn.icon-only{padding:8px;min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}
+.notfound .helplist{margin:8px 0 12px 18px;line-height:1.6;font-size:14px}
+.notfound{text-align:left}
+
+
+/* ===================== v7.2: модалка донату, чек-лист, плейсхолдер блоків ===================== */
+.picklist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.pick-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--ln2);border-radius:14px;background:var(--p2);color:var(--tx);text-align:left;cursor:pointer;font:inherit}
+.pick-row:hover{border-color:var(--ac)}
+.pick-ico{font-size:22px;flex:none;line-height:1}
+.pick-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pick-txt b{font-size:15px}
+.pick-go{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac);flex:none}
+.pick-hint{margin-bottom:2px}
+.checklist-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.checklist-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.checklist-list li:last-child{border-bottom:0}
+.blkw .card.empty{padding:18px;text-align:center;margin:0}
+
+
+/* ===================== v7.5: бейдж «Є поручитель» (ненав'язливий, веде на профіль поручителя) ===================== */
+.sponsor-badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border:1px solid var(--ln2);border-radius:999px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-decoration:none}
+.sponsor-badge:hover{color:var(--ac);border-color:var(--ac)}
+.sponsor-badge svg{display:block;flex:none}

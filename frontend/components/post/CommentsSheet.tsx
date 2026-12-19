@@ -1,4 +1,5 @@
 'use client';
+import { confirmDialog } from '../ConfirmDialog';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -47,7 +48,7 @@ export default function CommentsSheet({ postId, onCount, onClose }: { postId: nu
   }
 
   async function remove(id: number) {
-    if (!window.confirm('Видалити коментар?')) return;
+    if (!(await confirmDialog('Видалити коментар?', 'Видалити'))) return;
     try {
       const r = await api<{ count: number }>(`/comments/${id}`, { method: 'DELETE' });
       setList((x) => (x ?? []).filter((c) => c.id !== id));

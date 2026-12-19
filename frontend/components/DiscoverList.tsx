@@ -58,9 +58,18 @@ export default function DiscoverList({ initial, pages }: { initial: Card[]; page
       {busy && list.length === 0 ? <CardsSkeleton n={6} /> : (
         <div className="grid" aria-busy={busy} style={{ opacity: busy ? 0.6 : 1, transition: 'opacity .2s' }}>
           {list.length ? list.map((s) => <SoldierCard key={s.slug} s={s} />) : (
-            <div className="card empty mu" style={{ gridColumn: '1/-1' }}>
-              Нікого не знайдено{q ? ` за запитом «${q}»` : ''}.{' '}
-              <button className="linkbtn" onClick={() => { setQ(''); setFilter('all'); }}>Скинути фільтри</button>
+            <div className="card notfound" style={{ gridColumn: '1/-1' }}>
+              <b>Нажаль, ми не знайшли{q ? ` «${q}»` : ' нікого'}.</b>
+              <p className="mu sm">Але ви можете допомогти:</p>
+              <ul className="helplist">
+                <li>поширте посилання на ПОЗИВНИЙ тим, хто знає цього військового;</li>
+                <li>перевірте написання позивного, ролі чи підрозділу;</li>
+                <li>напишіть нам через «Зворотний звʼязок» — перевіримо і додамо після верифікації.</li>
+              </ul>
+              <div className="row wrapx" style={{ gap: 8 }}>
+                <button className="btn sm" onClick={() => { setQ(''); setFilter('all'); }}>Скинути фільтри</button>
+                <button className="btn sm" onClick={() => setFilter('verified')}>Тільки верифіковані</button>
+              </div>
             </div>
           )}
         </div>

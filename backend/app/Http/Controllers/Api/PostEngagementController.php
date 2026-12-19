@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\PostComment;
+use App\Models\PostRevision;
 use App\Models\PostRepost;
 use App\Models\PostSave;
 use App\Services\OpsecFilter;
@@ -83,5 +84,28 @@ class PostEngagementController extends Controller
             'kind' => 'post', 'at' => $p->created_at->toIso8601String(),
             'soldier' => FeedController::who($p->soldier), 'post' => $api[$p->id],
         ])->values()];
+    }
+
+    /** Редагування публікації: попередній текст іде в історію змін */
+    public function update(Request $r, Post $post, OpsecFilter $opsec)
+    {
+        $u = $r->user();
+        abort_unless($post->soldier?->user_id === $u->id || $u->isStaff(), 403, 'Немає права редагувати цю публікацію');
+        $d = $r->validate(['body' => 'required|string|max:2000']);
+        $body = trim($d['body']);
+        abort_if($body === '', 422, 'Порожній текст');
+        $opsec->assertClean($body);
+        if ($body !== $post->body) {
+            PostRevision::create(['post_id' => $post->id, 'body' => $post->body]);
+            $post->update(['body' => $body, 'edited_at' => now()]);
+        }
+        return Post::apiBatch(collect([$post->fresh()]), $u->id)[$post->id];
+    }
+
+    /** Історія змін: поточна версія + попередні (новіші — перші) */
+    public function history(Request $r, Post $post)
+    {
+        $revs = $post->revisions()->get()->map(fn ($v) => ['body' => $v->body, 'createdAt' => $v->created_at?->toIso8601String()]);
+        return ['current' => $post->body, 'editedAt' => $post->edited_at?->toIso8601String(), 'revisions' => $revs->values()];
     }
 }

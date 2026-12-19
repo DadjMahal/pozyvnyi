@@ -13,6 +13,7 @@ class SocialItem extends Model
     }
 
     public function account() { return $this->belongsTo(SocialAccount::class, 'social_account_id'); }
+    public function soldier() { return $this->belongsTo(Soldier::class); }
 
     public function toApi(): array
     {

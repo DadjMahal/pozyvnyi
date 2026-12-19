@@ -1,4 +1,5 @@
 'use client';
+import { confirmDialog } from '../ConfirmDialog';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
@@ -137,7 +138,7 @@ function ProfileForm({ prof, onSaved }: { prof: Profile; onSaved: () => void }) 
   }
 
   async function removeAvatar() {
-    if (!window.confirm('Прибрати аватар?')) return;
+    if (!(await confirmDialog('Прибрати аватар?', 'Прибрати'))) return;
     await api('/me/avatar', { method: 'DELETE' });
     setAvatar(null); toast('Аватар прибрано'); onSaved();
   }

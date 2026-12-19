@@ -1,4 +1,5 @@
 'use client';
+import { confirmDialog } from '../ConfirmDialog';
 import { useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/toast';
@@ -31,8 +32,10 @@ export default function MediaCard({ me, onDone, kinds, title, compact = false }:
     await onDone();
     setCrop(null);
   }, 'Зображення оновлено ✓');
-  const remove = (k: Kind) => window.confirm(`Видалити: ${k.n.toLowerCase()}?`)
-    && run(k.kind, async () => { await api(`/me/media/${k.kind}`, { method: 'DELETE' }); await onDone(); }, 'Видалено');
+  const remove = async (k: Kind) => {
+    if (!(await confirmDialog(`Видалити: ${k.n.toLowerCase()}?`, 'Видалити'))) return;
+    run(k.kind, async () => { await api(`/me/media/${k.kind}`, { method: 'DELETE' }); await onDone(); }, 'Видалено');
+  };
 
   return (
     <div className={compact ? '' : 'card pad'}>

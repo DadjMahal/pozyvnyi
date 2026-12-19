@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\Route;
 // ---------- Публічне ----------
 Route::get('stats', [PublicController::class, 'stats']);
 Route::get('soldiers', [PublicController::class, 'soldiers']);
-Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
+Route::get('soldiers/featured', [PublicController::class, 'featured']);
+        Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
 Route::get('donations/recent', [DonationFeedController::class, 'recent']);
 Route::get('meta', [MetaController::class, 'index']);
 Route::get('users/{slug}', [UserController::class, 'show'])->middleware('public.cache:30');
@@ -70,6 +71,8 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('posts/{post}/repost', [PostEngagementController::class, 'repost']);
     Route::post('posts/{post}/save', [PostEngagementController::class, 'save']);
     Route::post('posts/{post}/share', [PostEngagementController::class, 'share']);
+    Route::patch('posts/{post}', [PostEngagementController::class, 'update']);
+    Route::get('posts/{post}/history', [PostEngagementController::class, 'history']);
     Route::get('me/saved', [PostEngagementController::class, 'saved']);
     Route::post('reports/{report}/confirm', [CommunityController::class, 'confirmReport']);
     Route::post('complaints', [CommunityController::class, 'complain']);

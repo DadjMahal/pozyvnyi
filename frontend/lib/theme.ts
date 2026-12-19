@@ -15,7 +15,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   snow: { n: 'Зимовий', bg: '#eef1f0', p1: '#ffffff', p2: '#f2f5f4', ln: '#dde3e1', ln2: '#c6cfcc', tx: '#1a2220', mu: '#6c7a76', ac: '#2f6b4f', ol: '#8fa39b', on: '#ffffff' },
 };
 export const ACCENTS = ['#d6c47c', '#9dc35b', '#5dff8a', '#ffd34d', '#ff5a36', '#4da3ff', '#c9a0ff'];
-export const BGS: Record<BgId, string> = { plain: 'Суцільний', grid: 'Сітка', camo: 'Камуфляж', stripes: 'Смуги', topo: 'Топокарта', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
+export const BGS: Record<BgId, string> = { multicam: 'Мультикам', pixel: 'Піксель', plain: 'Суцільний', grid: 'Сітка', camo: 'Камуфляж', stripes: 'Смуги', topo: 'Топокарта', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
 export const FONTS: Record<FontId, { n: string; b: string; h: string; ht: string; hs: string }> = {
   modern: { n: 'Сучасний', b: 'Inter,system-ui,sans-serif', h: 'Inter,system-ui,sans-serif', ht: 'none', hs: '-.02em' },
   stencil: { n: 'Трафарет', b: 'system-ui,sans-serif', h: "'Arial Black',Impact,system-ui,sans-serif", ht: 'uppercase', hs: '.03em' },
@@ -42,11 +42,12 @@ export const BT: Partial<Record<BlockId, [string, string]>> = {
 };
 export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' }, fb: { n: 'Facebook', i: 'FB' } } as const;
 export const TP: [keyof TrustParts, string, number, string][] = [
-  ['v', 'Верифікація', 30, 'Селфі у військовій формі, перевірка модератором'],
-  ['r', 'Звітність', 30, 'Збори, закриті звітом із чеками'],
-  ['s', 'Швидкість звітів', 15, 'Звіт протягом 14 днів після закриття'],
-  ['c', 'Спільнота', 15, 'Підтвердження донатерів, відсутність скарг'],
+  ['v', 'Верифікація', 25, 'Селфі у військовій формі, перевірка модератором'],
+  ['r', 'Звітність', 35, 'Збори, закриті звітом із чеками'],
+  ['s', 'Швидкість звітів', 10, 'Звіт протягом 14 днів після закриття'],
+  ['c', 'Спільнота', 20, 'Підтвердження донатерів, відсутність скарг'],
   ['so', 'Соцмережі', 10, 'Підтверджені акаунти та активність'],
+  ['ref', 'Бонус поручителя', 10, 'Привів верифікований військовий: +5…+10 балів; разом не більше 100'],
 ];
 
 export const hexA = (h: string, a: number) => {
@@ -56,6 +57,31 @@ export const hexA = (h: string, a: number) => {
 export const onColor = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#111' : '#fff';
+};
+
+/** Детермінований генератор (LCG): однаковий малюнок при кожному рендері */
+const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+/** Нерівний плямистий силует: вершини від центру (одні для всіх копій — шов без розривів) */
+const blotch = (seed: number, r: number): [number, number][] => {
+  const f = rng(seed); const pts: [number, number][] = [];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + (f() - 0.5) * 0.35;
+    const rr = r * (0.55 + f() * 0.6);
+    pts.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.7]);
+  }
+  return pts;
+};
+/** Плями 4–5 кольорів, розкидані по плитці з копіями на краях — без обрізаних країв */
+const camoLayers = (W: number, H: number, colors: [string, number][], count: number, seed0: number, rMin: number, rMax: number) => {
+  const f = rng(seed0); let body = '';
+  for (let i = 0; i < count; i++) {
+    const [col, op] = colors[Math.floor(f() * colors.length)];
+    const x = f() * W, y = f() * H, r = rMin + f() * (rMax - rMin);
+    const pts = blotch(seed0 * 97 + i * 13 + 7, r);
+    body += around(W, H, [[x, y]], (cx, cy) =>
+      `<polygon points="${pts.map(([dx, dy]) => `${(cx + dx).toFixed(1)},${(cy + dy).toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="${op}"/>`);
+  }
+  return body;
 };
 
 /**
@@ -75,15 +101,17 @@ const around = (w: number, h: number, pts: [number, number][], draw: (x: number,
 export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?: string } {
   switch (bg) {
     case 'grid': return { image: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px)`, size: '36px 36px' };
-    case 'camo': {
-      const W = 300, H = 300;
-      const blobs: [number, number, number, number, 'ol' | 'mu', number][] = [
-        [60, 70, 40, 26, 'ol', 0.34], [205, 52, 34, 22, 'ol', 0.28], [250, 176, 42, 24, 'mu', 0.18],
-        [104, 190, 40, 24, 'mu', 0.16], [176, 262, 38, 26, 'ol', 0.3], [28, 270, 30, 18, 'mu', 0.14],
-      ];
-      const body = blobs.map(([x, y, rx, ry, c, o]) => around(W, H, [[x, y]], (cx, cy) =>
-        `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c === 'ol' ? t.ol : t.mu}" fill-opacity="${o}"/>`)).join('');
-      return { image: svgUrl(W, H, body), size: `${W}px ${H}px` };
+    case 'camo': return { image: svgUrl(340, 340, camoLayers(340, 340, [[t.ol, 0.92], ['#2a2e1c', 0.85], ['#8c7a4b', 0.8], ['#3a2f22', 0.85]], 22, 11, 26, 52)), size: '340px 340px' };
+    case 'multicam': return { image: svgUrl(320, 320, camoLayers(320, 320, [['#4b5a2c', 0.92], ['#2b3322', 0.9], ['#8d7d52', 0.86], ['#3c3024', 0.9], ['#6b7a4c', 0.86]], 30, 23, 14, 34)), size: '320px 320px' };
+    case 'pixel': {
+      const cell = 16, N = 20, W = cell * N, f = rng(4242);
+      let body = '';
+      for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
+        if (f() < 0.45) continue;
+        const op = [0.32, 0.2, 0.1][Math.floor(f() * 3)];
+        body += `<rect x="${gx * cell}" y="${gy * cell}" width="${cell}" height="${cell}" fill="${ac}" fill-opacity="${op}"/>`;
+      }
+      return { image: svgUrl(W, W, body), size: `${W}px ${W}px` };
     }
     case 'stripes': return { image: `repeating-linear-gradient(-45deg,${hexA(t.ol, 0.14)} 0 12px,transparent 12px 24px)` };
     case 'topo': return { image: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px)` };
@@ -142,6 +170,13 @@ export function themeStyle(d: Design, cover?: string | null, preview = false): C
 }
 
 const BLOCK_ORDER: BlockId[] = ['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'];
+/** Блоки профілю: порядок користувача + нові блоки, яких ще не було в його збереженому дизайні (вимкнені) */
+export function normalizeBlocks(blocks: Design['blocks'] | undefined): Design['blocks'] {
+  const seen = new Set<string>(); const out: Design['blocks'] = [];
+  for (const b of blocks ?? []) { if (!seen.has(b.id)) { seen.add(b.id); out.push(b); } }
+  for (const id of BLOCK_ORDER) if (!seen.has(id)) out.push({ id, on: false });
+  return out;
+}
 /** Стандартний дизайн (дзеркало Soldier::defaultDesign на бекенді) */
 export const DEFAULT_DESIGN: Design = {
   theme: 'olive', accent: '', bg: 'grid', font: 'modern', shape: 'square',

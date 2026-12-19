@@ -6,7 +6,7 @@ import type { SoldierCard } from '@/lib/types';
 
 export default async function HomePage() {
   const [list, stats] = await Promise.all([
-    serverApi<{ data: SoldierCard[]; meta: { last: number } }>('/soldiers', 30),
+    serverApi<{ data: SoldierCard[] }>('/soldiers/featured', 0),
     serverApi<{ banner?: string; tracked: number; reports: number; reportRate: number; soldiers: number }>('/stats', 600),
   ]);
   return (
@@ -23,7 +23,7 @@ export default async function HomePage() {
           <div><span className="mono">Закрито зі звітом</span><b>{stats ? `${stats.reportRate}%` : '—'}</b></div>
         </div>
       </section>
-      <div id="list"><DiscoverList initial={list?.data ?? []} pages={list?.meta.last ?? 1} /></div>
+      <div id="list"><DiscoverList initial={list?.data ?? []} pages={1} /></div>
     </div>
   );
 }

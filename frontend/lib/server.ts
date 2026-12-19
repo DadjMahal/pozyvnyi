@@ -7,7 +7,7 @@ const BASE = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 
 async function get<T>(path: string, revalidate: number): Promise<{ data: T | null; status: number }> {
   if (!/^https?:\/\//.test(BASE)) return { data: null, status: 0 };
   try {
-    const r = await fetch(`${BASE}/api${path}`, { headers: { Accept: 'application/json' }, next: { revalidate } });
+    const r = await fetch(`${BASE}/api${path}`, { headers: { Accept: 'application/json' }, next: { revalidate: path.startsWith('/soldiers/') ? Math.min(revalidate, 5) : revalidate } });
     return { data: r.ok ? ((await r.json()) as T) : null, status: r.status };
   } catch {
     return { data: null, status: 0 };

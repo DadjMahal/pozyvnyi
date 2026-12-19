@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ago, copyText, ini, k, money, tlabel } from '@/lib/format';
-import { BT, NETS, SOC, themeStyle } from '@/lib/theme';
+import { BT, NETS, SOC, themeStyle, BLOCKS, normalizeBlocks } from '@/lib/theme';
 import { useAction } from '@/lib/toast';
 import type { BlockId, Net, SocialItem, Soldier } from '@/lib/types';
 import { openChat } from '@/lib/chat';
@@ -14,6 +14,8 @@ import { TrustBars, TrustRing, VBadge } from '../Trust';
 import { PostComposer, ReportComposer } from './Composers';
 import { GoalCard, Media, PostCard, ReportCard, SocialCard, typeLabel } from './parts';
 import PeopleSheet from './PeopleSheet';
+import { confirmDialog } from '../ConfirmDialog';
+import { GearIcon, ShieldCheckIcon } from '../post/Icons';
 import PostGrid from './PostGrid';
 import FollowButton from '../FollowButton';
 import Announce from './Announce';
@@ -106,7 +108,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       if (!s.posts.length && !vis.length) return null;
       const nets = NETS.filter((n) => vis.some((i) => i.network === n));
       const all = [
-        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => window.confirm('Видалити цей пост?') && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено') : undefined} /> })),
+        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => void confirmDialog('Видалити цей пост?', 'Видалити').then((ok) => ok && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено')) : undefined} /> })),
         ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
       ].filter((x) => ff === 'all' || x.src === ff).sort(pinSort);
       return (
@@ -123,9 +125,9 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   };
 
   let n = 0;
-  const rendered = s.design.blocks.filter((b) => b.on && !(view === 'grid' && b.id === 'feed')).map((b) => {
+  const rendered = normalizeBlocks(s.design.blocks).filter((b) => b.on && !(view === 'grid' && b.id === 'feed')).map((b) => {
     const node = blocks[b.id]?.();
-    if (!node) return null;
+    if (!node) return mine && !preview ? (<div className="blkw" key={b.id}><div className="card empty mu">Блок «{BLOCKS[b.id]}» увімкнено, але поки порожній. Відвідувачі його не бачать.</div></div>) : null;
     const m = BT[b.id];
     if (!m) return <div className="blkw" key={b.id}>{node}</div>;
     n++;
@@ -150,6 +152,11 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           </div>
           <h1>{s.callsign}</h1>
           <VBadge status={s.status} />
+        {s.sponsor && (
+          <Link className="sponsor-badge" href={`/${s.sponsor.slug}`} title={`Поручитель: ${s.sponsor.callsign}`}>
+            <ShieldCheckIcon size={13} /> Є поручитель
+          </Link>
+        )}
           {s.roleTitle ? <div className="mu sm">{s.roleTitle}</div> : null}
           {(s.front || s.unit) ? <div className="mono">◉ {s.front || s.unit}{s.since ? ` · з ${s.since}` : ''}</div> : null}
           {s.bio && <p className="bio">{s.bio}</p>}
@@ -167,14 +174,13 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
               <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
               
               <button className="btn sm" onClick={() => openChat()}>💬 Чати</button>
-              <Link className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</Link>
-              <Link className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</Link>
+              <Link className="btn sm icon-only" href="/cabinet?tab=design" aria-label="Налаштувати" title="Налаштувати"><GearIcon size={18} /></Link>
             </>}
             {!own && <button className="btn pri sm" onClick={() => openChat(s.slug)}>💬 Написати</button>}
             {!own && s.donate.enabled && <button className="btn sm" onClick={() => setModal({ kind: 'donate', target: { type: 'free' } })}>💛 Підтримати</button>}
           </div>
         </div>
-        {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? '◷ Профіль проходить верифікацію.' : '○ Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
+        {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? 'Профіль проходить верифікацію.' : 'Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
         {s.stream && !preview && <Announce a={s.stream} />}
         {!preview && s.posts.length > 0 && (
           <div className="viewtabs" role="tablist" aria-label="Вигляд публікацій">
@@ -219,23 +225,28 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       {modal?.kind === 'wreport' && <ReportComposer s={s} onClose={() => setModal(null)} onDone={reload} />}
       {modal?.kind === 'donate-pick' && (
         <Modal title="Задонатити за контент" onClose={() => setModal(null)}>
-          <p className="mu sm">Оберіть, на що саме піде донат:</p>
-          {s.goals.filter((g) => !g.closed).map((g) => (
-            <button key={g.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
-              onClick={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g }, content: modal.content })}>
-              <span className="grow"><b className="sm">🎯 {g.title}</b><div className="mu xs">{money(g.raised)} з {money(g.target)}</div></span><span className="btn sm">Обрати</span>
+          <p className="mu sm pick-hint">Оберіть, куди піде донат за цей контент:</p>
+          <div className="picklist">
+            {s.goals.filter((g) => !g.closed).map((g) => (
+              <button key={`g${g.id}`} className="pick-row" onClick={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g }, content: modal.content })}>
+                <span className="pick-ico">🎯</span>
+                <span className="pick-txt"><b>{g.title}</b><span className="mu xs">{money(g.raised)} з {money(g.target)}</span></span>
+                <span className="pick-go">Обрати</span>
+              </button>
+            ))}
+            {s.fun.map((f) => (
+              <button key={`f${f.id}`} className="pick-row" onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f }, content: modal.content })}>
+                <span className="pick-ico">{f.emoji}</span>
+                <span className="pick-txt"><b>{f.title}</b><span className="mu xs">{money(f.price)}</span></span>
+                <span className="pick-go">Обрати</span>
+              </button>
+            ))}
+            <button className="pick-row" onClick={() => setModal({ kind: 'donate', target: { type: 'free' }, content: modal.content })}>
+              <span className="pick-ico">💛</span>
+              <span className="pick-txt"><b>На вільні потреби</b><span className="mu xs">Найпотрібніше підрозділу зараз</span></span>
+              <span className="pick-go">Обрати</span>
             </button>
-          ))}
-          {s.fun.map((f) => (
-            <button key={f.id} className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
-              onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f }, content: modal.content })}>
-              <span className="grow"><b className="sm">{f.emoji} {f.title}</b><div className="mu xs">{money(f.price)}</div></span><span className="btn sm">Обрати</span>
-            </button>
-          ))}
-          <button className="srow tac" style={{ width: '100%', textAlign: 'left', marginBottom: 6 }}
-            onClick={() => setModal({ kind: 'donate', target: { type: 'free' }, content: modal.content })}>
-            <span className="grow"><b className="sm">💛 На вільні потреби</b><div className="mu xs">туди, де зараз найпотрібніше</div></span><span className="btn sm">Обрати</span>
-          </button>
+          </div>
         </Modal>
       )}
       {modal?.kind === 'trust' && (

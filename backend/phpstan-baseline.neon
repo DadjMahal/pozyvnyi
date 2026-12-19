@@ -1293,25 +1293,25 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Post\:\:\$soldier\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\PostRepost\:\:\$post\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 4
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\PostRepost\:\:\$user\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\SocialItem\:\:\$soldier\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -1323,7 +1323,37 @@ parameters:
 		-
 			message: '#^Cannot access offset ''at'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access offset ''author'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access offset ''by'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access offset ''item'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access offset ''k'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access offset ''post'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -1335,19 +1365,55 @@ parameters:
 		-
 			message: '#^Cannot access property \$id on mixed\.$#'
 			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access property \$likes_count on mixed\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Cannot access property \$soldier on mixed\.$#'
 			identifier: property.nonObject
+			count: 6
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access property \$soldier_id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot access property \$status on mixed\.$#'
+			identifier: property.nonObject
 			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot call method contains\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Cannot call method toIso8601String\(\) on Carbon\\Carbon\|null\.$#'
 			identifier: method.nonObject
 			count: 3
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -1375,6 +1441,12 @@ parameters:
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\Api\\FeedController\:\:hybrid\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
 			message: '#^Method App\\Http\\Controllers\\Api\\FeedController\:\:index\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1387,9 +1459,21 @@ parameters:
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
+			message: '#^Parameter \#1 \$at of static method App\\Http\\Controllers\\Api\\FeedController\:\:score\(\) expects Carbon\\Carbon, Carbon\\Carbon\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Parameter \#1 \$at of static method App\\Http\\Controllers\\Api\\FeedController\:\:score\(\) expects Carbon\\Carbon, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
 			message: '#^Parameter \#1 \$s of static method App\\Http\\Controllers\\Api\\FeedController\:\:who\(\) expects App\\Models\\Soldier\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 5
+			count: 8
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -1399,15 +1483,27 @@ parameters:
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
+			message: '#^Parameter \#2 \$engagement of static method App\\Http\\Controllers\\Api\\FeedController\:\:score\(\) expects float, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
+			message: '#^Parameter \#3 \$follow of static method App\\Http\\Controllers\\Api\\FeedController\:\:score\(\) expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
-			count: 1
+			count: 4
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Relation ''post'' is not found in App\\Models\\PostRepost model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -1419,19 +1515,19 @@ parameters:
 		-
 			message: '#^Relation ''soldier'' is not found in App\\Models\\Post model\.$#'
 			identifier: larastan.relationExistence
-			count: 3
+			count: 5
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Relation ''soldier'' is not found in App\\Models\\SocialItem model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
 			message: '#^Relation ''user'' is not found in App\\Models\\PostRepost model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
@@ -2817,7 +2913,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Post\:\:\$soldier\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2833,9 +2929,21 @@ parameters:
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
+			message: '#^Cannot access property \$body on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
+			message: '#^Cannot access property \$created_at on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
-			count: 7
+			count: 9
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2859,7 +2967,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$user_id on mixed\.$#'
 			identifier: property.nonObject
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2877,13 +2985,13 @@ parameters:
 		-
 			message: '#^Cannot call method get\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
 			message: '#^Cannot call method isStaff\(\) on App\\Models\\User\|null\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2901,7 +3009,7 @@ parameters:
 		-
 			message: '#^Cannot call method map\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2929,9 +3037,21 @@ parameters:
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
-			message: '#^Cannot call method values\(\) on mixed\.$#'
+			message: '#^Cannot call method toIso8601String\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -2960,6 +3080,12 @@ parameters:
 
 		-
 			message: '#^Method App\\Http\\Controllers\\Api\\PostEngagementController\:\:destroyComment\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PostEngagementController\:\:history\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/Api/PostEngagementController.php
@@ -2995,6 +3121,12 @@ parameters:
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PostEngagementController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/PostEngagementController.php
+
+		-
 			message: '#^Parameter \#1 \$s of static method App\\Http\\Controllers\\Api\\FeedController\:\:who\(\) expects App\\Models\\Soldier\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3003,7 +3135,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PostEngagementController.php
 
 		-
@@ -3027,12 +3159,18 @@ parameters:
 		-
 			message: '#^Cannot call method where\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PublicController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Api/PublicController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\PublicController\:\:featured\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/Api/PublicController.php
 
@@ -3075,7 +3213,7 @@ parameters:
 		-
 			message: '#^Relation ''goals'' is not found in App\\Models\\Soldier model\.$#'
 			identifier: larastan.relationExistence
-			count: 2
+			count: 4
 			path: app/Http/Controllers/Api/PublicController.php
 
 		-
@@ -3087,13 +3225,13 @@ parameters:
 		-
 			message: '#^Relation ''reports'' is not found in App\\Models\\Soldier model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PublicController.php
 
 		-
 			message: '#^Relation ''socialAccounts'' is not found in App\\Models\\Soldier model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Api/PublicController.php
 
 		-
@@ -3673,6 +3811,24 @@ parameters:
 			path: app/Models/MonoConnection.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\Post\:\:\$soldier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot access property \$user_id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
 			message: '#^Cannot call method count\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -3691,7 +3847,43 @@ parameters:
 			path: app/Models/Post.php
 
 		-
+			message: '#^Cannot call method map\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
 			message: '#^Cannot call method pluck\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method reverse\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method take\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Models/Post.php
@@ -3733,8 +3925,20 @@ parameters:
 			path: app/Models/Post.php
 
 		-
+			message: '#^Method App\\Models\\Post\:\:revisions\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Post.php
+
+		-
 			message: '#^Method App\\Models\\Post\:\:soldier\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Method App\\Models\\Post\:\:toApi\(\) has parameter \$latest with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: app/Models/Post.php
 
@@ -3783,6 +3987,24 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$saved of method App\\Models\\Post\:\:toApi\(\) expects bool, mixed given\.$#'
 			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Parameter \#7 \$latest of method App\\Models\\Post\:\:toApi\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Relation ''soldier'' is not found in App\\Models\\Post model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\PostComment model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Models/Post.php
 
@@ -3869,6 +4091,12 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Models/PostRepost.php
+
+		-
+			message: '#^Method App\\Models\\PostRevision\:\:post\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/PostRevision.php
 
 		-
 			message: '#^Method App\\Models\\PostSave\:\:post\(\) has no return type specified\.$#'
@@ -3973,6 +4201,12 @@ parameters:
 			path: app/Models/SocialItem.php
 
 		-
+			message: '#^Method App\\Models\\SocialItem\:\:soldier\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialItem.php
+
+		-
 			message: '#^Method App\\Models\\SocialItem\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4017,7 +4251,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$socialAccounts\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
 			path: app/Models/Soldier.php
 
 		-
@@ -4033,15 +4267,33 @@ parameters:
 			path: app/Models/Soldier.php
 
 		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
 			message: '#^Cannot access property \$map on mixed\.$#'
 			identifier: property.nonObject
 			count: 4
 			path: app/Models/Soldier.php
 
 		-
+			message: '#^Cannot access property \$referrer on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Cannot access property \$status on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
 			message: '#^Cannot call method all\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Models/Soldier.php
 
 		-
@@ -4059,13 +4311,13 @@ parameters:
 		-
 			message: '#^Cannot call method first\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 4
 			path: app/Models/Soldier.php
 
 		-
 			message: '#^Cannot call method get\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Models/Soldier.php
 
 		-
@@ -4077,7 +4329,7 @@ parameters:
 		-
 			message: '#^Cannot call method latest\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: app/Models/Soldier.php
 
 		-
@@ -4101,7 +4353,7 @@ parameters:
 		-
 			message: '#^Cannot call method pluck\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 4
+			count: 5
 			path: app/Models/Soldier.php
 
 		-
@@ -4147,14 +4399,26 @@ parameters:
 			path: app/Models/Soldier.php
 
 		-
-			message: '#^Cannot call method with\(\) on mixed\.$#'
+			message: '#^Cannot call method whereNotNull\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Models/Soldier.php
 
 		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Soldier.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Method App\\Models\\Soldier\:\:activeSponsor\(\) should return App\\Models\\Soldier\|null but returns mixed\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Models/Soldier.php
 
@@ -4303,6 +4567,12 @@ parameters:
 			path: app/Models/Soldier.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_intersect_key expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
 			message: '#^Parameter \#1 \$path of method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4321,7 +4591,13 @@ parameters:
 			path: app/Models/Soldier.php
 
 		-
-			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge expects array, array\|string given\.$#'
+			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Soldier.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Models/Soldier.php
@@ -5452,6 +5728,12 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
+			path: app/Services/TrustScoreService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_diff_key expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
 			path: app/Services/TrustScoreService.php
 
 		-

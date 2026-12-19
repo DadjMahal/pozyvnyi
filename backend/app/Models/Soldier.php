@@ -26,6 +26,7 @@ class Soldier extends Model
     {
         // будь-яка зміна профілю (дизайн, медіа, довіра) скидає кеш публічної сторінки
         static::saved(fn (Soldier $s) => $s->forgetPublic());
+        static::created(fn (Soldier $s) => app(\App\Services\TrustScoreService::class)->recalculate($s));
     }
 
     public function forgetPublic(): void { Cache::forget("public:soldier:{$this->slug}"); }
@@ -70,7 +71,22 @@ class Soldier extends Model
     /** Сторінка публічна одразу; верифікація — добровільна (знак ✓ + довіра). Приховаємо лише відхилені/заблоковані. */
     public function isPublic(): bool { return ! in_array($this->status, ['rejected', 'blocked'], true); }
 
-    public function followersSafe(): array { return array_merge(['ig' => 0, 'tt' => 0, 'x' => 0, 'fb' => 0], $this->followers ?? []); }
+    /** Активний поручитель: верифікований військовий з останньої верифікації, не сам собі (інакше null) */
+    public function activeSponsor(): ?Soldier
+    {
+        $ver = $this->verifications()->whereNotNull('referrer_soldier_id')
+            ->with('referrer:id,slug,callsign,status,trust_parts')->latest('id')->first();
+        $r = $ver?->referrer;
+        return ($r && $r->status === 'verified' && $r->id !== $this->id) ? $r : null;
+    }
+
+    /** Підписники по мережах — з підключених акаунтів (джерело правди); fb — ручне поле */
+    public function followersSafe(): array
+    {
+        $accounts = ($this->relationLoaded('socialAccounts') ? $this->socialAccounts : $this->socialAccounts()->get(['soldier_id', 'network', 'followers']))
+            ->pluck('followers', 'network')->all();
+        return array_merge(['ig' => 0, 'tt' => 0, 'x' => 0, 'fb' => 0], array_intersect_key($this->followers ?? [], ['fb' => 0]), $accounts);
+    }
 
     /** Анонс стріму, поки він актуальний (до 6 год після початку). null — анонсу немає. */
     public function streamAnnouncement(): ?array
@@ -140,6 +156,7 @@ class Soldier extends Model
             'platformFollowers' => $this->follows()->count(),
             'followingCount' => Follow::where('user_id', $this->user_id)->count(),
             'postsCount' => $this->posts()->count(),
+            'sponsor' => ($sp = $this->activeSponsor()) ? ['slug' => $sp->slug, 'callsign' => $sp->callsign] : null,
             'following' => $viewer ? Follow::where('user_id', $viewer->id)->where('soldier_id', $this->id)->exists() : false,
             'stream' => $this->streamAnnouncement(),
             'design' => $this->design ?? self::defaultDesign(),

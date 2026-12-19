@@ -1,7 +1,8 @@
 'use client';
+import { confirmDialog } from '../ConfirmDialog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { ACCENTS, BGS, BLOCKS, DEFAULT_DESIGN, FONTS, PRESETS, SHAPES, THEMES, accentOf, bgStyle } from '@/lib/theme';
+import { ACCENTS, BGS, BLOCKS, DEFAULT_DESIGN, FONTS, PRESETS, SHAPES, THEMES, accentOf, bgStyle, normalizeBlocks } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { BgId, BlockId, Design, FontId, Me, ShapeId, ThemeId } from '@/lib/types';
 import ProfileView from '../profile/ProfileView';
@@ -12,7 +13,7 @@ const STATUS = { idle: '', saving: ' · зберігаємо…', saved: ' · з
 
 export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved: (d: Design) => void; onMedia: () => unknown }) {
   const toast = useToast();
-  const [d, setD] = useState<Design>(me.design);
+  const [d, setD] = useState<Design>(() => ({ ...me.design, blocks: normalizeBlocks(me.design.blocks) }));
   const [drag, setDrag] = useState<BlockId | null>(null);
   const [over, setOver] = useState<BlockId | null>(null);
   const [status, setStatus] = useState<keyof typeof STATUS>('idle');
@@ -119,7 +120,7 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
           ))}</div>
           <p className="mu xs">Шапка (аватар, позивний, кнопка «Написати») завжди зверху.</p>
         </div>
-        <button className="btn" disabled={JSON.stringify(d) === JSON.stringify(DEFAULT_DESIGN)} onClick={() => window.confirm('Скинути дизайн до стандартного?') && setD(DEFAULT_DESIGN)}>Скинути до стандартного</button>
+        <button className="btn" disabled={JSON.stringify(d) === JSON.stringify(DEFAULT_DESIGN)} onClick={() => { void confirmDialog('Скинути дизайн до стандартного?', 'Скинути').then((ok) => { if (ok) setD(DEFAULT_DESIGN); }); }}>Скинути до стандартного</button>
       </div>
       <div className="dz-pv">
         <div className="phone"><div className="notch" /><div className="pvin"><ProfileView initial={preview} preview /></div></div>

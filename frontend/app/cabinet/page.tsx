@@ -10,6 +10,7 @@ import { useToast } from '@/lib/toast';
 import type { Me } from '@/lib/types';
 import { VBadge } from '@/components/Trust';
 import Overview from '@/components/cabinet/Overview';
+import ProfileChecklist from '@/components/cabinet/ProfileChecklist';
 import DesignStudio from '@/components/cabinet/DesignStudio';
 import ContentEditor from '@/components/cabinet/ContentEditor';
 import MonobankPanel from '@/components/cabinet/MonobankPanel';
@@ -17,9 +18,10 @@ import SocialPanel from '@/components/cabinet/SocialPanel';
 import DonationsTable from '@/components/cabinet/DonationsTable';
 import DonorHome from '@/components/cabinet/DonorHome';
 import StreamTab from '@/components/cabinet/StreamTab';
+import StreamKitCard from '@/components/cabinet/StreamKitCard';
 
 // Пости, звіти і чати живуть на сторінці профілю; кабінет — налаштування, інтеграції, донати
-const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Про мене та збіри'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['donations', 'Донати'], ['stream', 'Анонс']];
+const TABS: [string, string][] = [['ov', 'Огляд'], ['design', '🎨 Дизайн'], ['content', 'Про мене та збіри'], ['mono', 'monobank'], ['soc', 'Соцмережі'], ['donations', 'Донати'], ['stream', '⚙ Налаштування']];
 
 function Cabinet() {
   const { user, ready } = useAuth();
@@ -54,13 +56,13 @@ function Cabinet() {
   };
   // пости, звіти і чати тепер на сторінці профілю
   const panels: Record<string, ReactNode> = {
-    ov: <Overview me={me} go={go} />,
+    ov: <><ProfileChecklist me={me} go={go} /><Overview me={me} go={go} /></>,
     design: <DesignStudio me={me} onSaved={(design) => setMe({ ...me, design })} onMedia={reload} />,
     content: <ContentEditor me={me} reload={reload} />,
     mono: <MonobankPanel me={me} reload={reload} />,
     soc: <SocialPanel reload={reload} />,
     donations: <DonationsTable />,
-    stream: <StreamTab me={me} reload={reload} />,
+    stream: <><StreamKitCard slug={me.slug} /><StreamTab me={me} reload={reload} /></>,
   };
 
   return (

@@ -1,4 +1,5 @@
 'use client';
+import { confirmDialog } from './ConfirmDialog';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -23,7 +24,7 @@ export default function Header() {
             {mine && <Link className={on(`/${mine}`)} href={`/${mine}`}>Моя сторінка</Link>}
             <Link className={on('/cabinet')} href="/cabinet">Кабінет</Link>
             <button className={`ghost ${leaving ? 'busy' : ''}`} title={`Вийти (${user.name})`} aria-label="Вийти" disabled={leaving}
-              onClick={async () => { if (!window.confirm('Вийти з акаунта?')) return; setLeaving(true); await signOut(); setLeaving(false); router.push('/'); }}>⏻</button>
+              onClick={async () => { if (!(await confirmDialog('Вийти з акаунта?', 'Вийти'))) return; setLeaving(true); await signOut(); setLeaving(false); router.push('/'); }}>⏻</button>
           </>
         ) : ready ? (
           <Link className="btn pri sm" href="/join">Увійти</Link>

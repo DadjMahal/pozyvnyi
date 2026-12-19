@@ -33,7 +33,7 @@ export default function FollowButton({ soldier, onChange }: {
 
   return (
     <button type="button" className={`btn sm follow ${st.following ? '' : 'pri'} ${busy ? 'busy' : ''}`} aria-pressed={st.following} onClick={toggle}>
-      {st.following ? '✓ Стежу' : '＋ Стежити'} <span className="mu xs">· {st.followers}</span>
+      {st.following ? '✓ Стежу' : '＋ Стежити'}
     </button>
   );
 }

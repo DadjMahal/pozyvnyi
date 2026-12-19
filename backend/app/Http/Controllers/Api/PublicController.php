@@ -27,7 +27,7 @@ class PublicController extends Controller
                     ->where('callsign', 'like', $like)->orWhere('role_title', 'like', $like)->orWhere('front', 'like', $like)->orWhere('unit_public', 'like', $like)))
                 ->when($filter === 'verified', fn ($w) => $w->where('status', 'verified'))
                 ->when($filter === 'urgent', fn ($w) => $w->whereHas('goals', fn ($g) => $g->where('status', 'open')->where('is_urgent', true)))
-                ->with(['goals' => fn ($g) => $g->where('status', 'open'), 'socialAccounts:id,soldier_id,network'])
+                ->with(['goals' => fn ($g) => $g->where('status', 'open'), 'socialAccounts:id,soldier_id,network,followers'])
                 ->withCount(['reports' => fn ($x) => $x->where('status', 'published')])
                 ->orderByDesc('trust_score')->orderBy('id')
                 ->paginate(24);
@@ -70,5 +70,27 @@ class PublicController extends Controller
                 'soldiers' => Soldier::where('status', 'verified')->count(),
             ];
         });
+    }
+
+    /** Головна «Огляд»: 12 карток у випадковому порядку — верифіковані, терміново потрібні, нові (ще не верифіковані) */
+    public function featured()
+    {
+        $base = fn () => Soldier::query()
+            ->whereNotIn('status', ['rejected', 'blocked'])
+            ->with(['goals' => fn ($g) => $g->where('status', 'open'), 'socialAccounts:id,soldier_id,network,followers'])
+            ->withCount(['reports' => fn ($x) => $x->where('status', 'published')]);
+
+        $verified = $base()->where('status', 'verified')->inRandomOrder()->limit(5)->get();
+        $urgent = $base()->whereHas('goals', fn ($g) => $g->where('status', 'open')->where('is_urgent', true))
+            ->whereNotIn('id', $verified->pluck('id'))->inRandomOrder()->limit(4)->get();
+        $fresh = $base()->where('status', '!=', 'verified')->whereNotIn('id', $verified->merge($urgent)->pluck('id'))
+            ->latest('id')->limit(30)->get()->shuffle()->take(3);
+
+        $picked = $verified->merge($urgent)->merge($fresh)->unique('id')->values();
+        $rest = 12 - $picked->count();
+        if ($rest > 0) {
+            $picked = $picked->merge($base()->whereNotIn('id', $picked->pluck('id'))->inRandomOrder()->limit($rest)->get());
+        }
+        return ['data' => $picked->shuffle()->take(12)->values()->map->toCard()->all()];
     }
 }

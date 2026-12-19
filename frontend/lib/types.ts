@@ -1,6 +1,6 @@
 export type Net = 'ig' | 'tt' | 'x' | 'fb';
 export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow' | 'woodland' | 'steel';
-export type BgId = 'plain' | 'grid' | 'camo' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron';
+export type BgId = 'plain' | 'grid' | 'camo' | 'multicam' | 'pixel' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron';
 export type FontId = 'modern' | 'stencil' | 'tech' | 'serif' | 'field';
 export type ShapeId = 'square' | 'round' | 'chamfer';
 export type BlockId = 'trust' | 'socials' | 'fun' | 'goals' | 'reels' | 'links' | 'supporters' | 'feed' | 'reports' | 'ig' | 'x';
@@ -20,7 +20,7 @@ export interface Post {
   id: number; body: string; mediaType?: 'photo' | 'video' | null; mediaUrl?: string | null;
   media?: PostMedia[];
   likes: number; liked: boolean; createdAt: string;
-  reposted?: boolean; saved?: boolean; commentsCount?: number; repostsCount?: number; sharesCount?: number;
+  reposted?: boolean; saved?: boolean; commentsCount?: number; repostsCount?: number; sharesCount?: number; mine?: boolean; edited?: boolean; editedAt?: string | null; latestComments?: Comment[];
 }
 export interface SocialItem {
   id: number; network: Net; type: 'reel' | 'photo' | 'tweet'; caption?: string | null;
@@ -32,10 +32,11 @@ export interface Report {
   status: string; confirmations: number; confirmed: boolean; receipts: number;
   photos: { id: number; url: string }[]; publishedAt: string;
 }
-export type TrustParts = Record<'v' | 'r' | 's' | 'c' | 'so', number>;
+export type TrustParts = Record<'v' | 'ref' | 'r' | 's' | 'c' | 'so', number>;
 export interface StreamAnn { title: string; at: string; platform: 'tiktok' | 'twitch' | 'youtube' | 'instagram' | 'other'; url?: string | null }
 export interface Soldier {
   platformFollowers: number;
+  sponsor?: { slug: string; callsign: string } | null;
   postsCount?: number;
   followingCount?: number;                // стеження на ПОЗИВНОМУ (не соцмережі)
   following?: boolean;                      // поточний користувач стежить

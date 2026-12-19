@@ -30,7 +30,8 @@ class FollowTest extends TestCase
         Post::create(['soldier_id' => $this->soldier->id, 'body' => 'Привіт зі зміни']);
         $this->getJson('/api/me/feed')->assertOk()->assertJsonPath('items.0.kind', 'post');
         $this->deleteJson('/api/soldiers/grim/follow')->assertOk()->assertJson(['following' => false]);
-        $this->getJson('/api/me/feed')->assertOk()->assertJsonCount(0, 'items');
+        // головна «Стрічка» тепер гібридна (бачить усіх), тому склад підписок перевіряємо на вкладці following
+        $this->getJson('/api/me/feed?tab=following')->assertOk()->assertJsonCount(0, 'items');
     }
 
     public function test_cannot_follow_yourself(): void

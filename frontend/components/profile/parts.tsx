@@ -1,4 +1,6 @@
 'use client';
+import { useEffect, useState } from 'react';
+import PostMenu from '../post/PostMenu';
 import { ago, k, money, pct } from '@/lib/format';
 import { SOC } from '@/lib/theme';
 import type { Goal, Post, Report, SocialItem, Soldier } from '@/lib/types';
@@ -34,23 +36,17 @@ export function GoalCard({ g, onDonate }: { g: Goal; onDonate?: () => void }) {
   );
 }
 
-export function PostCard({ s, p, onThank, onDelete }: { s: Soldier; p: Post; onLike?: () => void; onThank?: () => void; onDelete?: () => void }) {
-  const media = p.media ?? [];
+export function PostCard({ s, p, onThank, onDelete }: { s: Soldier; p: Post; onThank?: () => void; onDelete?: () => void }) {
+  const [cur, setCur] = useState(p);
+  useEffect(() => setCur(p), [p]);
   return (
     <div className="card post" id={`post-${p.id}`}>
-      <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div>
-        {onDelete && <button className="x" title="Видалити пост" aria-label="Видалити пост" onClick={onDelete}>✕</button>}
+      <div className="row phead">
+        <span className="sbadge site">◆</span>
+        <div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(cur.createdAt)}</div></div>
+        {cur.mine && <PostMenu post={cur} onUpdated={setCur} onDelete={onDelete} />}
       </div>
-      {p.body && <p className="postbody">{p.body}</p>}
-      {media.length > 0 && (
-        <div className={`media${media.length > 1 ? ' album' : ''}`}>
-          {media.slice(0, 4).map((m, i) => m.type === 'video'
-            ? <video key={i} className="mimg" src={m.url} controls preload="metadata" playsInline />
-            : <Img key={i} className="mimg" src={m.url} alt="" />)}
-          {media.length > 4 && <span className="alb-more">+{media.length - 4}</span>}
-        </div>
-      )}
-      <PostActions post={p} slug={s.slug} callsign={s.callsign} />
+      <PostActions post={cur} slug={s.slug} callsign={s.callsign} />
       {onThank && <button className="like" onClick={onThank}>💰 Задонатити за контент</button>}
     </div>
   );

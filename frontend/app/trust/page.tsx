@@ -12,7 +12,8 @@ export default function TrustPage() {
         ))}
       </div>
       <div className="grid2" style={{ marginTop: 14 }}>
-        <div className="card pad"><span className="mono">Як ми відстежуємо донати</span>
+        <div className="card pad" style={{ marginTop: 14 }}><span className="mono">З чого складається довіра (0–100)</span><ul style={{ margin: '10px 0 0 18px', lineHeight: 1.7 }}><li>Верифікація — до 25: селфі у формі й перевірка модератором</li><li>Звітність — до 35: збори, закриті звітом із чеками</li><li>Швидкість звітів — до 10: звіт протягом 14 днів після закриття</li><li>Спільнота — до 20: підтвердження донатерів, без підтверджених скарг</li><li>Соцмережі — до 10: підключені акаунти й аудиторія</li><li>Бонус поручителя — +5…+10: верифікований військовий, якого ви запросили кодом. Разом не більше 100, тож досягти 100 можна і без поручителя</li></ul></div>
+      <div className="card pad"><span className="mono">Як ми відстежуємо донати</span>
           <ol className="sm col" style={{ paddingLeft: 18 }}>
             <li>Ви тапаєте «задонатити» — ми створюємо код PZ-XXXXX.</li>
             <li>Відкривається банка monobank військового з сумою і кодом у коментарі.</li>
