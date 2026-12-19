@@ -48,7 +48,7 @@ return [
 
     'design' => [
         'themes' => ['olive', 'night', 'desert', 'navy', 'ash', 'snow', 'woodland', 'steel'],
-        'bgs' => ['plain', 'grid', 'topo', 'camo', 'multicam', 'pixel', 'stripes', 'hex', 'radar', 'tac', 'chevron', 'glow'],
+        'bgs' => ['plain', 'grid', 'topo', 'waves', 'camo', 'multicam', 'pixel', 'stripes', 'hex', 'sonar', 'radar', 'tac', 'chevron', 'glow'],
         'fonts' => ['modern', 'stencil', 'tech', 'serif', 'field'],
         'shapes' => ['square', 'round', 'chamfer'],
         'blocks' => ['trust', 'fun', 'goals', 'supporters', 'reports', 'socials', 'feed', 'links', 'stream', 'ig', 'x'],

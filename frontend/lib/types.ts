@@ -1,6 +1,6 @@
 export type Net = 'ig' | 'tt' | 'x' | 'fb';
 export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow' | 'woodland' | 'steel';
-export type BgId = 'plain' | 'grid' | 'camo' | 'multicam' | 'pixel' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron';
+export type BgId = 'plain' | 'grid' | 'camo' | 'multicam' | 'pixel' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron' | 'sonar' | 'waves';
 export type FontId = 'modern' | 'stencil' | 'tech' | 'serif' | 'field';
 export type ShapeId = 'square' | 'round' | 'chamfer';
 export type BlockId = 'trust' | 'socials' | 'fun' | 'goals' | 'stream' | 'links' | 'supporters' | 'feed' | 'reports' | 'ig' | 'x';

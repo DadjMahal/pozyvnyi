@@ -15,7 +15,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   snow: { n: 'Зимовий', bg: '#eef1f0', p1: '#ffffff', p2: '#f2f5f4', ln: '#dde3e1', ln2: '#c6cfcc', tx: '#1a2220', mu: '#6c7a76', ac: '#2f6b4f', ol: '#8fa39b', on: '#ffffff' },
 };
 export const ACCENTS = ['#d6c47c', '#9dc35b', '#5dff8a', '#ffd34d', '#ff5a36', '#4da3ff', '#c9a0ff'];
-export const BGS: Record<BgId, string> = { camo: 'Лісовий камуфляж', multicam: 'Мультикам', pixel: 'ММ-14 (піксель)', stripes: 'Тигровий', topo: 'Топокарта', plain: 'Суцільний', grid: 'Сітка', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
+export const BGS: Record<BgId, string> = { camo: 'Лісовий камуфляж', multicam: 'Мультикам', pixel: 'ММ-14 (піксель)', stripes: 'Тигровий', topo: 'Топокарта', waves: 'Хвилі', plain: 'Суцільний', grid: 'Сітка', glow: 'Сяйво', sonar: 'Радар', radar: 'Приціл', hex: 'Соти', tac: 'Зірки', chevron: 'Шеврони' };
 export const FONTS: Record<FontId, { n: string; b: string; h: string; ht: string; hs: string }> = {
   modern: { n: 'Сучасний', b: 'Inter,system-ui,sans-serif', h: 'Inter,system-ui,sans-serif', ht: 'none', hs: '-.02em' },
   stencil: { n: 'Трафарет', b: 'system-ui,sans-serif', h: "'Arial Black',Impact,system-ui,sans-serif", ht: 'uppercase', hs: '.03em' },
@@ -219,6 +219,13 @@ function buildPattern(t: Theme, bg: BgId, ac: string): PatternParts {
     case 'pixel': return { image: svgUrl(240, 240, pixel(24, 10, 4242, MM14, 0.8)), size: '240px 240px' };
     case 'stripes': return { image: svgUrl(288, 252, tiger(288, 252, 77, TIGER)), size: '288px 252px' };
     case 'topo': return { image: svgUrl(360, 360, topo(360, 360, 5, ac)), size: '360px 360px' };
+    // «Радар» — точний малюнок v4-«Топокарти»: концентричні кола з двох центрів
+    case 'sonar': return { image: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px)` };
+    case 'waves': {
+      const W = 144, H = 48, a = 5, k = (2 * Math.PI) / W;
+      const ln = (y: number, o: number) => `<path d="M0 ${y}${Array.from({ length: 37 }, (_, i) => `L${i * 4} ${(y + Math.sin(i * 4 * k) * a).toFixed(1)}`).join('')}" fill="none" stroke="${ac}" stroke-opacity="${o}" stroke-width="1.2"/>`;
+      return { image: svgUrl(W, H, ln(9, 0.16) + ln(24, 0.11) + ln(39, 0.08)), size: `${W}px ${H}px` };
+    }
     case 'glow': return { image: `radial-gradient(circle at 50% 0%,${hexA(ac, 0.22)},transparent 60%)` };
     case 'radar': {
       const S = 240, c = S / 2;
