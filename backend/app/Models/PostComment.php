@@ -1,9 +1,10 @@
 <?php
 namespace App\Models;
 
+use App\Services\MediaSanitizer;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
+/** Коментар до публікації сайту. SocialItemComment наслідує його (ті самі поля і формат). */
 class PostComment extends Model
 {
     protected $guarded = [];
@@ -20,11 +21,7 @@ class PostComment extends Model
             'body' => $this->body,
             'createdAt' => $this->created_at?->toIso8601String(),
             'mine' => $me !== null && $this->user_id === $me,
-            'author' => [
-                'name' => $s?->callsign ?? $u?->name ?? 'Користувач',
-                'slug' => $s?->slug,
-                'avatarUrl' => $s?->avatar_path ? Storage::disk('public')->url($s->avatar_path) : null,
-            ],
+            'author' => ['name' => $s?->callsign ?? $u?->name ?? 'Користувач', 'slug' => $s?->slug, 'avatarUrl' => MediaSanitizer::url($s?->avatar_path)],
         ];
     }
 }

@@ -31,4 +31,4 @@ export const VBadge = ({ status }: { status: string }) =>
   status === 'verified' ? <span className="vb">✓ ВЕРИФІКОВАНО</span>
   : status === 'pending' ? <span className="vb pend">◷ НА ПЕРЕВІРЦІ</span>
   : status === 'rejected' ? <span className="vb pend">✕ ВЕРИФІКАЦІЮ ВІДХИЛЕНО</span>
-  : <span className="vb pend" title="Верифікація добровільна: підтверджений профіль отримує знак ✓ і вищу довіру">○ НЕ ВЕРИФІКОВАНИЙ</span>;
+  : <span className="vb pend" title="Верифікація добровільна: підтверджений профіль отримує знак ✓ і вищу довіру">НЕ ВЕРИФІКОВАНИЙ</span>;

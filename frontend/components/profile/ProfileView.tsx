@@ -12,14 +12,12 @@ import DonateModal, { type ContentRef, type DonateTarget } from '../DonateModal'
 import Modal from '../Modal';
 import { TrustBars, TrustRing, VBadge } from '../Trust';
 import { PostComposer, ReportComposer } from './Composers';
-import { GoalCard, Media, PostCard, ReportCard, SocialCard, typeLabel } from './parts';
+import { Announce, GoalCard, Media, PostCard, PostGrid, ReportCard, SetupTile, SocialCard, typeLabel } from './parts';
 import PeopleSheet from './PeopleSheet';
 import { confirmDialog } from '../ConfirmDialog';
 import { GearIcon, ShieldCheckIcon } from '../post/Icons';
-import PostGrid from './PostGrid';
-import SetupGroup from './SetupGroup';
+import ProfileChecklist from '../cabinet/ProfileChecklist';
 import FollowButton from '../FollowButton';
-import Announce from './Announce';
 import { Img } from '../ui';
 
 type ModalState =
@@ -71,15 +69,18 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     toast((await copyText(url)) ? 'Посилання скопійовано ✓' : url);
   }
 
-  const tot = s.followers.ig + s.followers.tt + s.followers.x;
+  const tot = s.followers.ig + s.followers.tt + s.followers.x + (s.followers.fb ?? 0);
 
   const blocks: Record<BlockId, () => ReactNode> = {
     trust: () => (
+      <>
       <button className="card trustbox" onClick={() => setModal({ kind: 'trust' })}>
         <TrustRing v={s.trust.score} />
         <div className="grow"><span className="mono">Рейтинг довіри</span><div style={{ fontWeight: 800, fontSize: 17 }}>{tlabel(s.trust.score)}</div><div className="mu xs">{s.trust.reports} звіт(ів) · {s.trust.confirmations} підтверджень донатерів</div></div>
         <span className="mu">→</span>
       </button>
+      {mine && !preview && <ProfileChecklist me={s} go={(t) => { window.location.href = `/cabinet?tab=${t}`; }} />}
+      </>
     ),
     socials: () => tot > 0 && (
       <>
@@ -91,10 +92,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       <div className="fun">{s.fun.map((f) => <button key={f.id} className="fi" onClick={() => setModal({ kind: 'donate', target: { type: 'fun', item: f } })}><span className="em">{f.emoji}</span><b>{f.title}</b><span className="mono">₴{Math.round(f.price / 100)}</span></button>)}</div>
     ),
     goals: () => s.goals.length > 0 && s.goals.map((g) => <GoalCard key={g.id} g={g} onDonate={() => setModal({ kind: 'donate', target: { type: 'goal', goal: g } })} />),
-    reels: () => {
-      const r = vis.filter((i) => i.type === 'reel').sort((a, b) => pinSort({ pinned: a.pinned, at: a.publishedAt }, { pinned: b.pinned, at: b.publishedAt }));
-      return r.length > 0 && <div className="reels">{r.map((i) => <Media key={i.id} i={i} mode="tile" onOpen={() => setModal({ kind: 'social', item: i })} />)}</div>;
-    },
+    stream: () => (s.stream ? <Announce a={s.stream} /> : null),
     links: () => s.links.length > 0 && s.links.map((l) => <a key={l.id} className="lnk" href={l.url} target="_blank" rel="noopener noreferrer"><span>{l.emoji || '🔗'}</span><b>{l.title}</b><span className="mu">↗</span></a>),
     supporters: () => s.supporters.length > 0 && <div className="feed">{s.supporters.slice(0, 6).map((x, i) => <div key={i}><span>{x.name}</span><span className="mu">{x.label}</span></div>)}</div>,
     ig: () => {
@@ -134,10 +132,19 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   };
 
   let n = 0;
-  const emptyIds: BlockId[] = [];
   const rendered = normalizeBlocks(s.design.blocks).filter((b) => b.on).map((b) => {
     const node = blocks[b.id]?.();
-    if (!node) { if (mine && !preview) emptyIds.push(b.id); return null; }
+    if (!node) {
+      if (!(mine && !preview)) return null;
+      const mt = BT[b.id];
+      n++;
+      return (
+        <section key={b.id}>
+          <div className="sh"><span className="mono">[{String(n).padStart(2, '0')}] {mt?.[0] ?? BLOCKS[b.id]}</span><span className="mu sm">{mt?.[1] ?? ''}</span></div>
+          <SetupTile id={b.id} />
+        </section>
+      );
+    }
     const m = BT[b.id];
     if (!m) return <div className="blkw" key={b.id}>{node}</div>;
     n++;
@@ -191,10 +198,8 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           </div>
         </div>
         {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? 'Профіль проходить верифікацію.' : 'Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
-        {s.stream && !preview && <Announce a={s.stream} />}
         
         {rendered}
-        {emptyIds.length > 0 && <SetupGroup ids={emptyIds} />}
 
         {mine && (
           <>

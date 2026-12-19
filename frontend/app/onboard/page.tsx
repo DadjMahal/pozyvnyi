@@ -29,7 +29,7 @@ export default function OnboardPage() {
       });
       const t = typeof window !== 'undefined' ? localStorage.getItem('pz_token') : null;
       if (t) signIn(t, r.user); // токен уже в нас — не чіпаємо
-      if (r.user.role === 'soldier') router.replace('/cabinet');
+      if (r.user.role === 'soldier') { const me = await api<{ slug: string }>('/soldier').catch(() => null); router.replace(me?.slug ? `/${me.slug}` : '/cabinet'); }
       else router.replace('/');
     } catch (e) {
       setErr((e as Error).message);

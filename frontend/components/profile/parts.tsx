@@ -1,12 +1,13 @@
 'use client';
+import Link from 'next/link';
 import PostFrame, { type Owner } from '../post/PostFrame';
 import CommentsSheet from '../post/CommentsSheet';
 import { CommentIcon } from '../post/Icons';
 import { useEffect, useState } from 'react';
 import PostMenu from '../post/PostMenu';
-import { ago, k, money, pct } from '@/lib/format';
+import { ago, k, money, pct, time } from '@/lib/format';
 import { SOC } from '@/lib/theme';
-import type { Goal, Post, Report, SocialItem, Soldier } from '@/lib/types';
+import type { BlockId, Goal, Post, Report, SocialItem, Soldier, StreamAnn } from '@/lib/types';
 import { Img } from '../ui';
 import PostActions from '../post/PostActions';
 
@@ -72,7 +73,7 @@ export function SocialCard({ owner, i, onOpen, onThank }: { owner: Owner & { fun
         </button>
       </div>
       {onThank && <button className="like thank" onClick={onThank}>{fun ? `${fun.emoji} ${fun.title} за контент` : '💰 Задонатити за контент'}</button>}
-      {sheet && <CommentsSheet kind="social" postId={i.id} onCount={setCount} onClose={() => setSheet(false)} />}
+      {sheet && <CommentsSheet kind="social-items" postId={i.id} onCount={setCount} onClose={() => setSheet(false)} />}
     </PostFrame>
   );
 }
@@ -92,5 +93,65 @@ export function ReportCard({ r, onConfirm, busy }: { r: Report; onConfirm: () =>
       <div className="pills" style={{ marginTop: 10 }}><span className="pill">🧾 {r.receipts} чек(ів)</span><span className="pill">📷 {r.photos.length} фото</span><span className="pill">👥 {r.confirmations} підтверджень</span></div>
       <button className={`btn sm ${busy ? 'busy' : ''}`} style={{ marginTop: 12 }} disabled={r.confirmed || busy} onClick={onConfirm}>{r.confirmed ? '✓ Ви підтвердили' : '👍 Звіт переконливий'}</button>
     </div>
+  );
+}
+
+const PLATFORM: Record<StreamAnn['platform'], string> = { tiktok: 'TikTok', twitch: 'Twitch', youtube: 'YouTube', instagram: 'Instagram', other: 'платформі' };
+
+/** Анонс стріму: оголошення на сторінці. Сам стрім — на зовнішній платформі. */
+export function Announce({ a }: { a: StreamAnn }) {
+  return (
+    <section className="card announce" aria-label="Анонс стріму">
+      <div className="ann-top"><span className="ann-pill">АНОНС</span><span className="mono">{PLATFORM[a.platform]}</span></div>
+      <h3>{a.title}</h3>
+      <div className="ann-when">{time(a.at)}</div>
+      {a.url && <a className="btn pri sm" href={a.url} target="_blank" rel="noopener noreferrer">Перейти на {PLATFORM[a.platform]} ↗</a>}
+    </section>
+  );
+}
+
+/** Сітка публікацій (як в інстаграмі): 3 в ряд, тап відкриває пост */
+export function PostGrid({ s, onOpen }: { s: Soldier; onOpen: (id: number) => void }) {
+  if (!s.posts.length) return <div className="card empty mu">Публікацій ще немає</div>;
+  return (
+    <div className="pgrid">
+      {s.posts.map((p) => {
+        const m = p.media?.[0];
+        return (
+          <button key={p.id} className="pgrid-i" onClick={() => onOpen(p.id)} aria-label="Відкрити публікацію">
+            {m
+              ? (m.type === 'video' ? <span className="pgrid-txt">▶</span> : <Img className="mimg" src={m.url} alt="" sizes="(max-width: 720px) 33vw, 240px" />)
+              : <span className="pgrid-txt">{p.body.slice(0, 90)}</span>}
+            {(p.media?.length ?? 0) > 1 && <span className="pgrid-badge">▣</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const SETUP: Partial<Record<BlockId, { tab: string; hint: string }>> = {
+  fun: { tab: 'content', hint: 'Смаколики: донат в один тап' },
+  goals: { tab: 'content', hint: 'Збір із ціллю і звітом з чеками' },
+  links: { tab: 'content', hint: 'Сайт, канал або посилання на збір' },
+  reports: { tab: 'content', hint: 'Звіти зʼявляться після закриття збору' },
+  feed: { tab: 'content', hint: 'Пости зʼявляться після першої публікації' },
+  stream: { tab: 'stream', hint: 'Анонс стріму: дата, платформа і посилання' },
+  ig: { tab: 'soc', hint: 'Підключіть Instagram' },
+  x: { tab: 'soc', hint: 'Підключіть X' },
+  socials: { tab: 'soc', hint: 'Підключіть акаунти — покажемо аудиторію' },
+  supporters: { tab: 'mono', hint: 'Зʼявиться після перших донатів через monobank' },
+  trust: { tab: 'content', hint: 'Збори зі звітами підвищують довіру' },
+};
+
+/** Порожній модуль на своєму місці — видно лише власнику; веде у відповідний розділ кабінету */
+export function SetupTile({ id }: { id: BlockId }) {
+  const cfg = SETUP[id] ?? { tab: 'design', hint: '' };
+  return (
+    <Link className="setup-tile" href={`/cabinet?tab=${cfg.tab}`}>
+      <span className="setup-title">Ще не налаштовано</span>
+      {cfg.hint && <span className="setup-hint mu xs">{cfg.hint}</span>}
+      <span className="setup-go">Налаштувати →</span>
+    </Link>
   );
 }

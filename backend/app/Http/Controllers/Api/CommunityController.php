@@ -5,8 +5,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use App\Models\ChatThread;
 use App\Models\Complaint;
-use App\Models\Post;
-use App\Models\PostLike;
 use App\Models\Report;
 use App\Models\ReportConfirmation;
 use App\Models\Soldier;
@@ -18,16 +16,6 @@ use Illuminate\Support\Facades\Cache;
 /** Дії донатера: лайки, підтвердження звітів, скарги, чат з військовим */
 class CommunityController extends Controller
 {
-    public function like(Request $r, Post $post)
-    {
-        $key = ['post_id' => $post->id, 'user_id' => $r->user()->id];
-        $liked = ! PostLike::where($key)->delete();
-        if ($liked) PostLike::firstOrCreate($key);
-        // лічильник рахуємо з таблиці — подвійний тап не «розʼїжджається»
-        $post->update(['likes_count' => $likes = PostLike::where('post_id', $post->id)->count()]);
-        return ['liked' => $liked, 'likes' => $likes];
-    }
-
     public function confirmReport(Request $r, Report $report, TrustScoreService $trust)
     {
         $created = ReportConfirmation::firstOrCreate(['report_id' => $report->id, 'user_id' => $r->user()->id])->wasRecentlyCreated;

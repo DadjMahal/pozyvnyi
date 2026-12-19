@@ -9,23 +9,17 @@ use App\Models\Soldier;
 use App\Models\SocialItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaSanitizer;
 
-/** Стрічка: «Стрічка» (за ким стежу + їхні репости), «Для вас» (популярне за 14 днів). Курсор — час. */
+/** Стрічка: за ким стежу, їхні репости, свіже і популярне; сторінки — за сідом сесії (стабільна пагінація). */
 class FeedController extends Controller
 {
-    private const PAGE = 20;
+    private const HPAGE = 20;
 
     public function index(Request $r)
     {
-        $uid = $r->user()->id;
-        $before = $r->filled('before') ? Carbon::parse($r->query('before')) : now()->addMinute();
-        if ($r->query('tab') === 'discover') return $this->discover($uid, $before);
-        if ($r->query('tab') === 'following') return $this->following($uid, $before);
-        return $this->hybrid($uid, max(1, (int) $r->query('page', 1)), (int) $r->query('seed', 1));
+        return $this->hybrid($r->user()->id, max(1, (int) $r->query('page', 1)), (int) $r->query('seed', 1));
     }
-
-    private const HPAGE = 20;
 
     /**
      * Одна стрічка («Стрічка»): свіжість + взаємодії + «за ким стежу» + верифіковані,
@@ -36,8 +30,9 @@ class FeedController extends Controller
         $ids = $this->followedIds($uid);
         $userIds = Soldier::whereIn('id', $ids)->pluck('user_id');
         $since = now()->subDays(21);
-        mt_srand($seed);
-        $jit = fn () => mt_rand() / mt_getrandmax() * 0.35;
+        // власний генератор із сідом: глобальний mt_srand робив би передбачуваними всі інші випадкові значення процесу
+        $rnd = new \Random\Randomizer(new \Random\Engine\Mt19937($seed));
+        $jit = fn () => $rnd->getInt(0, 1000) / 1000 * 0.35;
         $cands = collect();
 
         $posts = Post::with('soldier:id,slug,callsign,avatar_path,status,user_id')
@@ -115,71 +110,8 @@ class FeedController extends Controller
             ->pluck('soldier_id');
     }
 
-    private function following(int $uid, Carbon $before): array
-    {
-        $ids = $this->followedIds($uid);
-        $userIds = Soldier::whereIn('id', $ids)->pluck('user_id');
-
-        $posts = Post::whereIn('soldier_id', $ids)->where('created_at', '<', $before)
-            ->with('soldier:id,slug,callsign,avatar_path')->latest('created_at')->limit(self::PAGE)->get();
-        $reposts = PostRepost::whereIn('user_id', $userIds)->where('created_at', '<', $before)
-            ->with(['post.soldier:id,slug,callsign,avatar_path', 'user.soldier:id,slug,callsign,avatar_path'])
-            ->latest('created_at')->limit(self::PAGE)->get()->filter(fn ($rp) => $rp->post !== null)->values();
-        $social = SocialItem::whereIn('soldier_id', $ids)->where('is_hidden', false)
-            ->whereNotNull('published_at')->where('published_at', '<', $before)
-            ->with('soldier:id,slug,callsign,avatar_path')->latest('published_at')->limit(self::PAGE)->get();
-
-        $api = Post::apiBatch($posts->concat($reposts->map->post)->unique('id')->values(), $uid);
-
-        $items = collect();
-        foreach ($posts as $p) {
-            $items->push(['kind' => 'post', 'at' => $p->created_at->toIso8601String(), 'soldier' => self::who($p->soldier), 'post' => $api[$p->id]]);
-        }
-        foreach ($reposts as $rp) {
-            $items->push([
-                'kind' => 'post', 'at' => $rp->created_at->toIso8601String(),
-                'soldier' => self::who($rp->post->soldier), 'repostedBy' => self::who($rp->user?->soldier),
-                'post' => $api[$rp->post->id],
-            ]);
-        }
-        foreach ($social as $i) {
-            $items->push(['kind' => 'social', 'at' => $i->published_at->toIso8601String(), 'soldier' => self::who($i->soldier), 'item' => $i->toApi()]);
-        }
-        $items = $items->sortByDesc('at')->take(self::PAGE)->values();
-
-        return [
-            'items' => $items,
-            'hasMore' => $posts->count() + $social->count() >= 2 * self::PAGE,
-            'next' => $items->last()['at'] ?? null,
-        ];
-    }
-
-    /** Популярне за 14 днів від військових, за якими ще не стежу */
-    private function discover(int $uid, Carbon $before): array
-    {
-        $ids = $this->followedIds($uid);
-        $posts = Post::whereNotIn('soldier_id', $ids)
-            ->where('created_at', '<', $before)->where('created_at', '>=', now()->subDays(14))
-            ->whereHas('soldier', fn ($q) => $q->whereNotIn('status', ['rejected', 'blocked']))
-            ->with('soldier:id,slug,callsign,avatar_path')
-            ->orderByDesc('likes_count')->orderByDesc('created_at')->limit(self::PAGE)->get();
-        $api = Post::apiBatch($posts, $uid);
-        return [
-            'items' => $posts->map(fn (Post $p) => [
-                'kind' => 'post', 'at' => $p->created_at->toIso8601String(),
-                'soldier' => self::who($p->soldier), 'post' => $api[$p->id],
-            ])->values(),
-            'hasMore' => false,
-            'next' => null,
-        ];
-    }
-
     public static function who(?Soldier $s): array
     {
-        return [
-            'slug' => $s?->slug,
-            'callsign' => $s?->callsign ?? '',
-            'avatarUrl' => $s?->avatar_path ? Storage::disk('public')->url($s->avatar_path) : null,
-        ];
+        return ['slug' => $s?->slug, 'callsign' => $s?->callsign ?? '', 'avatarUrl' => MediaSanitizer::url($s?->avatar_path)];
     }
 }

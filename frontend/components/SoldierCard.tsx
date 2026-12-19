@@ -6,7 +6,7 @@ import type { SoldierCard as Card } from '@/lib/types';
 import { VBadge } from './Trust';
 
 export default function SoldierCard({ s }: { s: Card }) {
-  const tot = s.followers.ig + s.followers.tt + s.followers.x;
+  const tot = s.followers.ig + s.followers.tt + s.followers.x + (s.followers.fb ?? 0);
   const d = { theme: s.theme, accent: s.accent };
   return (
     <Link className="card sc" href={`/${s.slug}`}>

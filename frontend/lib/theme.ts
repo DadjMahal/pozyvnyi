@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BgId, BlockId, Design, FontId, Net, ShapeId, ThemeId, TrustParts } from './types';
 
-export const NETS: Net[] = ['ig', 'tt', 'x'];
+export const NETS: Net[] = ['ig', 'tt', 'x', 'fb'];
 
 type Theme = { n: string; bg: string; p1: string; p2: string; ln: string; ln2: string; tx: string; mu: string; ac: string; ol: string; on: string };
 export const THEMES: Record<ThemeId, Theme> = {
@@ -15,7 +15,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   snow: { n: 'Зимовий', bg: '#eef1f0', p1: '#ffffff', p2: '#f2f5f4', ln: '#dde3e1', ln2: '#c6cfcc', tx: '#1a2220', mu: '#6c7a76', ac: '#2f6b4f', ol: '#8fa39b', on: '#ffffff' },
 };
 export const ACCENTS = ['#d6c47c', '#9dc35b', '#5dff8a', '#ffd34d', '#ff5a36', '#4da3ff', '#c9a0ff'];
-export const BGS: Record<BgId, string> = { multicam: 'Мультикам', pixel: 'Піксель', plain: 'Суцільний', grid: 'Сітка', camo: 'Камуфляж', stripes: 'Смуги', topo: 'Топокарта', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
+export const BGS: Record<BgId, string> = { camo: 'Лісовий камуфляж', multicam: 'Мультикам', pixel: 'ММ-14 (піксель)', stripes: 'Тигровий', topo: 'Топокарта', plain: 'Суцільний', grid: 'Сітка', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
 export const FONTS: Record<FontId, { n: string; b: string; h: string; ht: string; hs: string }> = {
   modern: { n: 'Сучасний', b: 'Inter,system-ui,sans-serif', h: 'Inter,system-ui,sans-serif', ht: 'none', hs: '-.02em' },
   stencil: { n: 'Трафарет', b: 'system-ui,sans-serif', h: "'Arial Black',Impact,system-ui,sans-serif", ht: 'uppercase', hs: '.03em' },
@@ -33,11 +33,11 @@ export const PRESETS: [string, Pick<Design, 'theme' | 'bg' | 'font' | 'shape'>][
   ['Мінімал', { theme: 'snow', bg: 'plain', font: 'serif', shape: 'round' }],
 ];
 export const BLOCKS: Record<BlockId, string> = {
-  trust: 'Рейтинг довіри', socials: 'Соцмережі · лічильники', fun: 'Смаколики', goals: 'Збори', reels: 'Відео · Reels і TikTok',
+  trust: 'Рейтинг довіри', socials: 'Соцмережі · лічильники', fun: 'Смаколики', goals: 'Збори', stream: 'Стріми · анонс',
   links: 'Посилання', supporters: 'Хто підтримав', ig: 'Instagram · сітка', x: 'X · останні пости', feed: 'Останні події', reports: 'Звіти',
 };
 export const BT: Partial<Record<BlockId, [string, string]>> = {
-  fun: ['Смаколики', 'донат в один тап'], goals: ['Збори', 'серйозні речі'], reels: ['Відео', 'Reels · TikTok'], links: ['Посилання', ''],
+  fun: ['Смаколики', 'донат в один тап'], goals: ['Збори', 'серйозні речі'], stream: ['Стріми', 'анонс трансляції'], links: ['Посилання', ''],
   supporters: ['Хто вже підтримав', ''], ig: ['Instagram', ''], x: ['X / Twitter', ''], feed: ['Останні події', ''], reports: ['Звіти', 'куди пішли гроші'],
 };
 export const SOC = { ig: { n: 'Instagram', i: 'IG' }, tt: { n: 'TikTok', i: 'TT' }, x: { n: 'X', i: 'X' }, fb: { n: 'Facebook', i: 'FB' } } as const;
@@ -59,71 +59,175 @@ export const onColor = (h: string) => {
   return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#111' : '#fff';
 };
 
-/** Детермінований генератор (LCG): однаковий малюнок при кожному рендері */
-const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-/** Нерівний плямистий силует: вершини від центру (одні для всіх копій — шов без розривів) */
-const blotch = (seed: number, r: number): [number, number][] => {
-  const f = rng(seed); const pts: [number, number][] = [];
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * Math.PI * 2 + (f() - 0.5) * 0.35;
-    const rr = r * (0.55 + f() * 0.6);
-    pts.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.7]);
+/* ---- Військові фони. Детерміновані (однаковий малюнок при кожному рендері), з безшовним краєм плитки. ----
+ * Палітри — реальні: лісовий і мультикам (плями), ММ-14 (цифровий піксель), тигровий (смуги),
+ * топокарта (горизонталі), радар, соти, приціл, шеврони. Колір фону — окремо, через --bg. */
+const rng = (seed: number) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
+const I = (v: number) => Math.round(v);
+type P2 = [number, number];
+
+/** Замкнена крива Катмулла–Рома через точки → кубічний Безьє (плавний контур плями) */
+const curve = (p: P2[]) => {
+  const n = p.length; let d = `M${I(p[0][0])} ${I(p[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = p[(i + n - 1) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    d += `C${I(p1[0] + (p2[0] - p0[0]) / 6)} ${I(p1[1] + (p2[1] - p0[1]) / 6)} ${I(p2[0] - (p3[0] - p1[0]) / 6)} ${I(p2[1] - (p3[1] - p1[1]) / 6)} ${I(p2[0])} ${I(p2[1])}`;
   }
-  return pts;
+  return d + 'Z';
 };
-/** Плями 4–5 кольорів, розкидані по плитці з копіями на краях — без обрізаних країв */
-const camoLayers = (W: number, H: number, colors: [string, number][], count: number, seed0: number, rMin: number, rMax: number) => {
-  const f = rng(seed0); let body = '';
-  for (let i = 0; i < count; i++) {
-    const [col, op] = colors[Math.floor(f() * colors.length)];
-    const x = f() * W, y = f() * H, r = rMin + f() * (rMax - rMin);
-    const pts = blotch(seed0 * 97 + i * 13 + 7, r);
-    body += around(W, H, [[x, y]], (cx, cy) =>
-      `<polygon points="${pts.map(([dx, dy]) => `${(cx + dx).toFixed(1)},${(cy + dy).toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="${op}"/>`);
+/** Нерівна пляма: 7–11 вершин із випадковим радіусом і поворотом */
+const blob = (f: () => number, rx: number, ry: number, n: number, j: number, tilt: number) => {
+  const c = Math.cos(tilt), s = Math.sin(tilt), a0 = f() * 2 * Math.PI, p: P2[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i / n) * 2 * Math.PI, k = 1 - f() * j;
+    const x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k;
+    p.push([x * c - y * s, x * s + y * c]);
   }
-  return body;
+  return curve(p);
 };
+/** Фігура в позиції (x,y) + копії з протилежного краю, якщо вона перетинає межу плитки — шва не видно */
+const place = (W: number, H: number, x0: number, y0: number, reach: number, id: string, d: string, attrs = '') => {
+  const x = I(x0), y = I(y0);
+  const xs = [0, ...(x - reach < 0 ? [W] : []), ...(x + reach > W ? [-W] : [])];
+  const ys = [0, ...(y - reach < 0 ? [H] : []), ...(y + reach > H ? [-H] : [])];
+  let out = `<path id="${id}" d="${d}" transform="translate(${x} ${y})"${attrs}/>`;
+  for (const dx of xs) for (const dy of ys) if (dx || dy) out += `<use href="#${id}" x="${dx}" y="${dy}"/>`;
+  return out;
+};
+type Blot = [col: string, op: number, count: number, rx: P2, ry: P2, n: number, jitter: number, tilt: number];
+/** Камуфляж плямами: шари з різною щільністю (великі пласти — вниз, дрібні деталі — зверху) */
+const camo = (W: number, H: number, seed: number, layers: Blot[]) => {
+  const f = rng(seed); let out = '', k = 0;
+  for (const [col, op, cnt, rx, ry, n, j, tilt] of layers) {
+    let g = '';
+    for (let c = 0; c < cnt; c++) {
+      const x = f() * W, y = f() * H;
+      const a = rx[0] + f() * (rx[1] - rx[0]), b = ry[0] + f() * (ry[1] - ry[0]);
+      g += place(W, H, x, y, Math.max(a, b), `b${k++}`, blob(f, a, b, n, j, (f() - 0.5) * tilt));
+    }
+    out += `<g fill="${col}" fill-opacity="${op}">${g}</g>`;
+  }
+  return out;
+};
+/** ММ-14 («цифровий» піксельний камуфляж): плавний шум 6×6, квантований на 4 кольори, з дрібним зерном */
+const pixel = (N: number, cell: number, seed: number, cols: string[], op: number) => {
+  const f = rng(seed), L = 6, lat = Array.from({ length: L * L }, () => f());
+  const sm = (t: number) => t * t * (3 - 2 * t);
+  const noise = (x: number, y: number) => {
+    const gx = (x / N) * L, gy = (y / N) * L, x0 = Math.floor(gx), y0 = Math.floor(gy), tx = sm(gx - x0), ty = sm(gy - y0);
+    const v = (i: number, j: number) => lat[((j % L + L) % L) * L + ((i % L + L) % L)];
+    return (v(x0, y0) * (1 - tx) + v(x0 + 1, y0) * tx) * (1 - ty) + (v(x0, y0 + 1) * (1 - tx) + v(x0 + 1, y0 + 1) * tx) * ty;
+  };
+  const d = cols.map(() => '');
+  for (let y = 0; y < N; y++) {
+    const row: number[] = [];
+    for (let x = 0; x < N; x++) {
+      const v = noise(x + 0.5, y + 0.5) + (f() - 0.5) * 0.22;
+      row.push(v < 0.36 ? -1 : v < 0.5 ? 0 : v < 0.63 ? 1 : v < 0.78 ? 2 : 3);
+    }
+    // горизонтальні серії одного кольору — менше елементів у SVG
+    for (let x = 0; x < N;) {
+      const c = row[x]; let w = 1;
+      while (x + w < N && row[x + w] === c) w++;
+      if (c >= 0) d[c] += `M${x * cell} ${y * cell}h${w * cell}v${cell}h${-w * cell}z`;
+      x += w;
+    }
+  }
+  return cols.map((c, i) => (d[i] ? `<path fill="${c}" fill-opacity="${op}" d="${d[i]}"/>` : '')).join('');
+};
+/** Тигровий камуфляж: вигнуті смуги різної товщини, які переходять одна в одну */
+const tiger = (W: number, H: number, seed: number, cols: [string, number, number][]) => {
+  const f = rng(seed), rows = 7, step = 12, total = rows * cols.length; let out = '';
+  for (let i = 0; i < total; i++) {
+    const [col, op, thick] = cols[i % cols.length];
+    const y0 = ((i + 0.5) * H) / total + (f() - 0.5) * 10;
+    const k1 = 1 + Math.floor(f() * 2), k2 = 2 + Math.floor(f() * 3), k3 = 3 + Math.floor(f() * 3);
+    const p1 = f() * 2 * Math.PI, p2 = f() * 2 * Math.PI, p3 = f() * 2 * Math.PI;
+    const top: P2[] = [], bot: P2[] = [];
+    for (let x = -step; x <= W + step; x += step) {
+      const u = (x / W) * 2 * Math.PI;
+      const mid = y0 + 9 * Math.sin(u * k1 + p1) + 4 * Math.sin(u * k2 + p2);
+      const t = Math.max(0, thick * (0.55 + 0.45 * Math.sin(u * k3 + p3) + 0.35 * Math.sin(u * (k3 + 2) + p1)));
+      top.push([x, mid - t / 2]); bot.push([x, mid + t / 2]);
+    }
+    const d = 'M' + [...top, ...bot.reverse()].map(([x, y]) => `${I(x)} ${I(y)}`).join('L') + 'Z';
+    const reach = thick + 14;
+    const ys = [0, ...(y0 - reach < 0 ? [H] : []), ...(y0 + reach > H ? [-H] : [])];
+    out += ys.map((dy) => `<path fill="${col}" fill-opacity="${op}" d="${d}"${dy ? ` transform="translate(0 ${dy})"` : ''}/>`).join('');
+  }
+  return out;
+};
+/** Топокарта: кілька пагорбів із горизонталями; кожна 3-тя лінія товстіша */
+const topo = (W: number, H: number, seed: number, ac: string) => {
+  const f = rng(seed); let out = '', k = 0;
+  const hills: [number, number, number, number, number][] = [[W * 0.28, H * 0.3, 6, 16, 17], [W * 0.74, H * 0.68, 7, 14, 16], [W * 0.8, H * 0.14, 3, 12, 15], [W * 0.2, H * 0.82, 3, 12, 14]];
+  for (const [cx, cy, levels, r0, stepr] of hills) {
+    const n = 9, a0 = f() * 2 * Math.PI, prof = Array.from({ length: n }, () => 0.72 + f() * 0.5), ex = 0.8 + f() * 0.5;
+    for (let l = 0; l < levels; l++) {
+      const r = r0 + l * stepr, p: P2[] = [];
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (i / n) * 2 * Math.PI, kk = prof[i] + (f() - 0.5) * 0.06;
+        p.push([Math.cos(a) * r * kk * ex, Math.sin(a) * r * kk]);
+      }
+      const idx = l % 3 === 2;
+      out += place(W, H, cx, cy, r * 1.3 * Math.max(ex, 1), `t${k++}`, curve(p), ` stroke-opacity="${idx ? 0.26 : 0.13}" stroke-width="${idx ? 1.5 : 1}"`);
+    }
+    out += `<path d="M${I(cx) - 4} ${I(cy) + 3}l4 -7l4 7z" fill="${ac}" fill-opacity=".3" stroke="none"/>`; // позначка вершини
+  }
+  return `<g fill="none" stroke="${ac}">${out}</g>`;
+};
+/** SVG-плитка фону: фігури в сусідніх копіях — край плитки нічого не обрізає */
+const svgUrl = (w: number, h: number, body: string) =>
+  `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+const around = (w: number, h: number, pts: P2[], draw: (x: number, y: number) => string) =>
+  [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dy) => pts.map(([x, y]) => draw(x + dx * w, y + dy * h)))).join('');
+
+// палітри реальних візерунків (hex, без теми — так узнаваний саме цей камуфляж)
+const WOODLAND: Blot[] = [
+  ['#7d7a52', 0.55, 5, [46, 84], [26, 44], 7, 0.4, 0.7], ['#5b4a31', 0.8, 6, [38, 72], [20, 36], 7, 0.45, 0.9],
+  ['#3f5226', 0.85, 7, [40, 78], [20, 38], 8, 0.45, 0.8], ['#12140c', 0.9, 7, [20, 46], [6, 13], 7, 0.5, 3.1],
+];
+const MULTICAM: Blot[] = [
+  ['#8d8a63', 0.5, 5, [55, 95], [34, 60], 6, 0.35, 0.6], ['#5c6b3d', 0.6, 7, [34, 62], [18, 32], 7, 0.4, 0.9],
+  ['#7a6a4a', 0.6, 6, [28, 50], [13, 24], 7, 0.45, 1.2], ['#39472a', 0.65, 6, [22, 40], [10, 18], 7, 0.45, 1.4],
+  ['#2e2619', 0.85, 9, [9, 20], [3, 6], 6, 0.4, 3.1], ['#cfc7a2', 0.55, 9, [5, 10], [3, 5], 6, 0.3, 3.1],
+];
+const MM14 = ['#6f6d47', '#4c5230', '#8f8762', '#25261a'];
+const TIGER: [string, number, number][] = [['#11130c', 0.85, 15], ['#4a5a2b', 0.6, 10]];
+
+type PatternParts = { image: string; size?: string };
+const patternCache = new Map<string, PatternParts>();
 
 /**
  * Фонові шари без кольору (колір — окремо, через --bg). Одна функція для свотчів, превʼю і сторінки:
- * вони завжди виглядають однаково. Сторінка читає --pg-* у globals.css (без інлайн-шорткатів).
+ * вони завжди виглядають однаково. Результат кешується: плитка будується один раз на комбінацію.
  */
-/** SVG-плитка фону: фігури в сусідніх копіях — край плитки нічого не обрізає (шва не видно) */
-const svgUrl = (w: number, h: number, body: string) =>
-  `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
-const around = (w: number, h: number, pts: [number, number][], draw: (x: number, y: number) => string) =>
-  [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dy) => pts.map(([x, y]) => draw(x + dx * w, y + dy * h)))).join('');
+export function bgParts(t: Theme, bg: BgId, ac: string): PatternParts {
+  const key = `${bg}|${ac}|${t.ol}|${t.mu}`;
+  const hit = patternCache.get(key);
+  if (hit) return hit;
+  const r = buildPattern(t, bg, ac);
+  patternCache.set(key, r);
+  return r;
+}
 
-/**
- * Фонові шари без кольору (колір — окремо, через --bg). Одна функція для свотчів, превʼю і сторінки.
- * Військові шаблони: радар, соти, приціл, шеврони.
- */
-export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?: string } {
+function buildPattern(t: Theme, bg: BgId, ac: string): PatternParts {
   switch (bg) {
     case 'grid': return { image: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px)`, size: '36px 36px' };
-    case 'camo': return { image: svgUrl(340, 340, camoLayers(340, 340, [[t.ol, 0.92], ['#2a2e1c', 0.85], ['#8c7a4b', 0.8], ['#3a2f22', 0.85]], 22, 11, 26, 52)), size: '340px 340px' };
-    case 'multicam': return { image: svgUrl(360, 360, camoLayers(360, 360, [['#6e6c4c', 0.85], ['#8a7b55', 0.85], ['#3a3324', 0.9], ['#2c3524', 0.9], ['#4f5a3c', 0.85]], 36, 23, 26, 52)), size: '360px 360px' };
-    case 'pixel': {
-      const cell = 16, N = 20, W = cell * N, f = rng(4242);
-      let body = '';
-      for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
-        if (f() < 0.45) continue;
-        const op = [0.32, 0.2, 0.1][Math.floor(f() * 3)];
-        body += `<rect x="${gx * cell}" y="${gy * cell}" width="${cell}" height="${cell}" fill="${ac}" fill-opacity="${op}"/>`;
-      }
-      return { image: svgUrl(W, W, body), size: `${W}px ${W}px` };
-    }
-    case 'stripes': return { image: `repeating-linear-gradient(-45deg,${hexA(t.ol, 0.14)} 0 12px,transparent 12px 24px)` };
-    case 'topo': return { image: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px)` };
+    case 'camo': return { image: svgUrl(320, 320, camo(320, 320, 11, WOODLAND)), size: '320px 320px' };
+    case 'multicam': return { image: svgUrl(360, 360, camo(360, 360, 23, MULTICAM)), size: '360px 360px' };
+    case 'pixel': return { image: svgUrl(240, 240, pixel(24, 10, 4242, MM14, 0.8)), size: '240px 240px' };
+    case 'stripes': return { image: svgUrl(288, 252, tiger(288, 252, 77, TIGER)), size: '288px 252px' };
+    case 'topo': return { image: svgUrl(360, 360, topo(360, 360, 5, ac)), size: '360px 360px' };
     case 'glow': return { image: `radial-gradient(circle at 50% 0%,${hexA(ac, 0.22)},transparent 60%)` };
     case 'radar': {
       const S = 240, c = S / 2;
       return { image: svgUrl(S, S, `<g fill="none" stroke="${ac}" stroke-opacity=".16"><circle cx="${c}" cy="${c}" r="34"/><circle cx="${c}" cy="${c}" r="68"/><circle cx="${c}" cy="${c}" r="102"/></g><path d="M${c} 0V${S}M0 ${c}H${S}" stroke="${ac}" stroke-opacity=".1"/><circle cx="${c}" cy="${c}" r="2.2" fill="${ac}" fill-opacity=".35"/>`), size: `${S}px ${S}px` };
     }
     case 'hex': {
-      const r = 16, dx = Math.sqrt(3) * r, W = dx, H = 3 * r; // період: два ряди (1.5r на ряд)
-      const pts = (cx: number, cy: number) => [[cx, cy - r], [cx + dx / 2, cy - r / 2], [cx + dx / 2, cy + r / 2], [cx, cy + r], [cx - dx / 2, cy + r / 2], [cx - dx / 2, cy - r / 2]].map((p) => p.join(',')).join(' ');
-      const body = around(W, H, [[0, 0], [dx / 2, 24]], (x, y) => `<polygon points="${pts(x, y)}" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="1.1"/>`);
+      const r = 16, dx = Math.sqrt(3) * r, W = dx, H = 3 * r;
+      const hexPts = (cx: number, cy: number) => [[cx, cy - r], [cx + dx / 2, cy - r / 2], [cx + dx / 2, cy + r / 2], [cx, cy + r], [cx - dx / 2, cy + r / 2], [cx - dx / 2, cy - r / 2]].map((p) => p.join(',')).join(' ');
+      const body = around(W, H, [[0, 0], [dx / 2, 24]], (x, y) => `<polygon points="${hexPts(x, y)}" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="1.1"/>`);
       return { image: svgUrl(W, H, body), size: `${W}px ${H}px` };
     }
     case 'tac': {
@@ -131,10 +235,7 @@ export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?:
       const mark = (x: number, y: number) => `<path d="M${x - 6} ${y}H${x + 6}M${x} ${y - 6}V${y + 6}" stroke="${ac}" stroke-opacity=".3" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.4" fill="${ac}" fill-opacity=".4"/>`;
       return { image: svgUrl(S, S, mark(24, 24) + mark(72, 72) + `<circle cx="72" cy="24" r="0.9" fill="${ac}" fill-opacity=".25"/><circle cx="24" cy="72" r="0.9" fill="${ac}" fill-opacity=".25"/>`), size: `${S}px ${S}px` };
     }
-    case 'chevron': {
-      const W = 56, H = 56;
-      return { image: svgUrl(W, H, `<path d="M0 24L28 0L56 24M0 52L28 28L56 52" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="2.4"/>`), size: `${W}px ${H}px` };
-    }
+    case 'chevron': return { image: svgUrl(56, 56, `<path d="M0 24L28 0L56 24M0 52L28 28L56 52" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="2.4"/>`), size: '56px 56px' };
     default: return { image: 'none' };
   }
 }
@@ -169,11 +270,11 @@ export function themeStyle(d: Design, cover?: string | null, preview = false): C
   return { ...(vars as CSSProperties), fontFamily: f.b, color: t.tx };
 }
 
-const BLOCK_ORDER: BlockId[] = ['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'];
+const BLOCK_ORDER: BlockId[] = ['trust', 'fun', 'goals', 'supporters', 'reports', 'socials', 'feed', 'links', 'stream', 'ig', 'x'];
 /** Блоки профілю: порядок користувача + нові блоки, яких ще не було в його збереженому дизайні (вимкнені) */
 export function normalizeBlocks(blocks: Design['blocks'] | undefined): Design['blocks'] {
   const seen = new Set<string>(); const out: Design['blocks'] = [];
-  for (const b of blocks ?? []) { if (!seen.has(b.id)) { seen.add(b.id); out.push(b); } }
+  for (const b of blocks ?? []) { if (!BLOCK_ORDER.includes(b.id) || seen.has(b.id)) continue; seen.add(b.id); out.push(b); }
   for (const id of BLOCK_ORDER) if (!seen.has(id)) out.push({ id, on: false });
   return out;
 }

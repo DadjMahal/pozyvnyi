@@ -6,10 +6,10 @@ type Item = { ok: boolean; label: string; hint: string; tab: string };
 
 /** Чек-лист заповнення профілю: що ще не зроблено і куди перейти. Зникає, коли все готово. */
 export default function ProfileChecklist({ me, go }: { me: Soldier; go: (t: string) => void }) {
-  const followersTotal = me.followers.ig + me.followers.tt + me.followers.x;
+  const followersTotal = me.followers.ig + me.followers.tt + me.followers.x + (me.followers.fb ?? 0);
   const items: Item[] = [
     { ok: !!me.avatarUrl, label: 'Фото профілю', hint: 'Квадрат 512×512 — з нього починається картка', tab: 'design' },
-    { ok: !!me.roleTitle && !!me.front, label: 'Спеціальність і напрямок', hint: 'Видно на картці та в пошуку', tab: 'content' },
+    { ok: !!me.roleTitle && !!(me.unit || me.front), label: 'Спеціальність і напрямок', hint: 'Видно на картці та в пошуку', tab: 'content' },
     { ok: !!me.bio, label: 'Опис «Про мене»', hint: 'Два-три речення: хто ви і чим займаєтесь', tab: 'content' },
     { ok: me.goals.length + me.fun.length > 0, label: 'Збір або смаколик', hint: 'Хоча б одна ціль або подяка для донатерів', tab: 'content' },
     { ok: !!me.donate?.enabled, label: 'Банка monobank', hint: 'Без неї донати не можуть дійти до вас', tab: 'mono' },

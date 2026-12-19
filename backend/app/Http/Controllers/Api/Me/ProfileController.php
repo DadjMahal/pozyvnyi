@@ -8,7 +8,6 @@ use App\Models\Verification;
 use App\Services\MediaSanitizer;
 use App\Services\TrustScoreService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -16,6 +15,7 @@ class ProfileController extends Controller
     public function show(Request $r)
     {
         $s = $this->currentSoldier()->load(['latestVerification', 'monoConnection.jars', 'socialAccounts']);
+        app(\App\Services\TrustScoreService::class)->recalculate($s); // довіра актуальна при кожному вході в кабінет
         // код поручителя є в кожного: генеруємо ліниво при першому вході в кабінет
         if (! $s->ref_code) {
             $s->update(['ref_code' => strtoupper(\Illuminate\Support\Str::random(8))]);
@@ -86,8 +86,8 @@ class ProfileController extends Controller
         $old = $s->$col;
         $path = app(MediaSanitizer::class)->clean($data['file'], "media/{$s->id}");
         $s->update([$col => $path]);
-        if ($old) Storage::disk('public')->delete($old); // старий файл прибираємо лише після успішної заміни
-        return response()->json(['url' => Storage::disk('public')->url($path), 'kind' => $kind], 201);
+        MediaSanitizer::delete($old); // старий файл (і мініатюру) прибираємо лише після успішної заміни
+        return response()->json(['url' => MediaSanitizer::url($path), 'kind' => $kind], 201);
     }
 
     public function deleteMedia(string $kind)
@@ -95,7 +95,8 @@ class ProfileController extends Controller
         abort_unless(in_array($kind, ['avatar', 'backdrop', 'cover', 'share'], true), 404);
         $s = $this->currentSoldier();
         $col = $kind.'_path';
-        if ($old = $s->$col) { Storage::disk('public')->delete($old); $s->update([$col => null]); }
+        MediaSanitizer::delete($s->$col);
+        $s->update([$col => null]);
         return response()->noContent();
     }
 
@@ -153,5 +154,25 @@ class ProfileController extends Controller
             'alerts' => $s->goals()->where('status', 'closed')->whereDoesntHave('report')->get()
                 ->map(fn ($g) => ['goalId' => $g->id, 'title' => $g->title, 'daysLeft' => max(0, $deadline - (int) $g->closed_at?->diffInDays(now()))]),
         ];
+    }
+
+    /** Анонс стріму: назва, час, платформа і посилання. Без керування трансляцією — лише оголошення. */
+    public function stream(Request $r)
+    {
+        $d = $r->validate([
+            'title' => 'required|string|min:3|max:120',
+            'at' => 'required|date|after:-1 day',
+            'platform' => 'required|in:tiktok,twitch,youtube,instagram,other',
+            'url' => 'nullable|url:https|max:512',
+        ]);
+        $s = $this->currentSoldier();
+        $s->update(['stream_title' => $d['title'], 'stream_at' => $d['at'], 'stream_platform' => $d['platform'], 'stream_url' => $d['url'] ?? null]);
+        return $s->streamAnnouncement() ?? [];
+    }
+
+    public function clearStream()
+    {
+        $this->currentSoldier()->update(['stream_title' => null, 'stream_at' => null, 'stream_platform' => null, 'stream_url' => null]);
+        return response()->noContent();
     }
 }

@@ -6,7 +6,7 @@ use App\Models\Follow;
 use App\Models\Soldier;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaSanitizer;
 
 /**
  * Стеження. Стежити можна за військовими — з будь-якого акаунта (військовий чи донатер).
@@ -35,7 +35,7 @@ class FollowController extends Controller
     public function mine(Request $r)
     {
         return Follow::where('user_id', $r->user()->id)
-            ->with(['soldier.goals', 'soldier.socialAccounts'])
+            ->with(['soldier' => fn ($q) => $q->with(['goals', 'socialAccounts'])->withCount(['reports' => fn ($x) => $x->where('status', 'published')])])
             ->latest()->get()
             ->pluck('soldier')->filter()->values()
             ->map(fn ($s) => $s->toCard());
@@ -44,7 +44,7 @@ class FollowController extends Controller
     /** Хто стежить за військовим */
     public function followers(string $slug)
     {
-        $s = $this->publicSoldier($slug);
+        $s = $this->target($slug);
         $rows = Follow::where('soldier_id', $s->id)->with('user.soldier')->latest('id')->limit(100)->get();
         return [
             'count' => Follow::where('soldier_id', $s->id)->count(),
@@ -55,14 +55,14 @@ class FollowController extends Controller
     /** За ким стежить військовий */
     public function following(string $slug)
     {
-        $s = $this->publicSoldier($slug);
+        $s = $this->target($slug);
         $base = Follow::where('user_id', $s->user_id);
         $rows = (clone $base)->with('soldier')->latest('id')->limit(100)->get();
         return [
             'count' => (clone $base)->count(),
             'items' => $rows->pluck('soldier')->filter()->map(fn ($x) => [
                 'kind' => 'soldier', 'name' => $x->callsign, 'href' => '/'.$x->slug, 'roleTitle' => $x->role_title,
-                'avatarUrl' => $x->avatar_path ? Storage::disk('public')->url($x->avatar_path) : null,
+                'avatarUrl' => MediaSanitizer::url($x->avatar_path),
             ])->values(),
         ];
     }
@@ -73,7 +73,7 @@ class FollowController extends Controller
         if ($s = $u->soldier) {
             return [
                 'kind' => 'soldier', 'name' => $s->callsign, 'href' => '/'.$s->slug, 'roleTitle' => $s->role_title,
-                'avatarUrl' => $s->avatar_path ? Storage::disk('public')->url($s->avatar_path) : null,
+                'avatarUrl' => MediaSanitizer::url($s->avatar_path),
             ];
         }
         return [
@@ -81,16 +81,11 @@ class FollowController extends Controller
             'name' => $u->is_public ? $u->name : 'Донатер',
             'href' => $u->is_public && $u->slug ? '/d/'.$u->slug : null,
             'roleTitle' => null,
-            'avatarUrl' => $u->is_public && $u->avatar_path ? Storage::disk('public')->url($u->avatar_path) : null,
+            'avatarUrl' => $u->is_public && MediaSanitizer::url($u->avatar_path),
         ];
     }
 
     private function target(string $slug): Soldier
-    {
-        return Soldier::where('slug', $slug)->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
-    }
-
-    private function publicSoldier(string $slug): Soldier
     {
         return Soldier::where('slug', $slug)->whereNotIn('status', ['rejected', 'blocked'])->firstOrFail();
     }

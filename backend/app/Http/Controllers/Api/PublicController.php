@@ -55,7 +55,8 @@ class PublicController extends Controller
 
     private function json(string $json, int $maxAge)
     {
-        return response($json, 200, ['Content-Type' => 'application/json', 'Cache-Control' => "public, max-age={$maxAge}"]);
+        // Vary: без нього браузер після входу віддавав би з кешу гостьову версію (без «мого» лайка)
+        return response($json, 200, ['Content-Type' => 'application/json', 'Cache-Control' => "public, max-age={$maxAge}", 'Vary' => 'Authorization']);
     }
 
     public function stats()
@@ -72,9 +73,10 @@ class PublicController extends Controller
         });
     }
 
-    /** Головна «Огляд»: 12 карток у випадковому порядку — верифіковані, терміново потрібні, нові (ще не верифіковані) */
+    /** Головна «Огляд»: 12 карток у випадковому порядку — верифіковані, терміново потрібні, нові. Добірка живе 60 с (4–5 запитів з ORDER BY RANDOM на кожен візит — задорого). */
     public function featured()
     {
+        return $this->json(Cache::remember('public:featured', 60, function () {
         $base = fn () => Soldier::query()
             ->whereNotIn('status', ['rejected', 'blocked'])
             ->with(['goals' => fn ($g) => $g->where('status', 'open'), 'socialAccounts:id,soldier_id,network,followers'])
@@ -91,6 +93,7 @@ class PublicController extends Controller
         if ($rest > 0) {
             $picked = $picked->merge($base()->whereNotIn('id', $picked->pluck('id'))->inRandomOrder()->limit($rest)->get());
         }
-        return ['data' => $picked->shuffle()->take(12)->values()->map->toCard()->all()];
+        return json_encode(['data' => $picked->shuffle()->take(12)->values()->map->toCard()->all()], JSON_UNESCAPED_UNICODE);
+        }), 60);
     }
 }

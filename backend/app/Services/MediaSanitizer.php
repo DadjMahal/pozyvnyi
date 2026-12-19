@@ -12,10 +12,32 @@ use Illuminate\Support\Facades\Storage;
  * Фото — перекодування через GD (чистий піксель-буфер, жодних метаданих).
  * Відео — ремукс через ffmpeg без перекодування (-map_metadata -1): швидко і без втрати якості.
  * Якщо очистити не вдалося — файл НЕ зберігається (краще помилка, ніж геомітка у відкритому доступі).
+ *
+ * Назва фото несе розміри і середній колір: `{hash}_{w}x{h}_{rrggbb}[_t].jpg`. Фронтенд читає їх з URL —
+ * HTML знає пропорції ще до завантаження (сторінка не «стрибає»), а плейсхолдер має колір самого фото.
+ * `_t` означає, що поруч лежить мініатюра `….s.jpg` (для сіток і телефонів — через srcset).
  */
 class MediaSanitizer
 {
     private const MAX_SIDE = 2560;
+    private const THUMB_SIDE = 480;
+
+    /** Публічний URL файлу з public-диска (null → null) */
+    public static function url(?string $path): ?string
+    {
+        return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    /** Видалити файл(и) разом із мініатюрами */
+    public static function delete(string|array|null $paths): void
+    {
+        $all = [];
+        foreach (array_filter((array) $paths) as $p) {
+            $all[] = $p;
+            if (str_ends_with($p, '_t.jpg')) $all[] = substr($p, 0, -4).'.s.jpg';
+        }
+        if ($all) Storage::disk('public')->delete($all);
+    }
 
     /** Повертає шлях до чистого файлу в public-диску */
     public function clean(UploadedFile $file, string $dir): string
@@ -43,11 +65,29 @@ class MediaSanitizer
         imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
         imagecopyresampled($out, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
 
-        ob_start();
-        imagejpeg($out, null, 86);
-        $path = "$dir/".bin2hex(random_bytes(12)).'.jpg';
-        Storage::disk('public')->put($path, ob_get_clean());
+        // середній колір фото — для плейсхолдера
+        $px = imagecreatetruecolor(1, 1);
+        imagecopyresampled($px, $out, 0, 0, 0, 0, 1, 1, $nw, $nh);
+        $color = sprintf('%06x', imagecolorat($px, 0, 0) & 0xFFFFFF);
+
+        $thumb = max($nw, $nh) > self::THUMB_SIDE * 1.25;
+        $path = sprintf('%s/%s_%dx%d_%s%s.jpg', $dir, bin2hex(random_bytes(8)), $nw, $nh, $color, $thumb ? '_t' : '');
+        Storage::disk('public')->put($path, $this->jpeg($out, 86));
+        if ($thumb) {
+            $t = self::THUMB_SIDE / max($nw, $nh);
+            $small = imagescale($out, max(1, (int) round($nw * $t)), max(1, (int) round($nh * $t)));
+            Storage::disk('public')->put(substr($path, 0, -4).'.s.jpg', $this->jpeg($small, 78));
+        }
         return $path;
+    }
+
+    /** Прогресивний JPEG: на повільному звʼязку фото проявляється одразу, а не рядок за рядком */
+    private function jpeg(\GdImage $img, int $quality): string
+    {
+        imageinterlace($img, true);
+        ob_start();
+        imagejpeg($img, null, $quality);
+        return (string) ob_get_clean();
     }
 
     private function cleanVideo(UploadedFile $file, string $dir): string

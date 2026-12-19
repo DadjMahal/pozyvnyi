@@ -8,11 +8,24 @@ use App\Models\User;
 use App\Services\MediaSanitizer;
 use App\Support\Slug;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
-/** Особистий профіль акаунта (для будь-якої ролі): ім'я, опис, аватар, публічність і нік сторінки */
+/** Профіль акаунта (будь-яка роль): ім'я, опис, аватар, публічність і нік; публічна сторінка донатера */
 class UserProfileController extends Controller
 {
+    /** Публічна сторінка донатера — лише якщо він сам зробив профіль публічним */
+    public function publicPage(string $slug)
+    {
+        $u = User::where('slug', $slug)->where('is_public', true)->where('is_blocked', false)->with('soldier:id,user_id,slug,callsign')->firstOrFail();
+        return [
+            'slug' => $u->slug, 'name' => $u->name, 'bio' => $u->bio,
+            'avatarUrl' => MediaSanitizer::url($u->avatar_path),
+            'since' => $u->created_at?->format('m.Y'),
+            'role' => $u->role,
+            'soldier' => $u->soldier?->only(['slug', 'callsign']),
+            'followingCount' => Follow::where('user_id', $u->id)->count(),
+        ];
+    }
+
     public function show(Request $r)
     {
         $u = $r->user()->load('soldier');
@@ -45,18 +58,17 @@ class UserProfileController extends Controller
     {
         $u = $r->user();
         $d = $r->validate(['file' => 'required|image|max:10240']);
-        if ($u->avatar_path) Storage::disk('public')->delete($u->avatar_path);
+        $old = $u->avatar_path;
         $u->update(['avatar_path' => $san->clean($d['file'], "users/{$u->id}")]);
-        return response()->json(['avatarUrl' => Storage::disk('public')->url($u->avatar_path)], 201);
+        MediaSanitizer::delete($old); // старий файл прибираємо лише після успішної заміни
+        return response()->json(['avatarUrl' => MediaSanitizer::url($u->avatar_path)], 201);
     }
 
     public function deleteAvatar(Request $r)
     {
         $u = $r->user();
-        if ($u->avatar_path) {
-            Storage::disk('public')->delete($u->avatar_path);
-            $u->update(['avatar_path' => null]);
-        }
+        MediaSanitizer::delete($u->avatar_path);
+        $u->update(['avatar_path' => null]);
         return response()->noContent();
     }
 

@@ -43,9 +43,9 @@ function Cabinet() {
 
   useEffect(() => {
     const c = params.get('connected'), e = params.get('error');
-    if (c) toast('Соцмережу підключено ✓');
+    if (c) { toast('Соцмережу підключено ✓'); void reload(); }
     if (e) toast('Не вдалося підключити соцмережу');
-  }, [params, toast]);
+  }, [params, toast, reload]);
 
   if (user && user.role !== 'soldier') return <DonorHome />;
   if (!me) return <div className="wrap"><div className="spin" /></div>;

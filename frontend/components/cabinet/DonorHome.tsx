@@ -49,7 +49,7 @@ export default function DonorHome() {
         <div className="av">{user?.avatarUrl ? <Img src={user.avatarUrl} alt="" /> : ini(user?.name ?? 'Д')}</div>
         <div className="grow"><span className="mono">Кабінет донатера</span><h2>{user?.name}</h2></div>
         <Link className="btn sm" href="/feed">📰 Стрічка</Link>
-        {prof?.isPublic && prof.slug && <Link className="btn sm" href={`/d/${prof.slug}`}>Публічна сторінка ↗</Link>}
+        {prof?.isPublic && prof.slug && <Link className="btn sm" href={`/d/${prof.slug}`}>Моя сторінка ↗</Link>}
       </div>
 
       <div className="tabs">
@@ -171,7 +171,7 @@ function ProfileForm({ prof, onSaved }: { prof: Profile; onSaved: () => void }) 
         {isPublic && (
           <label>Нік у посиланні
             <input value={slug} maxLength={30} placeholder="наприклад: olena" onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))} />
-            <span className="mu xs">pozyvnyi.ua/d/{slug || '…'}</span>
+            <span className="mu xs">{typeof window !== 'undefined' ? window.location.host : ''}/d/{slug || '…'}</span>
           </label>
         )}
         <button className={`btn pri ${saving ? 'busy' : ''}`} disabled={!dirty || !name.trim() || saving} onClick={save}>Зберегти</button>

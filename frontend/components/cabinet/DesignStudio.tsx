@@ -60,9 +60,9 @@ export default function DesignStudio({ me, onSaved, onMedia }: { me: Me; onSaved
   const empty: Partial<Record<BlockId, boolean>> = useMemo(() => {
     const vis = me.social.filter((i) => !i.hidden);
     return {
-      socials: me.followers.ig + me.followers.tt + me.followers.x === 0, fun: !me.fun.length, goals: !me.goals.length, links: !me.links.length,
+      socials: me.followers.ig + me.followers.tt + me.followers.x + (me.followers.fb ?? 0) === 0, fun: !me.fun.length, goals: !me.goals.length, links: !me.links.length,
       supporters: !me.supporters.length, reports: !me.reports.length, feed: !me.posts.length && !vis.length,
-      reels: !vis.some((i) => i.type === 'reel'), ig: !vis.some((i) => i.network === 'ig'), x: !vis.some((i) => i.network === 'x'),
+      stream: !me.stream, ig: !vis.some((i) => i.network === 'ig'), x: !vis.some((i) => i.network === 'x'),
     };
   }, [me]);
 

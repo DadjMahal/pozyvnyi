@@ -12,6 +12,7 @@ use App\Services\TrustScoreService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -89,9 +90,16 @@ Artisan::command('social:sync', function (SocialSyncService $sync) {
     });
 })->purpose('Імпорт нових публікацій із соцмереж');
 
+// Страховка лічильника лайків: видалення акаунта каскадно прибирає його лайки повз контролер
+Artisan::command('posts:recount', function () {
+    $n = DB::update('update posts set likes_count = (select count(*) from post_likes where post_likes.post_id = posts.id) where likes_count <> (select count(*) from post_likes where post_likes.post_id = posts.id)');
+    $this->info("fixed: {$n}");
+})->purpose('Звірити лічильники лайків із таблицею post_likes');
+
 Schedule::command('mono:poll')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('mono:poll-public')->everyTwoMinutes()->withoutOverlapping();
 Schedule::command('intents:expire')->everyFiveMinutes();
 Schedule::command('social:sync')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('trust:recalc')->dailyAt('04:00');
+Schedule::command('posts:recount')->dailyAt('04:15');
 Schedule::command('verifications:purge')->dailyAt('04:30');

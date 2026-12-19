@@ -3,7 +3,7 @@ export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow' | '
 export type BgId = 'plain' | 'grid' | 'camo' | 'multicam' | 'pixel' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron';
 export type FontId = 'modern' | 'stencil' | 'tech' | 'serif' | 'field';
 export type ShapeId = 'square' | 'round' | 'chamfer';
-export type BlockId = 'trust' | 'socials' | 'fun' | 'goals' | 'reels' | 'links' | 'supporters' | 'feed' | 'reports' | 'ig' | 'x';
+export type BlockId = 'trust' | 'socials' | 'fun' | 'goals' | 'stream' | 'links' | 'supporters' | 'feed' | 'reports' | 'ig' | 'x';
 
 export interface Design {
   theme: ThemeId; accent: string; bg: BgId; font: FontId; shape: ShapeId;

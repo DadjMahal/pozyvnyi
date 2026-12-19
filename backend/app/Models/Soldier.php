@@ -1,10 +1,10 @@
 <?php
 namespace App\Models;
 
+use App\Services\MediaSanitizer;
 use App\Services\TrustScoreService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 
 class Soldier extends Model
 {
@@ -26,7 +26,7 @@ class Soldier extends Model
     {
         // будь-яка зміна профілю (дизайн, медіа, довіра) скидає кеш публічної сторінки
         static::saved(fn (Soldier $s) => $s->forgetPublic());
-        static::created(fn (Soldier $s) => app(\App\Services\TrustScoreService::class)->recalculate($s));
+        static::created(fn (Soldier $s) => app(TrustScoreService::class)->recalculate($s));
     }
 
     public function forgetPublic(): void { Cache::forget("public:soldier:{$this->slug}"); }
@@ -34,8 +34,7 @@ class Soldier extends Model
     /** Публічний URL медіа: avatar | backdrop | cover | share */
     public function mediaUrl(string $kind): ?string
     {
-        $path = $this->{$kind.'_path'};
-        return $path ? Storage::disk('public')->url($path) : null;
+        return MediaSanitizer::url($this->{$kind.'_path'});
     }
 
     public static function defaultDesign(): array
@@ -119,9 +118,9 @@ class Soldier extends Model
     /** Повна публічна сторінка. $owner=true — для кабінету (включно з прихованим контентом) */
     public function toPublic(?User $viewer = null, bool $owner = false): array
     {
-        $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems' => fn ($q) => $q->withCount('comments'), 'socialAccounts', 'jars', 'monoConnection']);
-        /** @var \Illuminate\Database\Eloquent\Collection<int, Post> $postsCol */
-        $postsCol = $this->posts;
+        // на сторінку — 60 найсвіжіших постів (повна кількість — у postsCount)
+        $this->loadMissing(['funItems', 'goals', 'links', 'posts' => fn ($q) => $q->limit(60), 'reports.files', 'socialItems' => fn ($q) => $q->withCount('comments'), 'socialAccounts', 'jars', 'monoConnection']);
+        $posts = Post::apiBatch($this->posts, $viewer?->id); // лайки, репости, збережене, «мій пост», коментарі — пакетно
         $reportIds = $this->reports->pluck('id');
         $confirmed = $viewer ? ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->all() : [];
         $networks = $this->socialAccounts->pluck('network')->all();
@@ -161,8 +160,7 @@ class Soldier extends Model
             'links' => $this->links->map->toApi()->values(),
             'fun' => $this->funItems->map->toApi()->values(),
             'goals' => $this->goals->sortBy([['status', 'desc'], ['is_urgent', 'desc']])->map->toApi()->values(),
-            // прапорці (лайк/репост/збережене), mine і 2 останні коментарі — одним набором запитів
-            'posts' => collect(Post::apiBatch($postsCol, $viewer?->id))->values(),
+            'posts' => $this->posts->map(fn (Post $p) => $posts[$p->id])->values(),
             'social' => $this->socialItems
                 ->filter(fn (SocialItem $i) => $owner || (! $i->is_hidden && in_array($i->network, $networks, true)))
                 ->sortByDesc('published_at')->map->toApi()->values(),

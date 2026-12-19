@@ -1,8 +1,8 @@
 <?php
 namespace App\Models;
 
+use App\Services\MediaSanitizer;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class ReportFile extends Model
 {
@@ -10,6 +10,6 @@ class ReportFile extends Model
 
     public function toApi(): array
     {
-        return ['id' => $this->id, 'kind' => $this->kind, 'url' => Storage::disk('public')->url($this->path), 'mime' => $this->mime];
+        return ['id' => $this->id, 'kind' => $this->kind, 'url' => MediaSanitizer::url($this->path), 'mime' => $this->mime];
     }
 }

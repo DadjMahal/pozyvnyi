@@ -11,7 +11,7 @@ import Modal from '../Modal';
 import { Img } from '../ui';
 
 /** Коментарі під публікацією: список (нові внизу), відповідь, видалення своїх. Опсек-фільтр діє і тут. */
-export default function CommentsSheet({ postId, kind = 'post', onCount, onClose }: { postId: number; kind?: 'post' | 'social'; onCount: (n: number) => void; onClose: () => void }) {
+export default function CommentsSheet({ postId, kind = 'posts', onCount, onClose }: { postId: number; kind?: 'posts' | 'social-items'; onCount: (n: number) => void; onClose: () => void }) {
   const { user } = useAuth();
   const toast = useToast();
   const [list, setList] = useState<Comment[] | null>(null);
@@ -19,8 +19,7 @@ export default function CommentsSheet({ postId, kind = 'post', onCount, onClose 
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const bad = opsecCheck(text);
-  const root = kind === 'social' ? `/social-items/${postId}` : `/posts/${postId}`;
-  const delRoot = kind === 'social' ? '/social-comments' : '/comments';
+  const root = `/${kind}/${postId}`;
 
   useEffect(() => {
     api<{ comments: Comment[]; hasMore: boolean; count: number }>(`${root}/comments`)
@@ -52,7 +51,7 @@ export default function CommentsSheet({ postId, kind = 'post', onCount, onClose 
   async function remove(id: number) {
     if (!(await confirmDialog('Видалити коментар?', 'Видалити'))) return;
     try {
-      const r = await api<{ count: number }>(`${delRoot}/${id}`, { method: 'DELETE' });
+      const r = await api<{ count: number }>(`${root}/comments/${id}`, { method: 'DELETE' });
       setList((x) => (x ?? []).filter((c) => c.id !== id));
       onCount(r.count);
     } catch (e) { toast((e as Error).message); }

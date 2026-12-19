@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Services\MediaSanitizer;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -37,7 +38,7 @@ class User extends Authenticatable
             'slug' => $this->slug,
             'bio' => $this->bio,
             'isPublic' => (bool) $this->is_public,
-            'avatarUrl' => $this->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path) : null,
+            'avatarUrl' => MediaSanitizer::url($this->avatar_path),
             'needsRole' => $this->onboarded_at === null && ! $s && ! $this->isStaff(),
             'soldier' => $s ? ['id' => $s->id, 'slug' => $s->slug, 'callsign' => $s->callsign, 'status' => $s->status,
                 'roleTitle' => $s->role_title, 'front' => $s->front ?: $s->unit_public] : null,

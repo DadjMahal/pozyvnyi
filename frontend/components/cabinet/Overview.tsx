@@ -39,7 +39,7 @@ export default function Overview({ me, go }: { me: Me; go: (t: string) => void }
           <span className="mono">Швидкі дії</span>
           <button className="lnk" onClick={() => go('design')}><span>🎨</span><b>Дизайн і порядок блоків</b><span className="mu">→</span></button>
           <button className="lnk" onClick={() => go('mono')}><span>🏦</span><b>monobank · {me.monobank ? (me.monobank.driver === 'personal' ? 'автопідтвердження' : 'лише посилання') : 'не підключено'}</b><span className="mu">→</span></button>
-          <button className="lnk" onClick={() => go('soc')}><span>📲</span><b>Соцмережі · {me.socialAccounts.length}/3 · {k(st?.followers ?? 0)}</b><span className="mu">→</span></button>
+          <button className="lnk" onClick={() => go('soc')}><span>📲</span><b>Соцмережі · {me.socialAccounts.length}/4 · {k(st?.followers ?? 0)}</b><span className="mu">→</span></button>
           <button className="lnk" onClick={() => window.location.assign(`/${me.slug}?new=report`)}><span>🧾</span><b>Звіт про витрати</b><span className="mu">→</span></button>
           {me.refCode && <div className="note">Ваш код поручителя для побратимів: <b>{me.refCode}</b></div>}
         </div>

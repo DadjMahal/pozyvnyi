@@ -10,8 +10,6 @@ use App\Http\Controllers\Api\DonorController;
 use App\Http\Controllers\Api\FeedController;
 use App\Http\Controllers\Api\PostEngagementController;
 use App\Http\Controllers\Api\FollowController;
-use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\Api\Me\StreamController;
 use App\Http\Controllers\Api\Me\UserProfileController;
 use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\IntentController;
@@ -28,14 +26,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('stats', [PublicController::class, 'stats']);
 Route::get('soldiers', [PublicController::class, 'soldiers']);
 Route::get('soldiers/featured', [PublicController::class, 'featured']);
-        Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
+Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
 Route::get('donations/recent', [DonationFeedController::class, 'recent']);
 Route::get('meta', [MetaController::class, 'index']);
-Route::get('users/{slug}', [UserController::class, 'show'])->middleware('public.cache:30');
+Route::get('users/{slug}', [UserProfileController::class, 'publicPage'])->middleware('public.cache:30');
 Route::get('soldiers/{slug}/followers', [FollowController::class, 'followers']);
 Route::get('soldiers/{slug}/following', [FollowController::class, 'following']);
-Route::get('posts/{post}/comments', [PostEngagementController::class, 'comments']);
-    Route::get('social-items/{item}/comments', [\App\Http\Controllers\Api\SocialCommentController::class, 'index']);
+// коментарі: {kind} = posts | social-items (один код для публікацій сайту і соцмереж)
+Route::get('{kind}/{id}/comments', [PostEngagementController::class, 'comments'])->whereIn('kind', ['posts', 'social-items'])->whereNumber('id');
 Route::post('feedback', [CommunityController::class, 'feedback'])->middleware('throttle:6,1');
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
@@ -66,14 +64,11 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::post('auth/onboard', [AuthController::class, 'onboard']);
 
-    Route::post('posts/{post}/like', [CommunityController::class, 'like']);
-    Route::post('posts/{post}/comments', [PostEngagementController::class, 'store'])->middleware('throttle:30,1');
-    Route::post('social-items/{item}/comments', [\App\Http\Controllers\Api\SocialCommentController::class, 'store'])->middleware('throttle:30,1');
-    Route::delete('comments/{comment}', [PostEngagementController::class, 'destroyComment']);
-    Route::delete('social-comments/{comment}', [\App\Http\Controllers\Api\SocialCommentController::class, 'destroy']);
-    Route::post('posts/{post}/repost', [PostEngagementController::class, 'repost']);
-    Route::post('posts/{post}/save', [PostEngagementController::class, 'save']);
-    Route::post('posts/{post}/share', [PostEngagementController::class, 'share']);
+    // позначки: PUT — поставити, DELETE — зняти (ідемпотентно)
+    Route::match(['put', 'delete'], 'posts/{post}/{mark}', [PostEngagementController::class, 'mark'])->whereIn('mark', ['like', 'repost', 'save'])->middleware('throttle:120,1');
+    Route::post('posts/{post}/share', [PostEngagementController::class, 'share'])->middleware('throttle:20,1');
+    Route::post('{kind}/{id}/comments', [PostEngagementController::class, 'comment'])->whereIn('kind', ['posts', 'social-items'])->whereNumber('id')->middleware('throttle:30,1');
+    Route::delete('{kind}/{id}/comments/{comment}', [PostEngagementController::class, 'uncomment'])->whereIn('kind', ['posts', 'social-items'])->whereNumber(['id', 'comment']);
     Route::patch('posts/{post}', [PostEngagementController::class, 'update']);
     Route::get('posts/{post}/history', [PostEngagementController::class, 'history']);
     Route::get('me/saved', [PostEngagementController::class, 'saved']);
@@ -115,8 +110,8 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
         Route::get('donations', [ProfileController::class, 'donations']);
 
         // анонс стріму
-        Route::put('stream', [StreamController::class, 'update']);
-        Route::delete('stream', [StreamController::class, 'destroy']);
+        Route::put('stream', [ProfileController::class, 'stream']);
+        Route::delete('stream', [ProfileController::class, 'clearStream']);
 
         Route::post('fun-items', [ContentController::class, 'storeFun']);
         Route::delete('fun-items/{item}', [ContentController::class, 'destroyFun']);

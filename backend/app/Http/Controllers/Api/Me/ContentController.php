@@ -101,7 +101,7 @@ class ContentController extends Controller
             'media_paths' => $paths ?: null,
             'media_types' => $types ?: null,
         ]);
-        return response()->json($post->toApi(), 201);
+        return response()->json(Post::apiBatch([$post], $r->user()->id)[$post->id], 201);
     }
 
     public function destroyPost(Post $post)
