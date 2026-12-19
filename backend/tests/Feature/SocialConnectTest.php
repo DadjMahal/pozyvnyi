@@ -3,7 +3,9 @@ namespace Tests\Feature;
 
 use App\Models\Soldier;
 use App\Models\User;
+use App\Services\Social\FacebookProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -37,8 +39,33 @@ class SocialConnectTest extends TestCase
         }
         $igUrl = (string) $this->getJson('/api/me/social/ig/connect')->json('url');
         $this->assertStringContainsString('instagram_basic', rawurldecode($igUrl));
-        $fbUrl = (string) $this->getJson('/api/me/social/fb/connect')->json('url');
-        $this->assertStringContainsString('pages_show_list', rawurldecode($fbUrl));
+        $fbUrl = rawurldecode((string) $this->getJson('/api/me/social/fb/connect')->json('url'));
+        $this->assertStringContainsString('user_posts', $fbUrl);
+        $this->assertStringNotContainsString('pages_show_list', $fbUrl);
+    }
+
+    public function test_fb_exchange_returns_personal_profile_and_posts(): void
+    {
+        Http::fake([
+            'graph.facebook.com/v21.0/oauth/access_token*' => Http::response(['access_token' => 'tok']),
+            'graph.facebook.com/v21.0/me?*' => Http::response(['id' => '123', 'name' => 'Тарас']),
+            'graph.facebook.com/v21.0/me/posts*' => Http::response(['data' => [[
+                'id' => '1_2', 'message' => 'Привіт', 'permalink_url' => 'https://fb.com/p', 'created_time' => '2026-12-19T10:00:00+0000',
+            ]]]),
+        ]);
+        config(['services.facebook' => ['app_id' => 'fa', 'app_secret' => 'fs']]);
+        $p = new FacebookProvider();
+        $t = $p->exchange('code', 'https://x/cb');
+        $this->assertSame('123', $t['external_id']);
+        $this->assertSame('Тарас', $t['handle']);
+        $this->assertSame(0, $t['followers']);
+
+        $acc = new \App\Models\SocialAccount(['external_id' => '123', 'access_token' => 'tok']);
+        $this->assertSame('Тарас', $p->profile($acc)['handle']);
+        $this->assertSame(0, $p->profile($acc)['followers']);
+        $items = $p->fetchRecent($acc);
+        $this->assertCount(1, $items);
+        $this->assertSame('Привіт', $items[0]['caption']);
     }
 
     public function test_connect_returns_hint_when_keys_missing(): void

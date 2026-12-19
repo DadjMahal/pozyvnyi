@@ -28,7 +28,7 @@ class SocialController extends Controller
     public function connect(string $network)
     {
         abort_unless(in_array($network, ['ig', 'tt', 'x', 'fb'], true), 404);
-        // без ключів застосуну соцмережі redirect на зламаний URL — даємо зрозумілу підказку
+        // без ключів застосну соцмережі redirect на зламаний URL — даємо зрозумілу підказку
         /** @var array<string, string|null> $cfg */
         $cfg = (array) match ($network) {
             'ig' => config('services.instagram'),
@@ -39,10 +39,10 @@ class SocialController extends Controller
         $key = $cfg['client_id'] ?? $cfg['client_key'] ?? $cfg['app_id'] ?? null;
         $secret = $cfg['client_secret'] ?? $cfg['app_secret'] ?? null;
         abort_if(empty($key) || empty($secret), 422, match ($network) {
-            'ig' => 'Instagram не підключено: потрібен Facebook-застосунок Meta for Developers з use case Instagram (API setup with Facebook login) і FACEBOOK_APP_ID/SECRET у backend/.env.',
+            'ig' => 'Instagram не підключено: потрібен Facebook-застосунок Meta for Developers з use case Instagram (API setup with Facebook login) і INSTAGRAM_CLIENT_ID/SECRET у backend/.env.',
             'tt' => 'TikTok не підключено: потрібен застосунок у TikTok for Developers (TIKTOK_CLIENT_KEY/SECRET).',
             'x' => 'X не підключено: потрібен застосунок у X Developer Portal (X_CLIENT_ID/SECRET, redirect '.rtrim(config('app.url'), '/').'/api/social/x/callback).',
-            'fb' => 'Facebook не підключено: потрібен застосунок Meta for Developers з продуктом Facebook Login (FACEBOOK_APP_ID/SECRET у backend/.env).',
+            'fb' => 'Facebook не підключено: потрібен застосунок Meta for Developers з use case «Facebook Login» і дозволом user_posts (FACEBOOK_APP_ID/SECRET у backend/.env).',
         });
         $verifier = Str::random(64);
         $state = Crypt::encryptString(json_encode(['sid' => $this->currentSoldier()->id, 'n' => $network, 'v' => $verifier, 't' => time()]));

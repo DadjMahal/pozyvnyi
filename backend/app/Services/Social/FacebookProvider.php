@@ -6,9 +6,10 @@ use App\Models\SocialAccount;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Facebook Login (Graph API): підключаємо Facebook-сторінку (або профіль, якщо сторінок немає).
- * Ключі: FACEBOOK_APP_ID / FACEBOOK_APP_SECRET (Meta for Developers, продукт Facebook Login).
- * Потрібен use case «Manage everything on your Page» з дозволами pages_show_list + pages_read_engagement.
+ * Facebook Login (Graph API) — особистий профіль користувача.
+ * Ключі: FACEBOOK_APP_ID / FACEBOOK_APP_SECRET — застосунок Meta з use case
+ * «Authenticate and request data from users with Facebook Login» і дозволом user_posts.
+ * Тягне пости з таймлайну користувача (/me/posts); підписників API для профілю не віддає.
  */
 class FacebookProvider implements SocialProvider
 {
@@ -17,14 +18,6 @@ class FacebookProvider implements SocialProvider
     private static function s(mixed $v): string
     {
         return is_string($v) ? $v : (is_int($v) ? (string) $v : '');
-    }
-
-    private static function n(mixed $v): int
-    {
-        if (is_int($v)) {
-            return $v;
-        }
-        return is_string($v) && is_numeric($v) ? (int) $v : 0;
     }
 
     /** @return array<string, mixed> */
@@ -48,7 +41,7 @@ class FacebookProvider implements SocialProvider
             'client_id' => config('services.facebook.app_id'),
             'redirect_uri' => $redirect,
             'state' => $state,
-            'scope' => 'public_profile,pages_show_list,pages_read_engagement',
+            'scope' => 'public_profile,user_posts',
         ]);
     }
 
@@ -72,61 +65,32 @@ class FacebookProvider implements SocialProvider
             $long = $token;
         }
 
-        // сторінки, якими керує користувач; беремо найбільшу за підписниками
-        $raw = Http::get(self::GRAPH.'/me/accounts', [
-            'fields' => 'id,name,followers_count,fan_count,access_token',
-            'limit' => 25,
-            'access_token' => $long,
-        ])->throw()->json('data');
-        $pages = [];
-        if (is_array($raw)) {
-            foreach ($raw as $p) {
-                if (is_array($p)) {
-                    $pages[] = self::arr($p);
-                }
-            }
-        }
-        if ($pages !== []) {
-            usort($pages, fn (array $a, array $b) => self::n($b['followers_count'] ?? $b['fan_count'] ?? 0) <=> self::n($a['followers_count'] ?? $a['fan_count'] ?? 0));
-            $p = $pages[0];
-            $pageToken = self::s($p['access_token'] ?? '');
-            $name = self::s($p['name'] ?? '');
-            return [
-                'access_token' => $pageToken !== '' ? $pageToken : $long, 'refresh_token' => null, 'expires_in' => null,
-                'external_id' => self::s($p['id'] ?? ''), 'handle' => $name !== '' ? $name : null,
-                'followers' => self::n($p['followers_count'] ?? $p['fan_count'] ?? 0),
-            ];
-        }
-
-        // сторінок немає — працюємо як особистий профіль
         $me = self::arr(Http::get(self::GRAPH.'/me', ['fields' => 'id,name', 'access_token' => $long])->throw()->json());
-        $meName = self::s($me['name'] ?? '');
+        $name = self::s($me['name'] ?? '');
         return [
             'access_token' => $long, 'refresh_token' => null, 'expires_in' => null,
-            'external_id' => self::s($me['id'] ?? ''), 'handle' => $meName !== '' ? $meName : null,
+            'external_id' => self::s($me['id'] ?? ''), 'handle' => $name !== '' ? $name : null,
             'followers' => 0,
         ];
     }
 
     public function profile(SocialAccount $a): array
     {
-        $p = self::arr(Http::get(self::GRAPH.'/'.$a->external_id, [
-            'fields' => 'name,followers_count,fan_count', 'access_token' => $a->access_token,
-        ])->throw()->json());
-        $name = self::s($p['name'] ?? '');
-        return ['followers' => self::n($p['followers_count'] ?? $p['fan_count'] ?? 0), 'handle' => $name !== '' ? $name : $a->handle];
+        $me = self::arr(Http::get(self::GRAPH.'/me', ['fields' => 'name', 'access_token' => $a->access_token])->throw()->json());
+        $name = self::s($me['name'] ?? '');
+        return ['followers' => 0, 'handle' => $name !== '' ? $name : $a->handle];
     }
 
-    /** Публікації зі сторінки/профілю (нормалізовані під SocialItem) */
+    /** Публікації з особистого таймлайну (нормалізовані під SocialItem) */
     public function fetchRecent(SocialAccount $a): array
     {
         try {
-            $raw = Http::get(self::GRAPH.'/'.$a->external_id.'/posts', [
+            $raw = Http::get(self::GRAPH.'/me/posts', [
                 'fields' => 'id,message,permalink_url,created_time,full_picture',
                 'limit' => 12, 'access_token' => $a->access_token,
             ])->throw()->json('data');
         } catch (\Throwable) {
-            return []; // особистий профіль без дозволу user_posts — просто без публікацій
+            return []; // немає дозволу user_posts або стрічка недоступна — просто без публікацій
         }
 
         $out = [];
