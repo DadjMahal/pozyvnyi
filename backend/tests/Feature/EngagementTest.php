@@ -50,6 +50,15 @@ class EngagementTest extends TestCase
         $this->getJson('/api/soldiers/grim')->assertOk()->assertJsonPath('platformFollowers', 1);
     }
 
+    public function test_profile_posts_have_mine_flag_for_owner_and_not_for_guest(): void
+    {
+        // меню «⋯» на профілі показується лише для власника — воно залежить від posts[].mine
+        Sanctum::actingAs($this->soldier->user);
+        $this->getJson('/api/soldiers/grim')->assertOk()->assertJsonPath('posts.0.mine', true);
+        auth()->forgetGuards();
+        $this->getJson('/api/soldiers/grim')->assertOk()->assertJsonPath('posts.0.mine', false);
+    }
+
     public function test_edit_post_creates_revision_and_history_works(): void
     {
         // edited_at мусить бути datetime-кастом: інакше toApi/history падають з 500 після першого редагування

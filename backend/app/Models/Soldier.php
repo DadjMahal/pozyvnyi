@@ -120,11 +120,9 @@ class Soldier extends Model
     public function toPublic(?User $viewer = null, bool $owner = false): array
     {
         $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems', 'socialAccounts', 'jars', 'monoConnection']);
-        $postIds = $this->posts->pluck('id');
+        /** @var \Illuminate\Database\Eloquent\Collection<int, Post> $postsCol */
+        $postsCol = $this->posts;
         $reportIds = $this->reports->pluck('id');
-        $liked = $viewer ? PostLike::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->all() : [];
-        $repostedIds = $viewer ? PostRepost::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->all() : [];
-        $savedIds = $viewer ? PostSave::where('user_id', $viewer->id)->whereIn('post_id', $postIds)->pluck('post_id')->all() : [];
         $confirmed = $viewer ? ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->all() : [];
         $networks = $this->socialAccounts->pluck('network')->all();
 
@@ -163,7 +161,8 @@ class Soldier extends Model
             'links' => $this->links->map->toApi()->values(),
             'fun' => $this->funItems->map->toApi()->values(),
             'goals' => $this->goals->sortBy([['status', 'desc'], ['is_urgent', 'desc']])->map->toApi()->values(),
-            'posts' => $this->posts->map(fn (Post $p) => $p->toApi(in_array($p->id, $liked, true), in_array($p->id, $repostedIds, true), in_array($p->id, $savedIds, true)))->values(),
+            // прапорці (лайк/репост/збережене), mine і 2 останні коментарі — одним набором запитів
+            'posts' => collect(Post::apiBatch($postsCol, $viewer?->id))->values(),
             'social' => $this->socialItems
                 ->filter(fn (SocialItem $i) => $owner || (! $i->is_hidden && in_array($i->network, $networks, true)))
                 ->sortByDesc('published_at')->map->toApi()->values(),
