@@ -55,7 +55,7 @@ export default async function OverlayPage({ params, searchParams }: { params: Pr
           <div style={{ fontSize: 13, color: hex, fontWeight: 700 }}>{text || 'Підтримай прямо зараз 👇'}</div>
           {followers > 0 && <div style={{ fontSize: 11, color: '#8a8f78' }}>Підписники: {followers}</div>}
         </div>
-        {showQr && <div style={{ width: 92, flex: '0 0 auto', textAlign: 'center' }} dangerouslySetInnerHTML={{ __html: qr }} />}
+        {showQr && <div style={{ width: 64, flex: '0 0 auto', alignSelf: 'center' }} dangerouslySetInnerHTML={{ __html: qr }} />}
       </div>
     </div>
   );

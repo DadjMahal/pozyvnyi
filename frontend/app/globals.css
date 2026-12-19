@@ -453,3 +453,93 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
   .btn.sm{min-height:36px}
   .fb-fab{bottom:calc(var(--tabh,64px) + 12px + env(safe-area-inset-bottom));left:12px}
 }
+
+
+/* ===================== v6: вхід, плашка стрім-кіта, порядок завантаження поста, дрібні класи ===================== */
+.is-busy{pointer-events:none;opacity:.85}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+.ghostbtn{background:transparent;border:1px solid transparent;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--tx)}
+.ghostbtn:hover{border-color:var(--ln2)}
+.orline{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:18px 0}
+.orline::before,.orline::after{content:"";flex:1;border-top:1px dashed var(--ln2)}
+.pwd{position:relative;display:block}.pwd input{padding-right:46px}
+.pwd .ghostbtn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.role{padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.role.on{border-color:var(--ac)}
+.fb-fab{font-weight:800;font-size:20px;line-height:1}
+
+/* пост: текст першим, медіа — вікно-розміру з плейсхолдером */
+.postbody{white-space:pre-wrap;margin-top:8px;line-height:1.5}
+.media{position:relative;aspect-ratio:4/3;max-height:72vh;width:100%;background:var(--p2);border-radius:8px;overflow:hidden;margin:10px 0 0;border:0}
+.media.album{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.media .mimg{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+.media video.mimg{background:var(--ln)}
+.media .alb-more{position:absolute;right:8px;bottom:8px}
+.smi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+
+/* Stream Kit: одна плашка */
+.kit-head{display:flex;flex-direction:column;gap:2px;margin:6px 0 14px}
+.kit-head h2{font-size:24px}
+.kit-grid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:14px;align-items:start}
+.kit-label{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.kit-swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kit-sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;display:grid;place-items:center;font:800 11px var(--mono);color:var(--tx);background:var(--p2)}
+.kit-sw.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg)}
+.kit-auto{border:1px dashed var(--ln2)}
+.kit-custom{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);border:1px solid var(--ln2)}
+.kit-custom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;padding:0;border:0}
+.kit-toggle{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.kit-toggle input{margin-top:3px;width:18px;height:18px;accent-color:var(--ac);flex:none}
+.kit-stage{border:1px solid var(--ln2);border-radius:10px;height:200px;overflow:hidden;background:repeating-conic-gradient(#1c1f17 0 25%,#262a20 0 50%) 50%/22px 22px;display:flex;align-items:flex-start;justify-content:flex-start}
+.kit-frame{width:420px;height:200px;border:0;transform-origin:top left;max-width:100%;background:transparent}
+.kit-url{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kit-url code{flex:1;min-width:0;font:600 12px/1.4 var(--mono);color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:9px 10px}
+.kit-steps{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu)}
+.kit-steps b{color:var(--tx)}
+@media(max-width:760px){
+  .kit-grid{grid-template-columns:1fr}
+  .kit-stage{height:auto;min-height:0;padding:0;justify-content:center}
+}
+
+
+/* ===================== v7: соцфункції (дії, коментарі, шеринг, списки), сітка профілю, військові фони ===================== */
+.pactions{display:flex;align-items:center;gap:2px;margin-top:10px;border-top:1px solid var(--ln);padding-top:6px}
+.pact{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--mu);font:600 13px var(--sans);padding:8px 10px;border-radius:999px;cursor:pointer;min-height:40px}
+.pact:hover{background:var(--p2);color:var(--tx)}
+.pact.on{color:var(--ac)}
+.pact-end{margin-left:auto}
+.pico{font-size:16px;line-height:1}
+.pstats{display:flex;justify-content:center;gap:24px;margin:12px 0 4px;flex-wrap:wrap}
+.pstats>*{background:none;border:0;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:12px;padding:4px 6px;border-radius:8px}
+.pstats button:hover{color:var(--tx)}
+.pstats b{font:800 17px var(--mono);color:var(--tx)}
+.viewtabs{display:flex;justify-content:center;gap:4px;margin:14px 0 4px;border-bottom:1px solid var(--ln)}
+.viewtabs button{background:none;border:0;padding:10px 16px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.viewtabs button.on{color:var(--tx);border-color:var(--ac)}
+.feedtabs{margin-top:6px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px}
+.pgrid-i{position:relative;aspect-ratio:1;background:var(--p2);border:0;padding:0;cursor:pointer;overflow:hidden;border-radius:4px}
+.pgrid-i .mimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pgrid-txt{position:absolute;inset:0;padding:8px;font-size:12px;color:var(--mu);overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+.pgrid-badge{position:absolute;top:6px;right:6px;color:#fff;text-shadow:0 1px 3px #000;font-size:14px}
+.sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sharebtn{display:flex;align-items:center;justify-content:center;padding:14px;border:1px solid var(--ln2);border-radius:12px;background:var(--p2);color:var(--tx);text-decoration:none;font:700 13px var(--sans);cursor:pointer;min-height:48px}
+.sharebtn:hover{border-color:var(--ac)}
+.cmtlist{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column}
+.cmt{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.cmt .av{width:34px;height:34px;font-size:12px;flex:none}
+.cmt .cbody{flex:1;min-width:0}
+.cmeta{font:600 11px var(--mono);color:var(--mu);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmeta b{color:var(--tx);font-family:var(--sans);font-size:13px}
+.cmt p{white-space:pre-wrap;word-break:break-word;margin-top:2px;font-size:14px}
+.cdel{background:none;border:0;color:var(--mu);cursor:pointer;font:600 11px var(--mono);padding:0}
+.cdel:hover{color:var(--bad)}
+.cmtform{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.cmtform textarea{resize:none;min-height:42px;max-height:120px;flex:1}
+.people{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
+.person{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--ln);color:var(--tx);text-decoration:none}
+.person .av{width:40px;height:40px;font-size:13px;flex:none}
+.repostlbl{font:600 12px var(--mono);color:var(--mu);margin:0 0 6px 2px}
+.postbody{white-space:pre-wrap;margin-top:8px;line-height:1.5;word-break:break-word}
+

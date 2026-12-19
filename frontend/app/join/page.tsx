@@ -1,8 +1,8 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
-import { homeOf, useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth';
 import type { User } from '@/lib/types';
 
 const GoogleLogo = () => (
@@ -13,71 +13,71 @@ const GoogleLogo = () => (
     <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
   </svg>
 );
-const DiiaLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 36 36" aria-hidden>
-    <rect x="2" y="2" width="32" height="32" rx="8" fill="#243be0"/>
-    <text x="18" y="25" textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="18" fill="#fff">Д</text>
-  </svg>
-);
 
+/** Вхід або реєстрація однією дією: Google в один клік, або e-mail/телефон + пароль (акаунт створиться сам) */
 export default function JoinPage() {
   const router = useRouter();
-  const { signIn } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [role, setRole] = useState<'soldier' | 'donor'>('soldier');
-  const [name, setName] = useState('');
+  const { user, ready, signIn } = useAuth();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'' | 'form' | 'google'>('');
 
-  async function submit() {
-    setBusy(true); setErr('');
+  useEffect(() => {
+    const e = new URLSearchParams(window.location.search).get('oauth_error');
+    if (e) setErr(`Вхід через ${e.split(':')[0] === 'google' ? 'Google' : 'Дію'} не вдався: ${e.split(':').slice(1).join(':')}`);
+  }, []);
+
+  useEffect(() => { // уже в системі — сюди не треба
+    if (ready && user && !user.needsRole) router.replace(user.soldier?.slug ? `/${user.soldier.slug}` : '/');
+  }, [ready, user, router]);
+
+  const valid = /\S+@\S+\.\S+/.test(login) || login.replace(/\D/g, '').length >= 10;
+
+  async function submit(e?: FormEvent) {
+    e?.preventDefault();
+    if (!valid || !password || busy) return;
+    setBusy('form'); setErr('');
     try {
-      const r = mode === 'register'
-        ? await api<{ token: string; user: User }>('/auth/register', { method: 'POST', json: { name, login, password, role } })
-        : await api<{ token: string; user: User }>('/auth/login', { method: 'POST', json: { login, password } });
+      const r = await api<{ token: string; user: User; created: boolean }>('/auth/quick', { method: 'POST', json: { login, password } });
       signIn(r.token, r.user);
-      router.push(homeOf(r.user));
-    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+      if (r.user.needsRole) router.replace('/onboard');
+      else router.replace(r.user.soldier?.slug ? `/${r.user.soldier.slug}` : '/');
+    } catch (ex) { setErr((ex as Error).message); setBusy(''); }
   }
 
   return (
-    <div className="narrow tac">
-      <h1 style={{ fontSize: 38 }}>Приєднуйся за хвилину</h1>
-      <p className="mu" style={{ marginBottom: 20 }}>Один клік — і ти з нами. Хто ти (донатер чи військовий) спитаємо після входу.</p>
+    <div className="narrow tac join">
+      <h1 style={{ fontSize: 'clamp(30px,7vw,40px)' }}>Приєднуйся за хвилину</h1>
+      <p className="mu" style={{ marginBottom: 22 }}>Один вхід — і ти з нами. Хто ти (донатер чи військовий) спитаємо одним тапом.</p>
 
-      <button className="btn pri wide join-oa" onClick={() => { window.location.href = '/api/auth/google/redirect'; }}>
-        <GoogleLogo /> Продовжити з Google
-      </button>
+      <a className={`btn pri wide join-oa${busy === 'google' ? ' is-busy' : ''}`} href="/api/auth/google/redirect" onClick={() => setBusy('google')} aria-busy={busy === 'google'}>
+        {busy === 'google' ? <i className="spinner" /> : <GoogleLogo />} Продовжити з Google
+      </a>
+
+      <div className="orline"><span>або</span></div>
+
+      <form className="card pad form" onSubmit={submit} style={{ textAlign: 'left' }}>
+        <label>E-mail або телефон
+          <input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" inputMode="email" placeholder="you@mail.com або +380…" />
+        </label>
+        <label>Пароль
+          <span className="pwd">
+            <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="мін. 8 символів для нового акаунта" />
+            <button type="button" className="ghostbtn" onClick={() => setShow(!show)} aria-label={show ? 'Сховати пароль' : 'Показати пароль'}>{show ? '🙈' : '👁'}</button>
+          </span>
+        </label>
+        {err && <div className="err" role="alert">{err}</div>}
+        <button className={`btn pri wide${busy === 'form' ? ' is-busy' : ''}`} type="submit" disabled={!valid || !password || !!busy}>
+          {busy === 'form' ? <><i className="spinner" />Входимо…</> : 'Продовжити'}
+        </button>
+        <p className="mu xs c">Немає акаунта — створимо автоматично. Є — просто увійдете.</p>
+      </form>
+
       <button className="btn wide join-oa soon" disabled title="Скоро: потрібен договір з Мінцифри (Дія.ID)">
-        <DiiaLogo /> Продовжити з Дією <span className="soonbadge">скоро</span>
+        🇺🇦 Продовжити з Дією <span className="soonbadge">скоро</span>
       </button>
-      <button className="btn wide join-oa soon" disabled title="Скоро">
-        <span className="joa-em">📞</span> Увійти за телефоном <span className="soonbadge">скоро</span>
-      </button>
-
-      <details className="card pad" style={{ marginTop: 20, textAlign: 'left' }}>
-        <summary className="mu sm" style={{ cursor: 'pointer' }}>Інші способи — пошта</summary>
-        <div style={{ height: 14 }} />
-        <div className="seg" style={{ margin: '12px 0' }}>
-          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Вхід</button>
-          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Реєстрація</button>
-        </div>
-        {mode === 'register' && (
-          <>
-            <div className="roles">
-              <button className={`card role ${role === 'soldier' ? 'on' : ''}`} onClick={() => setRole('soldier')}><span className="em">🪖</span><b>Військовий</b></button>
-              <button className={`card role ${role === 'donor' ? 'on' : ''}`} onClick={() => setRole('donor')}><span className="em">💛</span><b>Донатер</b></button>
-            </div>
-            <label>{role === 'soldier' ? 'Позивний' : "Нік або ім'я"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} /></label>
-          </>
-        )}
-        <label>Телефон або e-mail<input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" /></label>
-        <label>Пароль<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onKeyDown={(e) => e.key === 'Enter' && submit()} /></label>
-        {err && <div className="err">{err}</div>}
-        <button className="btn pri wide" disabled={busy} onClick={submit}>{mode === 'login' ? 'Увійти' : 'Створити акаунт'}</button>
-      </details>
     </div>
   );
 }

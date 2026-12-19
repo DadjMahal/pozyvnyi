@@ -10,14 +10,17 @@ export const THEMES: Record<ThemeId, Theme> = {
   desert: { n: 'Пустеля', bg: '#e8dfcb', p1: '#f3ecdc', p2: '#e6dcc5', ln: '#d4c8ac', ln2: '#bfb091', tx: '#2b2619', mu: '#7a6f55', ac: '#8a5a2b', ol: '#a8915f', on: '#fff8ec' },
   navy: { n: 'Флот', bg: '#070b12', p1: '#0d1420', p2: '#121b2b', ln: '#1c2840', ln2: '#2a3a5a', tx: '#e3e9f5', mu: '#7d8aa6', ac: '#ffd34d', ol: '#24406e', on: '#151000' },
   ash: { n: 'Попіл', bg: '#101010', p1: '#181818', p2: '#202020', ln: '#2b2b2b', ln2: '#3a3a3a', tx: '#f0f0f0', mu: '#8c8c8c', ac: '#ff5a36', ol: '#4a4a4a', on: '#ffffff' },
+  woodland: { n: 'Лісовий', bg: '#0d110a', p1: '#131a0e', p2: '#1a2312', ln: '#26301b', ln2: '#35422a', tx: '#e4e0cc', mu: '#8d8f6c', ac: '#c2a86a', ol: '#4b5a2c', on: '#11140b' },
+  steel: { n: 'Сталь', bg: '#0b0f13', p1: '#11171d', p2: '#18212a', ln: '#222d38', ln2: '#2f3d4b', tx: '#e6edf3', mu: '#8593a1', ac: '#b5c4d3', ol: '#3a4b5c', on: '#0a0f14' },
   snow: { n: 'Зимовий', bg: '#eef1f0', p1: '#ffffff', p2: '#f2f5f4', ln: '#dde3e1', ln2: '#c6cfcc', tx: '#1a2220', mu: '#6c7a76', ac: '#2f6b4f', ol: '#8fa39b', on: '#ffffff' },
 };
 export const ACCENTS = ['#d6c47c', '#9dc35b', '#5dff8a', '#ffd34d', '#ff5a36', '#4da3ff', '#c9a0ff'];
-export const BGS: Record<BgId, string> = { plain: 'Суцільний', grid: 'Сітка', camo: 'Камуфляж', stripes: 'Смуги', topo: 'Топокарта', glow: 'Сяйво' };
+export const BGS: Record<BgId, string> = { plain: 'Суцільний', grid: 'Сітка', camo: 'Камуфляж', stripes: 'Смуги', topo: 'Топокарта', glow: 'Сяйво', radar: 'Радар', hex: 'Соти', tac: 'Приціл', chevron: 'Шеврони' };
 export const FONTS: Record<FontId, { n: string; b: string; h: string; ht: string; hs: string }> = {
   modern: { n: 'Сучасний', b: 'Inter,system-ui,sans-serif', h: 'Inter,system-ui,sans-serif', ht: 'none', hs: '-.02em' },
   stencil: { n: 'Трафарет', b: 'system-ui,sans-serif', h: "'Arial Black',Impact,system-ui,sans-serif", ht: 'uppercase', hs: '.03em' },
   tech: { n: 'Технічний', b: 'ui-monospace,Menlo,Consolas,monospace', h: 'ui-monospace,Menlo,Consolas,monospace', ht: 'uppercase', hs: '.05em' },
+  field: { n: 'Польовий', b: "'Arial Narrow',Arial,system-ui,sans-serif", h: "'Arial Narrow','Arial Black',Impact,sans-serif", ht: 'uppercase', hs: '.02em' },
   serif: { n: 'Класичний', b: "Georgia,'Times New Roman',serif", h: "Georgia,'Times New Roman',serif", ht: 'none', hs: '-.01em' },
 };
 export const SHAPES: Record<ShapeId, [string, string]> = { square: ['Квадрат', '3px'], round: ['Округлі', '14px'], chamfer: ['Фаска', '2px'] };
@@ -59,22 +62,51 @@ export const onColor = (h: string) => {
  * Фонові шари без кольору (колір — окремо, через --bg). Одна функція для свотчів, превʼю і сторінки:
  * вони завжди виглядають однаково. Сторінка читає --pg-* у globals.css (без інлайн-шорткатів).
  */
+/** SVG-плитка фону: фігури в сусідніх копіях — край плитки нічого не обрізає (шва не видно) */
+const svgUrl = (w: number, h: number, body: string) =>
+  `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+const around = (w: number, h: number, pts: [number, number][], draw: (x: number, y: number) => string) =>
+  [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dy) => pts.map(([x, y]) => draw(x + dx * w, y + dy * h)))).join('');
+
+/**
+ * Фонові шари без кольору (колір — окремо, через --bg). Одна функція для свотчів, превʼю і сторінки.
+ * Військові шаблони: радар, соти, приціл, шеврони.
+ */
 export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?: string } {
   switch (bg) {
     case 'grid': return { image: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px)`, size: '36px 36px' };
-    case 'camo': return {
-      image: [
-        `radial-gradient(ellipse 70px 42px at 20% 30%,${hexA(t.ol, 0.34)} 60%,transparent 62%)`,
-        `radial-gradient(ellipse 52px 76px at 72% 58%,${hexA(t.ol, 0.26)} 60%,transparent 62%)`,
-        `radial-gradient(ellipse 90px 34px at 42% 86%,${hexA(t.mu, 0.15)} 60%,transparent 62%)`,
-        `radial-gradient(ellipse 44px 54px at 88% 14%,${hexA(t.ol, 0.3)} 60%,transparent 62%)`,
-        `radial-gradient(ellipse 60px 30px at 8% 72%,${hexA(t.mu, 0.13)} 60%,transparent 62%)`,
-      ].join(','),
-      size: '220px 220px',
-    };
+    case 'camo': {
+      const W = 300, H = 300;
+      const blobs: [number, number, number, number, 'ol' | 'mu', number][] = [
+        [60, 70, 40, 26, 'ol', 0.34], [205, 52, 34, 22, 'ol', 0.28], [250, 176, 42, 24, 'mu', 0.18],
+        [104, 190, 40, 24, 'mu', 0.16], [176, 262, 38, 26, 'ol', 0.3], [28, 270, 30, 18, 'mu', 0.14],
+      ];
+      const body = blobs.map(([x, y, rx, ry, c, o]) => around(W, H, [[x, y]], (cx, cy) =>
+        `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c === 'ol' ? t.ol : t.mu}" fill-opacity="${o}"/>`)).join('');
+      return { image: svgUrl(W, H, body), size: `${W}px ${H}px` };
+    }
     case 'stripes': return { image: `repeating-linear-gradient(-45deg,${hexA(t.ol, 0.14)} 0 12px,transparent 12px 24px)` };
     case 'topo': return { image: `repeating-radial-gradient(circle at 25% 35%,transparent 0 22px,${hexA(ac, 0.1)} 22px 23px),repeating-radial-gradient(circle at 85% 80%,transparent 0 30px,${hexA(ac, 0.07)} 30px 31px)` };
     case 'glow': return { image: `radial-gradient(circle at 50% 0%,${hexA(ac, 0.22)},transparent 60%)` };
+    case 'radar': {
+      const S = 240, c = S / 2;
+      return { image: svgUrl(S, S, `<g fill="none" stroke="${ac}" stroke-opacity=".16"><circle cx="${c}" cy="${c}" r="34"/><circle cx="${c}" cy="${c}" r="68"/><circle cx="${c}" cy="${c}" r="102"/></g><path d="M${c} 0V${S}M0 ${c}H${S}" stroke="${ac}" stroke-opacity=".1"/><circle cx="${c}" cy="${c}" r="2.2" fill="${ac}" fill-opacity=".35"/>`), size: `${S}px ${S}px` };
+    }
+    case 'hex': {
+      const r = 16, dx = Math.sqrt(3) * r, W = dx, H = 3 * r; // період: два ряди (1.5r на ряд)
+      const pts = (cx: number, cy: number) => [[cx, cy - r], [cx + dx / 2, cy - r / 2], [cx + dx / 2, cy + r / 2], [cx, cy + r], [cx - dx / 2, cy + r / 2], [cx - dx / 2, cy - r / 2]].map((p) => p.join(',')).join(' ');
+      const body = around(W, H, [[0, 0], [dx / 2, 24]], (x, y) => `<polygon points="${pts(x, y)}" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="1.1"/>`);
+      return { image: svgUrl(W, H, body), size: `${W}px ${H}px` };
+    }
+    case 'tac': {
+      const S = 96;
+      const mark = (x: number, y: number) => `<path d="M${x - 6} ${y}H${x + 6}M${x} ${y - 6}V${y + 6}" stroke="${ac}" stroke-opacity=".3" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.4" fill="${ac}" fill-opacity=".4"/>`;
+      return { image: svgUrl(S, S, mark(24, 24) + mark(72, 72) + `<circle cx="72" cy="24" r="0.9" fill="${ac}" fill-opacity=".25"/><circle cx="24" cy="72" r="0.9" fill="${ac}" fill-opacity=".25"/>`), size: `${S}px ${S}px` };
+    }
+    case 'chevron': {
+      const W = 56, H = 56;
+      return { image: svgUrl(W, H, `<path d="M0 24L28 0L56 24M0 52L28 28L56 52" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="2.4"/>`), size: `${W}px ${H}px` };
+    }
     default: return { image: 'none' };
   }
 }

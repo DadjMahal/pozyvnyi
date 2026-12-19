@@ -6,13 +6,15 @@ import { useAuth } from '@/lib/auth';
 import { ago, copyText, ini, k, money, tlabel } from '@/lib/format';
 import { BT, NETS, SOC, themeStyle } from '@/lib/theme';
 import { useAction } from '@/lib/toast';
-import type { BlockId, Net, Post, SocialItem, Soldier } from '@/lib/types';
+import type { BlockId, Net, SocialItem, Soldier } from '@/lib/types';
 import { openChat } from '@/lib/chat';
 import DonateModal, { type ContentRef, type DonateTarget } from '../DonateModal';
 import Modal from '../Modal';
 import { TrustBars, TrustRing, VBadge } from '../Trust';
 import { PostComposer, ReportComposer } from './Composers';
 import { GoalCard, Media, PostCard, ReportCard, SocialCard, typeLabel } from './parts';
+import PeopleSheet from './PeopleSheet';
+import PostGrid from './PostGrid';
 import FollowButton from '../FollowButton';
 import Announce from './Announce';
 import { Img } from '../ui';
@@ -21,7 +23,7 @@ type ModalState =
   | { kind: 'donate'; target: DonateTarget; content?: ContentRef }
   | { kind: 'donate-pick'; content?: ContentRef }
   | { kind: 'trust' } | { kind: 'soc'; net: Net } | { kind: 'social'; item: SocialItem }
-  | { kind: 'wpost' } | { kind: 'wreport' } | null;
+  | { kind: 'wpost' } | { kind: 'wreport' } | { kind: 'people'; mode: 'followers' | 'following' } | { kind: 'post'; id: number } | null;
 
 const pinSort = (a: { pinned?: boolean; at?: string | null }, b: { pinned?: boolean; at?: string | null }) =>
   Number(!!b.pinned) - Number(!!a.pinned) || new Date(b.at ?? 0).getTime() - new Date(a.at ?? 0).getTime();
@@ -34,6 +36,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   const [ff, setFf] = useState<'all' | 'site' | Net>('all');
   const [lim, setLim] = useState(5);
   const [mfab, setMfab] = useState(false);
+  const [view, setView] = useState<'list' | 'grid'>('list');
 
   useEffect(() => setS(initial), [initial]);
   const reload = useCallback(() => api<Soldier>(`/soldiers/${initial.slug}`).then(setS).catch(() => {}), [initial.slug]);
@@ -54,18 +57,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   const vis = useMemo(() => s.social.filter((i) => !i.hidden), [s.social]);
   const thank = (content: ContentRef) => setModal({ kind: 'donate-pick', content });
   const needAuth = () => toast('Увійдіть, щоб виконати дію');
-  const patchPost = (id: number, fn: (p: Post) => Post) => setS((x) => ({ ...x, posts: x.posts.map((p) => (p.id === id ? fn(p) : p)) }));
 
-  // лайк — оптимістично: відгук миттєвий, при помилці відкочуємо
-  async function like(id: number) {
-    if (!user) return needAuth();
-    const flip = (p: Post) => ({ ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) });
-    patchPost(id, flip);
-    try {
-      const r = await api<{ liked: boolean; likes: number }>(`/posts/${id}/like`, { method: 'POST' });
-      patchPost(id, (p) => ({ ...p, ...r }));
-    } catch (e) { patchPost(id, flip); toast((e as Error).message); }
-  }
   const confirm = (id: number) => (user ? run(`conf${id}`, async () => {
     const r = await api<{ confirmations: number }>(`/reports/${id}/confirm`, { method: 'POST' });
     setS((x) => ({ ...x, reports: x.reports.map((p) => (p.id === id ? { ...p, confirmed: true, confirmations: r.confirmations } : p)) }));
@@ -114,7 +106,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
       if (!s.posts.length && !vis.length) return null;
       const nets = NETS.filter((n) => vis.some((i) => i.network === n));
       const all = [
-        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onLike={() => like(p.id)} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => window.confirm('Видалити цей пост?') && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено') : undefined} /> })),
+        ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => window.confirm('Видалити цей пост?') && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено') : undefined} /> })),
         ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
       ].filter((x) => ff === 'all' || x.src === ff).sort(pinSort);
       return (
@@ -131,7 +123,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   };
 
   let n = 0;
-  const rendered = s.design.blocks.filter((b) => b.on).map((b) => {
+  const rendered = s.design.blocks.filter((b) => b.on && !(view === 'grid' && b.id === 'feed')).map((b) => {
     const node = blocks[b.id]?.();
     if (!node) return null;
     const m = BT[b.id];
@@ -161,13 +153,19 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
           {s.roleTitle ? <div className="mu sm">{s.roleTitle}</div> : null}
           {(s.front || s.unit) ? <div className="mono">◉ {s.front || s.unit}{s.since ? ` · з ${s.since}` : ''}</div> : null}
           {s.bio && <p className="bio">{s.bio}</p>}
-          {!preview && <div className="mu xs">{s.platformFollowers ?? 0} стежать на ПОЗИВНОМУ</div>}
+          {!preview && (
+            <div className="pstats" role="list">
+              <div role="listitem"><b>{s.postsCount ?? s.posts.length}</b><span>публікацій</span></div>
+              <button role="listitem" onClick={() => setModal({ kind: 'people', mode: 'followers' })}><b>{s.platformFollowers ?? 0}</b><span>стежать</span></button>
+              <button role="listitem" onClick={() => setModal({ kind: 'people', mode: 'following' })}><b>{s.followingCount ?? 0}</b><span>стежить</span></button>
+            </div>
+          )}
           <div className="row wrapx" style={{ justifyContent: 'center', marginTop: 6 }}>
             {!mine && !preview && <FollowButton soldier={s} onChange={(f, n) => setS((x) => ({ ...x, following: f, platformFollowers: n }))} />}
             {mine && <>
               <button className="btn pri sm" onClick={() => setModal({ kind: 'wpost' })}>＋ Пост</button>
               <button className="btn sm" onClick={() => setModal({ kind: 'wreport' })}>📋 Звіт</button>
-              <Link className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</Link>
+              
               <button className="btn sm" onClick={() => openChat()}>💬 Чати</button>
               <Link className="btn sm" href={`/streamkit/${s.slug}`}>🎬 Стрім-кіт</Link>
               <Link className="btn sm" href="/cabinet?tab=design">🎨 Налаштувати</Link>
@@ -178,6 +176,13 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
         </div>
         {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? '◷ Профіль проходить верифікацію.' : '○ Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
         {s.stream && !preview && <Announce a={s.stream} />}
+        {!preview && s.posts.length > 0 && (
+          <div className="viewtabs" role="tablist" aria-label="Вигляд публікацій">
+            <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>▤ Стрічка</button>
+            <button role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>▦ Сітка</button>
+          </div>
+        )}
+        {view === 'grid' && !preview && <PostGrid s={s} onOpen={(id) => setModal({ kind: 'post', id })} />}
         {rendered}
 
         {mine && (
@@ -200,6 +205,15 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
         </section>
       </div>
 
+      {modal?.kind === 'people' && <PeopleSheet slug={s.slug} mode={modal.mode} onClose={() => setModal(null)} />}
+      {modal?.kind === 'post' && (() => {
+        const p = s.posts.find((x) => x.id === modal.id);
+        return p ? (
+          <Modal title="Публікація" onClose={() => setModal(null)}>
+            <PostCard s={s} p={p} onThank={() => thank({ type: 'post', id: p.id })} />
+          </Modal>
+        ) : null;
+      })()}
       {modal?.kind === 'donate' && <DonateModal soldier={s} target={modal.target} content={modal.content} onClose={() => setModal(null)} onDone={reload} />}
       {modal?.kind === 'wpost' && <PostComposer s={s} onClose={() => setModal(null)} onDone={reload} />}
       {modal?.kind === 'wreport' && <ReportComposer s={s} onClose={() => setModal(null)} onDone={reload} />}

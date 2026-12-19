@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
@@ -14,8 +15,10 @@ class Post extends Model
     }
 
     public function soldier() { return $this->belongsTo(Soldier::class); }
+    public function comments() { return $this->hasMany(PostComment::class); }
+    public function reposts() { return $this->hasMany(PostRepost::class); }
 
-    public function toApi(bool $liked = false): array
+    public function toApi(bool $liked = false, bool $reposted = false, bool $saved = false, ?int $comments = null, ?int $reposts = null): array
     {
         $paths = $this->media_paths ?? ($this->media_path ? [$this->media_path] : []);
         $types = $this->media_types ?? array_fill(0, count($paths), 'photo');
@@ -24,13 +27,31 @@ class Post extends Model
             'body' => $this->body,
             'mediaType' => $this->media_type,
             'mediaUrl' => $this->media_path ? Storage::disk('public')->url($this->media_path) : null,
-            'media' => collect($paths)->map(fn ($p, $i) => [
-                'url' => Storage::disk('public')->url($p),
-                'type' => $types[$i] ?? 'photo',
-            ])->all(),
+            'media' => collect($paths)->map(fn ($p, $i) => ['url' => Storage::disk('public')->url($p), 'type' => $types[$i] ?? 'photo'])->values()->all(),
             'likes' => $this->likes_count,
             'liked' => $liked,
+            'reposted' => $reposted,
+            'saved' => $saved,
+            'commentsCount' => $comments ?? $this->comments()->count(),
+            'repostsCount' => $reposts ?? $this->reposts()->count(),
+            'sharesCount' => (int) $this->shares_count,
             'createdAt' => $this->created_at,
         ];
+    }
+
+    /** Пости з прапорцями поточного користувача одним набором запитів (без N+1). Ключ — id поста. */
+    public static function apiBatch(Collection $posts, ?int $uid): array
+    {
+        $ids = $posts->pluck('id');
+        $flags = fn (string $model) => $uid ? $model::where('user_id', $uid)->whereIn('post_id', $ids)->pluck('post_id')->flip() : collect();
+        $liked = $flags(PostLike::class);
+        $rep = $flags(PostRepost::class);
+        $sav = $flags(PostSave::class);
+        $comments = PostComment::whereIn('post_id', $ids)->selectRaw('post_id, count(*) as c')->groupBy('post_id')->pluck('c', 'post_id');
+        $reposts = PostRepost::whereIn('post_id', $ids)->selectRaw('post_id, count(*) as c')->groupBy('post_id')->pluck('c', 'post_id');
+        return $posts->mapWithKeys(fn (Post $p) => [$p->id => $p->toApi(
+            $liked->has($p->id), $rep->has($p->id), $sav->has($p->id),
+            (int) ($comments[$p->id] ?? 0), (int) ($reposts[$p->id] ?? 0),
+        )])->all();
     }
 }

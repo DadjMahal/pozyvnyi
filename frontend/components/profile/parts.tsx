@@ -2,6 +2,8 @@
 import { ago, k, money, pct } from '@/lib/format';
 import { SOC } from '@/lib/theme';
 import type { Goal, Post, Report, SocialItem, Soldier } from '@/lib/types';
+import { Img } from '../ui';
+import PostActions from '../post/PostActions';
 
 const hue = (id: number) => 40 + ((id * 47) % 140);
 export const typeLabel = (i: SocialItem) => (i.type === 'tweet' ? 'пост' : i.network === 'tt' ? 'відео' : i.type === 'reel' ? 'Reels' : 'фото');
@@ -12,7 +14,7 @@ export function Media({ i, mode, onOpen }: { i: SocialItem; mode: 'feed' | 'tile
     <button className={`smm ${mode} ${reel ? '' : 'photo'}`} onClick={onOpen} aria-label={i.caption ?? 'Публікація'}
       style={i.coverUrl ? undefined : { background: `linear-gradient(160deg,hsl(${hue(i.id)} 32% 28%),hsl(${(hue(i.id) + 50) % 360} 30% 9%))` }}>
       {/* <img loading="lazy"> замість background-image: обкладинки поза екраном не вантажаться */}
-      {i.coverUrl ? <img className="smi" src={i.coverUrl} alt="" loading="lazy" decoding="async" /> : <span className="sme">{reel ? '▶' : '◫'}</span>}
+      {i.coverUrl ? <Img className="smi" src={i.coverUrl} alt="" /> : <span className="sme">{reel ? '▶' : '◫'}</span>}
       <span className="smb">{SOC[i.network].i}{reel ? ' ▶' : ''}</span>
       {mode === 'tile' && <span className="smc">{i.caption}<b>▶ {k(i.metric)}</b></span>}
       {mode === 'feed' && reel && <><span className="smv">▶ {k(i.metric)}</span>{i.duration ? <span className="smd">{Math.floor(i.duration / 60)}:{String(i.duration % 60).padStart(2, '0')}</span> : null}</>}
@@ -32,33 +34,24 @@ export function GoalCard({ g, onDonate }: { g: Goal; onDonate?: () => void }) {
   );
 }
 
-export function PostCard({ s, p, onLike, onThank, onDelete }: { s: Soldier; p: Post; onLike: () => void; onThank?: () => void; onDelete?: () => void }) {
-  const media = p.media?.length ? p.media : (p.mediaUrl ? [{ url: p.mediaUrl, type: p.mediaType ?? 'photo' }] : []);
+export function PostCard({ s, p, onThank, onDelete }: { s: Soldier; p: Post; onLike?: () => void; onThank?: () => void; onDelete?: () => void }) {
+  const media = p.media ?? [];
   return (
-    <div className="card post">
+    <div className="card post" id={`post-${p.id}`}>
       <div className="row"><span className="sbadge site">◆</span><div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(p.createdAt)}</div></div>
         {onDelete && <button className="x" title="Видалити пост" aria-label="Видалити пост" onClick={onDelete}>✕</button>}
       </div>
-      {media.length === 1 && (
-        <div className="media">
-          {media[0].type === 'video'
-            ? <video src={media[0].url} controls preload="metadata" />
-            : <img src={media[0].url} alt="" loading="lazy" decoding="async" />}
-        </div>
-      )}
-      {media.length > 1 && (
-        <div className="media album">
+      {p.body && <p className="postbody">{p.body}</p>}
+      {media.length > 0 && (
+        <div className={`media${media.length > 1 ? ' album' : ''}`}>
           {media.slice(0, 4).map((m, i) => m.type === 'video'
-            ? <video key={i} src={m.url} controls preload="metadata" />
-            : <img key={i} src={m.url} alt="" loading="lazy" decoding="async" className={i === 3 && media.length > 4 ? 'more' : ''} />)}
+            ? <video key={i} className="mimg" src={m.url} controls preload="metadata" playsInline />
+            : <Img key={i} className="mimg" src={m.url} alt="" />)}
           {media.length > 4 && <span className="alb-more">+{media.length - 4}</span>}
         </div>
       )}
-      {p.body && <p style={{ marginTop: media.length ? 0 : 10, whiteSpace: 'pre-wrap' }}>{p.body}</p>}
-      <div className="row" style={{ marginTop: 10, gap: 0 }}>
-        <button className={`like ${p.liked ? 'on' : ''}`} aria-pressed={p.liked} onClick={onLike}>{p.liked ? '♥' : '♡'} {k(p.likes)}</button>
-        {onThank && <button className="like" onClick={onThank}>💰 Задонатити за контент</button>}
-      </div>
+      <PostActions post={p} slug={s.slug} callsign={s.callsign} />
+      {onThank && <button className="like" onClick={onThank}>💰 Задонатити за контент</button>}
     </div>
   );
 }

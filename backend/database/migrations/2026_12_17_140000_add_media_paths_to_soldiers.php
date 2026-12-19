@@ -12,7 +12,7 @@ return new class extends Migration
             $t->string('avatar_path')->nullable();
             $t->string('backdrop_path')->nullable();
             $t->string('cover_path')->nullable();
-            $t->string('share_path')->nullable();// мініатюра для соцмереж (OG 1200×630): без колонки падало завантаження
+            $t->string('share_path')->nullable();
         });
     }
 

@@ -1,7 +1,7 @@
 export type Net = 'ig' | 'tt' | 'x' | 'fb';
-export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow';
-export type BgId = 'plain' | 'grid' | 'camo' | 'stripes' | 'topo' | 'glow';
-export type FontId = 'modern' | 'stencil' | 'tech' | 'serif';
+export type ThemeId = 'olive' | 'night' | 'desert' | 'navy' | 'ash' | 'snow' | 'woodland' | 'steel';
+export type BgId = 'plain' | 'grid' | 'camo' | 'stripes' | 'topo' | 'glow' | 'radar' | 'hex' | 'tac' | 'chevron';
+export type FontId = 'modern' | 'stencil' | 'tech' | 'serif' | 'field';
 export type ShapeId = 'square' | 'round' | 'chamfer';
 export type BlockId = 'trust' | 'socials' | 'fun' | 'goals' | 'reels' | 'links' | 'supporters' | 'feed' | 'reports' | 'ig' | 'x';
 
@@ -20,6 +20,7 @@ export interface Post {
   id: number; body: string; mediaType?: 'photo' | 'video' | null; mediaUrl?: string | null;
   media?: PostMedia[];
   likes: number; liked: boolean; createdAt: string;
+  reposted?: boolean; saved?: boolean; commentsCount?: number; repostsCount?: number; sharesCount?: number;
 }
 export interface SocialItem {
   id: number; network: Net; type: 'reel' | 'photo' | 'tweet'; caption?: string | null;
@@ -34,7 +35,9 @@ export interface Report {
 export type TrustParts = Record<'v' | 'r' | 's' | 'c' | 'so', number>;
 export interface StreamAnn { title: string; at: string; platform: 'tiktok' | 'twitch' | 'youtube' | 'instagram' | 'other'; url?: string | null }
 export interface Soldier {
-  platformFollowers: number;                // стеження на ПОЗИВНОМУ (не соцмережі)
+  platformFollowers: number;
+  postsCount?: number;
+  followingCount?: number;                // стеження на ПОЗИВНОМУ (не соцмережі)
   following?: boolean;                      // поточний користувач стежить
   stream?: StreamAnn | null;                // анонс стріму
   id: number; slug: string; callsign: string; roleTitle?: string | null; unit?: string | null;
@@ -78,6 +81,9 @@ export interface PeerDraft { text: string; state: 'idle' | 'typing' | 'erasing' 
 // ---- стрічка і донатери (v4) ----
 export interface Who { slug: string | null; callsign: string; avatarUrl?: string | null }
 export type FeedItem =
-  | { kind: 'post'; at: string; soldier: Who; post: Post }
+  | { kind: 'post'; at: string; soldier: Who; post: Post; repostedBy?: Who }
   | { kind: 'social'; at: string; soldier: Who; item: SocialItem };
 export interface DonorPublic { slug: string; name: string; bio?: string | null; avatarUrl?: string | null; since?: string | null; role: string; followingCount: number; soldier?: { slug: string; callsign: string } | null }
+
+// ---- коментарі ----
+export interface Comment { id: number; body: string; createdAt: string; mine: boolean; author: { name: string; slug: string | null; avatarUrl: string | null } }

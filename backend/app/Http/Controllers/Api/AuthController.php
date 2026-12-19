@@ -40,6 +40,34 @@ class AuthController extends Controller
         return response()->json(['token' => $user->createToken('web')->plainTextToken, 'user' => $user->load('soldier')->toApi()], 201);
     }
 
+    /**
+     * Вхід або реєстрація однією формою («майже в 1 клік»).
+     * Є акаунт — перевіряємо пароль; нема — створюємо і ведемо на онбординг (вибір ролі одним тапом).
+     */
+    public function quick(Request $r)
+    {
+        $data = $r->validate([
+            'login' => 'required|string|max:120',
+            'password' => 'required|string|max:100',
+            'name' => 'nullable|string|min:2|max:40',
+        ]);
+        [$field, $login] = $this->normalizeLogin($data['login']);
+        abort_if($login === '' || ($field === 'phone' && strlen($login) < 10), 422, 'Вкажіть e-mail або телефон');
+
+        if ($user = User::where($field, $login)->first()) {
+            abort_unless(Hash::check($data['password'], $user->password), 422, 'Невірний пароль для цього акаунта');
+            abort_if($user->is_blocked, 403, 'Акаунт заблоковано');
+            return ['token' => $user->createToken('web')->plainTextToken, 'user' => $user->load('soldier')->toApi(), 'created' => false];
+        }
+
+        abort_if(! Setting::get('registration_open', true), 403, 'Реєстрацію тимчасово закрито');
+        abort_if(mb_strlen($data['password']) < 8, 422, 'Для нового акаунта пароль — щонайменше 8 символів');
+        $name = trim($data['name'] ?? '') ?: ($field === 'email' ? ucfirst(strstr($login, '@', true)) : 'Друг');
+        // роль обирається на онбордингу (onboarded_at = null)
+        $user = User::create(['name' => mb_substr($name, 0, 40), $field => $login, 'password' => $data['password'], 'role' => 'donor']);
+        return response()->json(['token' => $user->createToken('web')->plainTextToken, 'user' => $user->toApi(), 'created' => true], 201);
+    }
+
     public function login(Request $r)
     {
         $data = $r->validate(['login' => 'required|string', 'password' => 'required|string']);
@@ -91,5 +119,14 @@ class AuthController extends Controller
             }
         });
         return ['user' => $user->load('soldier')->toApi()];
+    }
+
+    /** @return array{0:string,1:string} [поле, нормалізований логін] */
+    private function normalizeLogin(string $raw): array
+    {
+        $raw = trim($raw);
+        return str_contains($raw, '@')
+            ? ['email', mb_strtolower($raw)]
+            : ['phone', preg_replace('/[^\d+]/', '', $raw)];
     }
 }

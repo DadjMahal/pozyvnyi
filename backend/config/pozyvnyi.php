@@ -47,9 +47,9 @@ return [
     'trust' => ['report_deadline_days' => 14],
 
     'design' => [
-        'themes' => ['olive', 'night', 'desert', 'navy', 'ash', 'snow'],
-        'bgs' => ['plain', 'grid', 'camo', 'stripes', 'topo', 'glow'],
-        'fonts' => ['modern', 'stencil', 'tech', 'serif'],
+        'themes' => ['olive', 'night', 'desert', 'navy', 'ash', 'snow', 'woodland', 'steel'],
+        'bgs' => ['plain', 'grid', 'camo', 'stripes', 'topo', 'glow', 'radar', 'hex', 'tac', 'chevron'],
+        'fonts' => ['modern', 'stencil', 'tech', 'serif', 'field'],
         'shapes' => ['square', 'round', 'chamfer'],
         'blocks' => ['trust', 'socials', 'fun', 'goals', 'reels', 'links', 'supporters', 'feed', 'reports', 'ig', 'x'],
     ],

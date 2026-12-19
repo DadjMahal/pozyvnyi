@@ -23,7 +23,7 @@ export default function Feedback() {
 
   return (
     <>
-      <button className="fb-fab" title="Знайшли помилку чи є пропозиція?" onClick={() => setOpen(true)}>💬</button>
+      <button className="fb-fab" title="Знайшли помилку чи є пропозиція?" onClick={() => setOpen(true)} aria-label="Зворотний звʼязок">?</button>
       {open && (
         <Modal title="Знайшли помилку чи є пропозиція?" onClose={() => setOpen(false)}>
           <p className="mu sm">Напишіть, що не працює або що покращити — це бачать адміни проєкту.</p>

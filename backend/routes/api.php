@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\DonationFeedController;
 use App\Http\Controllers\Api\DonorController;
 use App\Http\Controllers\Api\FeedController;
+use App\Http\Controllers\Api\PostEngagementController;
 use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\Me\StreamController;
@@ -30,6 +31,9 @@ Route::get('soldiers/{slug}', [PublicController::class, 'soldier']);
 Route::get('donations/recent', [DonationFeedController::class, 'recent']);
 Route::get('meta', [MetaController::class, 'index']);
 Route::get('users/{slug}', [UserController::class, 'show'])->middleware('public.cache:30');
+Route::get('soldiers/{slug}/followers', [FollowController::class, 'followers']);
+Route::get('soldiers/{slug}/following', [FollowController::class, 'following']);
+Route::get('posts/{post}/comments', [PostEngagementController::class, 'comments']);
 Route::post('feedback', [CommunityController::class, 'feedback'])->middleware('throttle:6,1');
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
@@ -37,6 +41,7 @@ Route::get('intents/{code}', [IntentController::class, 'show']);
 Route::post('intents/{code}/opened', [IntentController::class, 'opened']);
 
 Route::middleware('throttle:auth')->group(function () {
+    Route::post('auth/quick', [AuthController::class, 'quick']);
     Route::post('auth/register', [AuthController::class, 'register']);
     Route::post('auth/login', [AuthController::class, 'login']);
 });
@@ -60,6 +65,12 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
     Route::post('auth/onboard', [AuthController::class, 'onboard']);
 
     Route::post('posts/{post}/like', [CommunityController::class, 'like']);
+    Route::post('posts/{post}/comments', [PostEngagementController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('comments/{comment}', [PostEngagementController::class, 'destroyComment']);
+    Route::post('posts/{post}/repost', [PostEngagementController::class, 'repost']);
+    Route::post('posts/{post}/save', [PostEngagementController::class, 'save']);
+    Route::post('posts/{post}/share', [PostEngagementController::class, 'share']);
+    Route::get('me/saved', [PostEngagementController::class, 'saved']);
     Route::post('reports/{report}/confirm', [CommunityController::class, 'confirmReport']);
     Route::post('complaints', [CommunityController::class, 'complain']);
     Route::get('me/donor', [DonorController::class, 'index']);

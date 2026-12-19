@@ -38,7 +38,7 @@ class User extends Authenticatable
             'bio' => $this->bio,
             'isPublic' => (bool) $this->is_public,
             'avatarUrl' => $this->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path) : null,
-            'needsRole' => $this->onboarded_at === null && ($this->google_id || $this->diia_id) && ! $s && ! $this->isStaff(),
+            'needsRole' => $this->onboarded_at === null && ! $s && ! $this->isStaff(),
             'soldier' => $s ? ['id' => $s->id, 'slug' => $s->slug, 'callsign' => $s->callsign, 'status' => $s->status,
                 'roleTitle' => $s->role_title, 'front' => $s->front ?: $s->unit_public] : null,
         ];
