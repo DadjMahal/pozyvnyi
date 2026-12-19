@@ -49,4 +49,17 @@ class EngagementTest extends TestCase
         $this->getJson('/api/soldiers/grim/followers')->assertOk()->assertJsonPath('count', 1);
         $this->getJson('/api/soldiers/grim')->assertOk()->assertJsonPath('platformFollowers', 1);
     }
+
+    public function test_edit_post_creates_revision_and_history_works(): void
+    {
+        // edited_at мусить бути datetime-кастом: інакше toApi/history падають з 500 після першого редагування
+        Sanctum::actingAs($this->soldier->user);
+        $this->patchJson("/api/posts/{$this->post->id}", ['body' => 'Оновлений текст поста'])
+            ->assertOk()->assertJsonPath('body', 'Оновлений текст поста')->assertJsonPath('edited', true);
+        $this->getJson("/api/posts/{$this->post->id}/history")
+            ->assertOk()
+            ->assertJsonPath('current', 'Оновлений текст поста')
+            ->assertJsonCount(1, 'revisions')
+            ->assertJsonPath('revisions.0.body', $this->post->body);
+    }
 }

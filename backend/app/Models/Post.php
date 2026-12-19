@@ -11,7 +11,7 @@ class Post extends Model
 
     protected function casts(): array
     {
-        return ['media_paths' => 'array', 'media_types' => 'array'];
+        return ['media_paths' => 'array', 'media_types' => 'array', 'edited_at' => 'datetime'];
     }
 
     public function soldier() { return $this->belongsTo(Soldier::class); }
