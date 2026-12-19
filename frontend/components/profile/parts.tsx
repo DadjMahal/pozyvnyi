@@ -1,4 +1,7 @@
 'use client';
+import PostFrame, { type Owner } from '../post/PostFrame';
+import CommentsSheet from '../post/CommentsSheet';
+import { CommentIcon } from '../post/Icons';
 import { useEffect, useState } from 'react';
 import PostMenu from '../post/PostMenu';
 import { ago, k, money, pct } from '@/lib/format';
@@ -40,33 +43,37 @@ export function PostCard({ s, p, onThank, onDelete }: { s: Soldier; p: Post; onT
   const [cur, setCur] = useState(p);
   useEffect(() => setCur(p), [p]);
   return (
-    <div className="card post" id={`post-${p.id}`}>
-      <div className="row phead">
-        <span className="sbadge site">◆</span>
-        <div className="grow"><b>{s.callsign}</b><div className="mono">Пост на ПОЗИВНИЙ · {ago(cur.createdAt)}</div></div>
-        {cur.mine && <PostMenu post={cur} onUpdated={setCur} onDelete={onDelete} />}
-      </div>
+    <PostFrame owner={{ slug: s.slug, callsign: s.callsign, avatarUrl: s.avatarUrl }} at={cur.createdAt} sub="Пост на ПОЗИВНИЙ" id={`post-${p.id}`}
+      menu={cur.mine ? <PostMenu post={cur} onUpdated={setCur} onDelete={onDelete} /> : null}>
       <PostActions post={cur} slug={s.slug} callsign={s.callsign} />
-      {onThank && <button className="like" onClick={onThank}>💰 Задонатити за контент</button>}
-    </div>
+      {onThank && <button className="like thank" onClick={onThank}>💰 Задонатити за контент</button>}
+    </PostFrame>
   );
 }
 
-export function SocialCard({ s, i, onOpen, onThank }: { s: Soldier; i: SocialItem; onOpen: () => void; onThank?: () => void }) {
+/** Публікація з соцмережі (IG / TikTok / X): той самий каркас, свої коментарі ПОЗИВНОГО */
+export function SocialCard({ owner, i, onOpen, onThank }: { owner: Owner & { fun?: { emoji: string; title: string }[] }; i: SocialItem; onOpen: () => void; onThank?: () => void }) {
+  const [sheet, setSheet] = useState(false);
+  const [count, setCount] = useState(i.commentsCount ?? 0);
+  const fun = owner.fun?.[0];
   return (
-    <div className="card post">
-      <div className="row">
-        <span className={`sbadge ${i.network}`}>{SOC[i.network].i}</span>
-        <div className="grow"><b>{SOC[i.network].n}</b><div className="mono">{typeLabel(i)} · {ago(i.publishedAt)}</div></div>
-        {i.pinned && <span className="mono">📌</span>}
+    <PostFrame owner={owner} at={i.publishedAt ?? null} sub={`${SOC[i.network].n} · ${typeLabel(i)}`} id={`social-${i.id}`}
+      menu={i.pinned ? <span className="mono pin-tag">📌</span> : null}>
+      {i.type === 'tweet'
+        ? <p className="tweet-text">{i.caption}</p>
+        : <Media i={i} mode="feed" onOpen={onOpen} />}
+      {i.type !== 'tweet' && i.caption && <p className="postbody">{i.caption}</p>}
+      <div className="pactions">
+        <button className="pact" onClick={onOpen} aria-label="Відкрити публікацію">
+          <span className="pico">{i.type === 'reel' ? '▶' : '↗'}</span><b>{k(i.metric)}</b>
+        </button>
+        <button className="pact" onClick={() => setSheet(true)} aria-label="Коментарі">
+          <CommentIcon size={26} />{count > 0 && <b>{k(count)}</b>}
+        </button>
       </div>
-      {i.type === 'tweet' ? <p style={{ marginTop: 10, fontSize: 16 }}>{i.caption}</p> : <><Media i={i} mode="feed" onOpen={onOpen} /><p>{i.caption}</p></>}
-      <div className="row" style={{ marginTop: 10, gap: 0 }}>
-        <span className="like">{i.type === 'reel' ? '▶' : '♡'} {k(i.metric)}</span>
-        <button className="like" onClick={onOpen}>Відкрити</button>
-        {onThank && s.fun[0] && <button className="like" onClick={onThank}>{s.fun[0].emoji} {s.fun[0].title} за контент</button>}
-      </div>
-    </div>
+      {onThank && <button className="like thank" onClick={onThank}>{fun ? `${fun.emoji} ${fun.title} за контент` : '💰 Задонатити за контент'}</button>}
+      {sheet && <CommentsSheet kind="social" postId={i.id} onCount={setCount} onClose={() => setSheet(false)} />}
+    </PostFrame>
   );
 }
 

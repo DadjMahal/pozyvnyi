@@ -1501,6 +1501,12 @@ parameters:
 			path: app/Http/Controllers/Api/FeedController.php
 
 		-
+			message: '#^Relation ''comments'' is not found in App\\Models\\SocialItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/FeedController.php
+
+		-
 			message: '#^Relation ''post'' is not found in App\\Models\\PostRepost model\.$#'
 			identifier: larastan.relationExistence
 			count: 2
@@ -3235,6 +3241,138 @@ parameters:
 			path: app/Http/Controllers/Api/PublicController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\SocialItemComment\:\:\$item\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot access property \$soldier on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot access property \$user_id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method count\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method get\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method isStaff\(\) on App\\Models\\User\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method limit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method map\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method orderByDesc\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method reverse\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method toApi\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method values\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method when\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\SocialCommentController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\SocialCommentController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\SocialCommentController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\SocialItemComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/SocialCommentController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$soldier\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4201,6 +4339,12 @@ parameters:
 			path: app/Models/SocialItem.php
 
 		-
+			message: '#^Method App\\Models\\SocialItem\:\:comments\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialItem.php
+
+		-
 			message: '#^Method App\\Models\\SocialItem\:\:soldier\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -4211,6 +4355,78 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Models/SocialItem.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SocialItemComment\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Cannot access property \$avatar_path on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Cannot access property \$callsign on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Cannot access property \$name on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Cannot access property \$slug on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Cannot access property \$soldier on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Method App\\Models\\SocialItemComment\:\:item\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Method App\\Models\\SocialItemComment\:\:toApi\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Method App\\Models\\SocialItemComment\:\:user\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Parameter \#1 \$path of method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>callsign" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/SocialItemComment.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/SocialItemComment.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$funItems\.$#'
@@ -4239,7 +4455,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Soldier\:\:\$posts\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Models/Soldier.php
 
 		-
@@ -4347,13 +4563,13 @@ parameters:
 		-
 			message: '#^Cannot call method map\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 2
 			path: app/Models/Soldier.php
 
 		-
 			message: '#^Cannot call method pluck\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 5
+			count: 4
 			path: app/Models/Soldier.php
 
 		-
@@ -4389,7 +4605,7 @@ parameters:
 		-
 			message: '#^Cannot call method values\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 7
+			count: 6
 			path: app/Models/Soldier.php
 
 		-

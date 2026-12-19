@@ -63,7 +63,7 @@ class FeedController extends Controller
             ]);
         }
 
-        $social = SocialItem::with('soldier:id,slug,callsign,avatar_path,status')
+        $social = SocialItem::with('soldier:id,slug,callsign,avatar_path,status')->withCount('comments')
             ->where('is_hidden', false)->whereNotNull('published_at')->where('published_at', '>=', $since)
             ->latest('published_at')->limit(150)->get();
         foreach ($social as $i) {

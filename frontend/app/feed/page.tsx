@@ -1,22 +1,22 @@
+
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ago, ini } from '@/lib/format';
 import { useToast } from '@/lib/toast';
 import type { FeedItem, Post } from '@/lib/types';
 import PostActions from '@/components/post/PostActions';
+import PostFrame from '@/components/post/PostFrame';
 import PostMenu from '@/components/post/PostMenu';
+import { SocialCard } from '@/components/profile/parts';
 import { confirmDialog } from '@/components/ConfirmDialog';
-import { Img } from '@/components/ui';
 
 type Tab = 'feed' | 'saved';
 
 /**
- * Стрічка — одна «листалка» (вертикальний snap, як у TikTok/Reels) на мобільному й десктопі.
- * Порядок і добір — гібридний алгоритм сервера (свіжість, взаємодії, підписки, верифіковані, різноманіття авторів).
- * «Збережене» — окремий список збережених публікацій.
+ * Стрічка — «листалка» (вертикальний snap) з гібридним алгоритмом сервера.
+ * Пости і соцконтент — на одному каркасі, що й у профілі. «Збережене» — окремо.
  */
 export default function FeedPage() {
   const { user, ready } = useAuth();
@@ -54,7 +54,6 @@ export default function FeedPage() {
     void load(tab, 1);
   }, [user, tab, load]);
 
-  // підвантаження, коли долистали до кінця
   useEffect(() => {
     const el = sentinel.current;
     if (!el || tab !== 'feed' || !hasMore) return;
@@ -73,6 +72,8 @@ export default function FeedPage() {
       toast('Публікацію видалено');
     } catch (e) { toast((e as Error).message); }
   };
+
+  const openItem = (url?: string | null) => { if (url) window.open(url, '_blank', 'noopener'); };
 
   if (ready && !user) return (
     <div className="narrow c">
@@ -95,7 +96,7 @@ export default function FeedPage() {
       {!items && (
         <div className="snapfeed">
           <div className="snapitem"><div className="card post">
-            <div className="row"><span className="sk r" style={{ width: 36, height: 36 }} /><span className="grow"><span className="sk" style={{ width: '40%' }} /></span></div>
+            <div className="row phead"><span className="sk r" style={{ width: 36, height: 36 }} /><span className="grow"><span className="sk" style={{ width: '40%' }} /></span></div>
             <span className="sk" style={{ width: '100%', aspectRatio: '4 / 5', marginTop: 12, borderRadius: 0, height: 'auto' }} />
           </div></div>
         </div>
@@ -115,29 +116,12 @@ export default function FeedPage() {
           {items.map((it) => (
             <section className="snapitem" key={it.kind === 'post' ? `p${it.post.id}-${it.at}` : `s${it.item.id}`}>
               {it.kind === 'post' ? (
-                <article className="card post">
-                  {it.repostedBy && <div className="repostlbl">⟲ {it.repostedBy.callsign} поширив(ла)</div>}
-                  <div className="row phead">
-                    <Link className="feedwho" href={it.soldier.slug ? `/${it.soldier.slug}` : '/'}>
-                      <span className="av">{it.soldier.avatarUrl ? <Img src={it.soldier.avatarUrl} alt="" /> : ini(it.soldier.callsign)}</span>
-                      <span>{it.soldier.callsign} <span className="mu">· {ago(it.at)}</span></span>
-                    </Link>
-                    {it.post.mine && <PostMenu post={it.post} onUpdated={updatePost} onDelete={() => removePost(it.post.id)} />}
-                  </div>
+                <PostFrame owner={it.soldier} at={it.at} sub="Пост на ПОЗИВНИЙ" repostedBy={it.repostedBy?.callsign}
+                  menu={it.post.mine ? <PostMenu post={it.post} onUpdated={updatePost} onDelete={() => removePost(it.post.id)} /> : null}>
                   <PostActions post={it.post} slug={it.soldier.slug} callsign={it.soldier.callsign} />
-                </article>
+                </PostFrame>
               ) : (
-                <article className="card post">
-                  <div className="row phead">
-                    <Link className="feedwho" href={it.soldier.slug ? `/${it.soldier.slug}` : '/'}>
-                      <span className="av">{it.soldier.avatarUrl ? <Img src={it.soldier.avatarUrl} alt="" /> : ini(it.soldier.callsign)}</span>
-                      <span>{it.soldier.callsign} <span className="mu">· {ago(it.at)}</span></span>
-                    </Link>
-                  </div>
-                  {it.item.coverUrl && <div className="media"><Img className="mimg" src={it.item.coverUrl} alt="" /></div>}
-                  {it.item.caption && <p className="postbody">{it.item.caption}</p>}
-                  {it.item.permalink && <a className="btn sm" style={{ margin: '8px 16px 0' }} href={it.item.permalink} target="_blank" rel="noopener noreferrer">Відкрити публікацію ↗</a>}
-                </article>
+                <SocialCard owner={it.soldier} i={it.item} onOpen={() => openItem(it.item.permalink)} />
               )}
             </section>
           ))}

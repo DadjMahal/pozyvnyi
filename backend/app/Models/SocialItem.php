@@ -13,6 +13,7 @@ class SocialItem extends Model
     }
 
     public function account() { return $this->belongsTo(SocialAccount::class, 'social_account_id'); }
+    public function comments() { return $this->hasMany(SocialItemComment::class)->orderBy('id'); }
     public function soldier() { return $this->belongsTo(Soldier::class); }
 
     public function toApi(): array
@@ -30,6 +31,7 @@ class SocialItem extends Model
             'publishedAt' => $this->published_at,
             'pinned' => $this->is_pinned,
             'hidden' => $this->is_hidden,
+            'commentsCount' => $this->comments_count ?? SocialItemComment::where('social_item_id', $this->id)->count(),
         ];
     }
 }

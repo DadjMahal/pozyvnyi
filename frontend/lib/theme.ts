@@ -102,7 +102,7 @@ export function bgParts(t: Theme, bg: BgId, ac: string): { image: string; size?:
   switch (bg) {
     case 'grid': return { image: `linear-gradient(${hexA(ac, 0.07)} 1px,transparent 1px),linear-gradient(90deg,${hexA(ac, 0.07)} 1px,transparent 1px)`, size: '36px 36px' };
     case 'camo': return { image: svgUrl(340, 340, camoLayers(340, 340, [[t.ol, 0.92], ['#2a2e1c', 0.85], ['#8c7a4b', 0.8], ['#3a2f22', 0.85]], 22, 11, 26, 52)), size: '340px 340px' };
-    case 'multicam': return { image: svgUrl(320, 320, camoLayers(320, 320, [['#4b5a2c', 0.92], ['#2b3322', 0.9], ['#8d7d52', 0.86], ['#3c3024', 0.9], ['#6b7a4c', 0.86]], 30, 23, 14, 34)), size: '320px 320px' };
+    case 'multicam': return { image: svgUrl(360, 360, camoLayers(360, 360, [['#6e6c4c', 0.85], ['#8a7b55', 0.85], ['#3a3324', 0.9], ['#2c3524', 0.9], ['#4f5a3c', 0.85]], 36, 23, 26, 52)), size: '360px 360px' };
     case 'pixel': {
       const cell = 16, N = 20, W = cell * N, f = rng(4242);
       let body = '';

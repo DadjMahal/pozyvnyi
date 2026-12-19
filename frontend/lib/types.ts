@@ -25,7 +25,7 @@ export interface Post {
 export interface SocialItem {
   id: number; network: Net; type: 'reel' | 'photo' | 'tweet'; caption?: string | null;
   coverUrl?: string | null; permalink?: string | null; embedUrl?: string | null; metric: number;
-  duration?: number | null; publishedAt?: string | null; pinned: boolean; hidden: boolean;
+  duration?: number | null; publishedAt?: string | null; pinned: boolean; hidden: boolean; commentsCount?: number;
 }
 export interface Report {
   id: number; title: string; body: string; goalId?: number | null; raised: number; spent: number;

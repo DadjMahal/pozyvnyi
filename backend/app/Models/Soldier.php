@@ -119,7 +119,7 @@ class Soldier extends Model
     /** Повна публічна сторінка. $owner=true — для кабінету (включно з прихованим контентом) */
     public function toPublic(?User $viewer = null, bool $owner = false): array
     {
-        $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems', 'socialAccounts', 'jars', 'monoConnection']);
+        $this->loadMissing(['funItems', 'goals', 'links', 'posts', 'reports.files', 'socialItems' => fn ($q) => $q->withCount('comments'), 'socialAccounts', 'jars', 'monoConnection']);
         /** @var \Illuminate\Database\Eloquent\Collection<int, Post> $postsCol */
         $postsCol = $this->posts;
         $reportIds = $this->reports->pluck('id');

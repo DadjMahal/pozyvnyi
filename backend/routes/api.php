@@ -35,6 +35,7 @@ Route::get('users/{slug}', [UserController::class, 'show'])->middleware('public.
 Route::get('soldiers/{slug}/followers', [FollowController::class, 'followers']);
 Route::get('soldiers/{slug}/following', [FollowController::class, 'following']);
 Route::get('posts/{post}/comments', [PostEngagementController::class, 'comments']);
+    Route::get('social-items/{item}/comments', [\App\Http\Controllers\Api\SocialCommentController::class, 'index']);
 Route::post('feedback', [CommunityController::class, 'feedback'])->middleware('throttle:6,1');
 
 Route::post('intents', [IntentController::class, 'store'])->middleware('throttle:intents');
@@ -67,7 +68,9 @@ Route::middleware(['auth:sanctum', 'role'])->group(function () {
 
     Route::post('posts/{post}/like', [CommunityController::class, 'like']);
     Route::post('posts/{post}/comments', [PostEngagementController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('social-items/{item}/comments', [\App\Http\Controllers\Api\SocialCommentController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('comments/{comment}', [PostEngagementController::class, 'destroyComment']);
+    Route::delete('social-comments/{comment}', [\App\Http\Controllers\Api\SocialCommentController::class, 'destroy']);
     Route::post('posts/{post}/repost', [PostEngagementController::class, 'repost']);
     Route::post('posts/{post}/save', [PostEngagementController::class, 'save']);
     Route::post('posts/{post}/share', [PostEngagementController::class, 'share']);

@@ -618,3 +618,30 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 .sponsor-badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border:1px solid var(--ln2);border-radius:999px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);text-decoration:none}
 .sponsor-badge:hover{color:var(--ac);border-color:var(--ac)}
 .sponsor-badge svg{display:block;flex:none}
+
+
+/* ===================== v7.7: спільний каркас картки, відступи, соцконтент з коментарями ===================== */
+.card.post>.phead{padding:12px 14px 10px;margin:0}
+.pf-name{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.pf-name b{font-size:15px}
+.pf-sub{font-size:11px;color:var(--mu)}
+.card.post>.like.thank{margin:6px 14px 0}
+.media.album{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.media.album .mimg{aspect-ratio:1/1;height:auto;width:100%;max-height:none;object-fit:cover}
+.tweet-text{font-size:16px;line-height:1.5;margin:4px 14px 0;white-space:pre-wrap;word-break:break-word}
+.pin-tag{font-size:12px}
+.snapitem{min-height:0;justify-content:flex-start;padding:8px 12px 12px}
+.owner-hint{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.owner-hint p{font-size:14px;line-height:1.5}
+
+
+/* ===================== v7.9: «Не налаштовано» — внизу, стилізовані плитки з переходом у кабінет ===================== */
+.setup{margin-top:26px}
+.setup .sh{margin-bottom:10px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.setup-tile{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px dashed var(--ln2);border-radius:14px;background:var(--p1);color:var(--tx);text-decoration:none;min-height:96px}
+.setup-tile:hover{border-color:var(--ac)}
+.setup-title{font-weight:700;font-size:15px}
+.setup-hint{line-height:1.4}
+.setup-go{margin-top:auto;padding-top:8px;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+@media (max-width:520px){.setup-grid{grid-template-columns:1fr}}

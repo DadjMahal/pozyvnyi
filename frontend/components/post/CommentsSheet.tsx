@@ -11,7 +11,7 @@ import Modal from '../Modal';
 import { Img } from '../ui';
 
 /** Коментарі під публікацією: список (нові внизу), відповідь, видалення своїх. Опсек-фільтр діє і тут. */
-export default function CommentsSheet({ postId, onCount, onClose }: { postId: number; onCount: (n: number) => void; onClose: () => void }) {
+export default function CommentsSheet({ postId, kind = 'post', onCount, onClose }: { postId: number; kind?: 'post' | 'social'; onCount: (n: number) => void; onClose: () => void }) {
   const { user } = useAuth();
   const toast = useToast();
   const [list, setList] = useState<Comment[] | null>(null);
@@ -19,17 +19,19 @@ export default function CommentsSheet({ postId, onCount, onClose }: { postId: nu
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const bad = opsecCheck(text);
+  const root = kind === 'social' ? `/social-items/${postId}` : `/posts/${postId}`;
+  const delRoot = kind === 'social' ? '/social-comments' : '/comments';
 
   useEffect(() => {
-    api<{ comments: Comment[]; hasMore: boolean; count: number }>(`/posts/${postId}/comments`)
+    api<{ comments: Comment[]; hasMore: boolean; count: number }>(`${root}/comments`)
       .then((r) => { setList(r.comments); setMore(r.hasMore); onCount(r.count); })
       .catch((e) => { setList([]); toast((e as Error).message); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postId]);
+  }, [root]);
 
   async function loadMore() {
     if (!list?.length) return;
-    const r = await api<{ comments: Comment[]; hasMore: boolean }>(`/posts/${postId}/comments?before=${list[0].id}`);
+    const r = await api<{ comments: Comment[]; hasMore: boolean }>(`${root}/comments?before=${list[0].id}`);
     setList((x) => [...r.comments, ...(x ?? [])]);
     setMore(r.hasMore);
   }
@@ -39,7 +41,7 @@ export default function CommentsSheet({ postId, onCount, onClose }: { postId: nu
     if (!body || bad || busy) return;
     setBusy(true);
     try {
-      const c = await api<Comment & { count: number }>(`/posts/${postId}/comments`, { method: 'POST', json: { body } });
+      const c = await api<Comment & { count: number }>(`${root}/comments`, { method: 'POST', json: { body } });
       setList((x) => [...(x ?? []), c]);
       onCount(c.count);
       setText('');
@@ -50,7 +52,7 @@ export default function CommentsSheet({ postId, onCount, onClose }: { postId: nu
   async function remove(id: number) {
     if (!(await confirmDialog('Видалити коментар?', 'Видалити'))) return;
     try {
-      const r = await api<{ count: number }>(`/comments/${id}`, { method: 'DELETE' });
+      const r = await api<{ count: number }>(`${delRoot}/${id}`, { method: 'DELETE' });
       setList((x) => (x ?? []).filter((c) => c.id !== id));
       onCount(r.count);
     } catch (e) { toast((e as Error).message); }

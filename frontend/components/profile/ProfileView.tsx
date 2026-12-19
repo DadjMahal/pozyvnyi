@@ -17,6 +17,7 @@ import PeopleSheet from './PeopleSheet';
 import { confirmDialog } from '../ConfirmDialog';
 import { GearIcon, ShieldCheckIcon } from '../post/Icons';
 import PostGrid from './PostGrid';
+import SetupGroup from './SetupGroup';
 import FollowButton from '../FollowButton';
 import Announce from './Announce';
 import { Img } from '../ui';
@@ -102,22 +103,30 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     },
     x: () => {
       const r = vis.filter((i) => i.network === 'x').slice(0, 3);
-      return r.length > 0 && r.map((i) => <SocialCard key={i.id} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} />);
+      return r.length > 0 && r.map((i) => <SocialCard key={i.id} owner={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} />);
     },
     feed: () => {
       if (!s.posts.length && !vis.length) return null;
       const nets = NETS.filter((n) => vis.some((i) => i.network === n));
       const all = [
         ...s.posts.map((p) => ({ key: `p${p.id}`, src: 'site' as const, at: p.createdAt, pinned: false, node: <PostCard key={`p${p.id}`} s={s} p={p} onThank={() => thank({ type: 'post', id: p.id })} onDelete={mine ? () => void confirmDialog('Видалити цей пост?', 'Видалити').then((ok) => ok && run(`del${p.id}`, async () => { await api(`/me/posts/${p.id}`, { method: 'DELETE' }); await reload(); }, 'Пост видалено')) : undefined} /> })),
-        ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} s={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
+        ...vis.map((i) => ({ key: `s${i.id}`, src: i.network, at: i.publishedAt, pinned: i.pinned, node: <SocialCard key={`s${i.id}`} owner={s} i={i} onOpen={() => setModal({ kind: 'social', item: i })} onThank={() => thank({ type: 'social', id: i.id })} /> })),
       ].filter((x) => ff === 'all' || x.src === ff).sort(pinSort);
       return (
         <>
+          {!preview && s.posts.length > 0 && (
+            <div className="viewtabs" role="tablist" aria-label="Вигляд публікацій">
+              <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>▤ Стрічка</button>
+              <button role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>▦ Сітка</button>
+            </div>
+          )}
           <div className="chips" style={{ marginBottom: 10 }}>
             {([['all', 'Усе'], ['site', 'На сайті'], ...nets.map((n) => [n, SOC[n].n])] as [typeof ff, string][]).map(([v, n]) => <button key={v} className={`chip ${ff === v ? 'on' : ''}`} aria-pressed={ff === v} onClick={() => { setFf(v); setLim(5); }}>{n}</button>)}
           </div>
-          {all.length ? all.slice(0, lim).map((x) => x.node) : <div className="card empty mu">Поки порожньо</div>}
-          {all.length > lim && <button className="btn wide" onClick={() => setLim(lim + 10)}>Показати ще {Math.min(10, all.length - lim)} з {all.length - lim}</button>}
+          {view === 'grid' && !preview && s.posts.length > 0
+            ? <PostGrid s={s} onOpen={(id) => setModal({ kind: 'post', id })} />
+            : (all.length ? all.slice(0, lim).map((x) => x.node) : <div className="card empty mu">Поки порожньо</div>)}
+          {view === 'list' && all.length > lim && <button className="btn wide" onClick={() => setLim(lim + 10)}>Показати ще {Math.min(10, all.length - lim)} з {all.length - lim}</button>}
         </>
       );
     },
@@ -125,9 +134,10 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
   };
 
   let n = 0;
-  const rendered = normalizeBlocks(s.design.blocks).filter((b) => b.on && !(view === 'grid' && b.id === 'feed')).map((b) => {
+  const emptyIds: BlockId[] = [];
+  const rendered = normalizeBlocks(s.design.blocks).filter((b) => b.on).map((b) => {
     const node = blocks[b.id]?.();
-    if (!node) return mine && !preview ? (<div className="blkw" key={b.id}><div className="card empty mu">Блок «{BLOCKS[b.id]}» увімкнено, але поки порожній. Відвідувачі його не бачать.</div></div>) : null;
+    if (!node) { if (mine && !preview) emptyIds.push(b.id); return null; }
     const m = BT[b.id];
     if (!m) return <div className="blkw" key={b.id}>{node}</div>;
     n++;
@@ -182,14 +192,9 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
         </div>
         {s.status !== 'verified' && <div className="alert" style={{ marginTop: 16 }}>{s.status === 'pending' ? 'Профіль проходить верифікацію.' : 'Профіль не верифіковано.'} Донатити можна, але рейтинг довіри поки низький.</div>}
         {s.stream && !preview && <Announce a={s.stream} />}
-        {!preview && s.posts.length > 0 && (
-          <div className="viewtabs" role="tablist" aria-label="Вигляд публікацій">
-            <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>▤ Стрічка</button>
-            <button role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>▦ Сітка</button>
-          </div>
-        )}
-        {view === 'grid' && !preview && <PostGrid s={s} onOpen={(id) => setModal({ kind: 'post', id })} />}
+        
         {rendered}
+        {emptyIds.length > 0 && <SetupGroup ids={emptyIds} />}
 
         {mine && (
           <>
