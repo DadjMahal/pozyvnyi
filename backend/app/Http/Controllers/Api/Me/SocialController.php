@@ -39,7 +39,7 @@ class SocialController extends Controller
         $key = $cfg['client_id'] ?? $cfg['client_key'] ?? $cfg['app_id'] ?? null;
         $secret = $cfg['client_secret'] ?? $cfg['app_secret'] ?? null;
         abort_if(empty($key) || empty($secret), 422, match ($network) {
-            'ig' => 'Instagram не підключено: потрібен застосунок Meta for Developers (INSTAGRAM_CLIENT_ID/SECRET у backend/.env, тип Instagram API with Instagram Login).',
+            'ig' => 'Instagram не підключено: потрібен Facebook-застосунок Meta for Developers з use case Instagram (API setup with Facebook login) і FACEBOOK_APP_ID/SECRET у backend/.env.',
             'tt' => 'TikTok не підключено: потрібен застосунок у TikTok for Developers (TIKTOK_CLIENT_KEY/SECRET).',
             'x' => 'X не підключено: потрібен застосунок у X Developer Portal (X_CLIENT_ID/SECRET, redirect '.rtrim(config('app.url'), '/').'/api/social/x/callback).',
             'fb' => 'Facebook не підключено: потрібен застосунок Meta for Developers з продуктом Facebook Login (FACEBOOK_APP_ID/SECRET у backend/.env).',

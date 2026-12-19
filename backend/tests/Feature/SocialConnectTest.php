@@ -27,13 +27,18 @@ class SocialConnectTest extends TestCase
             'services.tiktok' => ['client_key' => 'ttkey', 'client_secret' => 'ttsec'],
             'services.x' => ['client_id' => 'xid', 'client_secret' => 'xsec'],
         ]);
-        $hosts = ['fb' => 'facebook.com', 'ig' => 'instagram.com', 'tt' => 'tiktok.com', 'x' => 'twitter.com'];
+        // Instagram тепер через Facebook Login (той самий dialog.facebook.com)
+        $hosts = ['fb' => 'facebook.com', 'ig' => 'facebook.com', 'tt' => 'tiktok.com', 'x' => 'twitter.com'];
         foreach ($hosts as $net => $host) {
             $url = $this->getJson("/api/me/social/{$net}/connect")->assertOk()->json('url');
             $this->assertIsString($url);
             $this->assertStringContainsString($host, $url, "authorize url для {$net}");
             $this->assertStringContainsString('/api/social/'.$net.'/callback', rawurldecode($url));
         }
+        $igUrl = (string) $this->getJson('/api/me/social/ig/connect')->json('url');
+        $this->assertStringContainsString('instagram_basic', rawurldecode($igUrl));
+        $fbUrl = (string) $this->getJson('/api/me/social/fb/connect')->json('url');
+        $this->assertStringContainsString('pages_show_list', rawurldecode($fbUrl));
     }
 
     public function test_connect_returns_hint_when_keys_missing(): void
