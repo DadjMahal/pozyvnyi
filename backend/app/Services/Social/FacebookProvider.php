@@ -81,12 +81,53 @@ class FacebookProvider implements SocialProvider
         return ['followers' => 0, 'handle' => $name !== '' ? $name : $a->handle];
     }
 
+
+    /** Перше зображення з вкладень поста (альбом/галерея/одне фото). */
+    private static function attachmentImage(mixed $data): ?string
+    {
+        if (! is_array($data)) {
+            return null;
+        }
+        $first = null;
+        foreach ($data as $v) {
+            if (is_array($v)) {
+                $first = self::arr($v);
+                break;
+            }
+        }
+        if ($first === null) {
+            return null;
+        }
+        $subs = $first['subattachments'] ?? null;
+        if (is_array($subs)) {
+            foreach ($subs as $sv) {
+                if (is_array($sv)) {
+                    $img = self::imageOf(self::arr($sv));
+                    if ($img !== null) {
+                        return $img;
+                    }
+                    break;
+                }
+            }
+        }
+        return self::imageOf($first);
+    }
+
+    /** @param array<string, mixed> $node */
+    private static function imageOf(array $node): ?string
+    {
+        $media = self::arr($node['media'] ?? null);
+        $image = self::arr($media['image'] ?? null);
+        $src = self::s($image['src'] ?? '');
+        return $src !== '' ? $src : null;
+    }
+
     /** Публікації з особистого таймлайну (нормалізовані під SocialItem) */
     public function fetchRecent(SocialAccount $a): array
     {
         try {
             $raw = Http::get(self::GRAPH.'/me/posts', [
-                'fields' => 'id,message,permalink_url,created_time,full_picture',
+                'fields' => 'id,message,permalink_url,created_time,full_picture,attachments{media,subattachments,url,type}',
                 'limit' => 12, 'access_token' => $a->access_token,
             ])->throw()->json('data');
         } catch (\Throwable) {
@@ -101,11 +142,23 @@ class FacebookProvider implements SocialProvider
                 }
                 $p = self::arr($p);
                 $created = self::s($p['created_time'] ?? '');
+                $caption = mb_substr(self::s($p['message'] ?? ''), 0, 280);
+                $cover = is_string($p['full_picture'] ?? null) ? $p['full_picture'] : null;
+                if ($cover === null) {
+                    // галереї/альбоми: фото лежать у attachments (subattachments — кілька фото в одному пості)
+                    $atts = $p['attachments'] ?? null;
+                    $attData = is_array($atts) ? ($atts['data'] ?? null) : null;
+                    $cover = self::attachmentImage($attData);
+                }
+                // порожні пости (без тексту і без зображення) не імпортуємо
+                if ($caption === '' && $cover === null) {
+                    continue;
+                }
                 $out[] = [
                     'external_id' => self::s($p['id'] ?? ''),
                     'type' => 'photo',
-                    'caption' => mb_substr(self::s($p['message'] ?? ''), 0, 280),
-                    'cover_url' => is_string($p['full_picture'] ?? null) ? $p['full_picture'] : null,
+                    'caption' => $caption !== '' ? $caption : null,
+                    'cover_url' => $cover,
                     'permalink' => is_string($p['permalink_url'] ?? null) ? $p['permalink_url'] : null,
                     'embed_url' => null,
                     'metric' => 0,

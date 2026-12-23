@@ -84,7 +84,7 @@ export default function ProfileView({ initial, preview = false }: { initial: Sol
     ),
     socials: () => tot > 0 && (
       <>
-        <div className="soc">{NETS.map((n) => <button key={n} onClick={() => setModal({ kind: 'soc', net: n })}><span className="mono">{SOC[n].n}</span><b>{s.followers[n] ? k(s.followers[n]) : '—'}</b></button>)}</div>
+        <div className="soc">{NETS.filter((n) => n === 'tt').map((n) => <button key={n} onClick={() => setModal({ kind: 'soc', net: n })}><span className="mono">{SOC[n].n}</span><b>{s.followers[n] ? k(s.followers[n]) : '—'}</b></button>)}</div>
         <div className="mono c" style={{ marginTop: 8 }}>Сукупна аудиторія · {k(tot)}</div>
       </>
     ),

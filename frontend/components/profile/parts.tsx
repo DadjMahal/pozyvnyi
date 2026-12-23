@@ -3,7 +3,7 @@ import Link from 'next/link';
 import PostFrame, { type Owner } from '../post/PostFrame';
 import CommentsSheet from '../post/CommentsSheet';
 import { CommentIcon } from '../post/Icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PostMenu from '../post/PostMenu';
 import { ago, k, money, pct, time } from '@/lib/format';
 import { SOC } from '@/lib/theme';
@@ -16,11 +16,24 @@ export const typeLabel = (i: SocialItem) => (i.type === 'tweet' ? 'пост' : i
 
 export function Media({ i, mode, onOpen }: { i: SocialItem; mode: 'feed' | 'tile' | 'sq'; onOpen: () => void }) {
   const reel = i.type === 'reel';
+  // TikTok-плеєр (embed_url уже з autoplay=1&loop=1) підгружаємо автоматично, щойно картка у в'юпорті
+  const canEmbed = mode === 'feed' && i.network === 'tt' && !!i.embedUrl;
+  const box = useRef<HTMLButtonElement | null>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    if (!canEmbed || !box.current) return;
+    const el = box.current;
+    const io = new IntersectionObserver((entries) => setInView(!!entries[0]?.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canEmbed]);
   return (
-    <button className={`smm ${mode} ${reel ? '' : 'photo'}`} onClick={onOpen} aria-label={i.caption ?? 'Публікація'}
+    <button ref={box} className={`smm ${mode} ${reel ? '' : 'photo'}`} onClick={onOpen} aria-label={i.caption ?? 'Публікація'}
       style={i.coverUrl ? undefined : { background: `linear-gradient(160deg,hsl(${hue(i.id)} 32% 28%),hsl(${(hue(i.id) + 50) % 360} 30% 9%))` }}>
       {/* <img loading="lazy"> замість background-image: обкладинки поза екраном не вантажаться */}
-      {i.coverUrl ? <Img className="smi" src={i.coverUrl} alt="" /> : <span className="sme">{reel ? '▶' : '◫'}</span>}
+      {canEmbed && inView
+        ? <iframe className="smi" src={i.embedUrl ?? ''} title={i.caption ?? 'TikTok'} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" style={{ border: 0 }} />
+        : i.coverUrl ? <Img className="smi" src={i.coverUrl} alt="" /> : <span className="sme">{reel ? '▶' : '◫'}</span>}
       <span className="smb">{SOC[i.network].i}{reel ? ' ▶' : ''}</span>
       {mode === 'tile' && <span className="smc">{i.caption}<b>▶ {k(i.metric)}</b></span>}
       {mode === 'feed' && reel && <><span className="smv">▶ {k(i.metric)}</span>{i.duration ? <span className="smd">{Math.floor(i.duration / 60)}:{String(i.duration % 60).padStart(2, '0')}</span> : null}</>}

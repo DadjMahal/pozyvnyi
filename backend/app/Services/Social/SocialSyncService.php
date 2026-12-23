@@ -25,11 +25,7 @@ class SocialSyncService
     {
         $p = $this->provider($a->network);
         $profile = $p->profile($a);
-        $upd = ['handle' => $profile['handle'], 'last_synced_at' => now()];
-        if ($a->network !== 'fb') {
-            $upd['followers'] = $profile['followers'];
-        }
-        $a->update($upd);
+        $a->update(['followers' => $profile['followers'], 'handle' => $profile['handle'], 'last_synced_at' => now()]);
 
         $count = 0;
         foreach ($p->fetchRecent($a) as $item) {

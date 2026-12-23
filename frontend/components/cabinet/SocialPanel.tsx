@@ -5,19 +5,15 @@ import { k, time } from '@/lib/format';
 import { NETS, SOC } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { Net, SocialAccount, SocialItem } from '@/lib/types';
-import { Media } from '../profile/parts';
 
 export default function SocialPanel({ reload }: { reload: () => Promise<void> }) {
   const toast = useToast();
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
-  const [fbCount, setFbCount] = useState('');
   const [items, setItems] = useState<SocialItem[]>([]);
 
   const load = useCallback(async () => {
     const r = await api<{ accounts: SocialAccount[]; items: SocialItem[] }>('/me/social');
     setAccounts(r.accounts); setItems(r.items);
-    const f = r.accounts.find((x) => x.network === 'fb');
-    if (f) setFbCount(String(f.followers ?? 0));
   }, []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
@@ -27,7 +23,6 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
   const connect = async (n: Net) => {
     try { const r = await api<{ url: string }>(`/me/social/${n}/connect`); window.location.href = r.url; } catch (e) { toast((e as Error).message); }
   };
-  const patchItem = (i: SocialItem, patch: { pinned?: boolean; hidden?: boolean }) => act(() => api(`/me/social-items/${i.id}`, { method: 'PATCH', json: patch }));
 
   return (
     <>
@@ -44,13 +39,6 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
                 <button className="btn sm" onClick={() => act(() => api(`/me/social/${n}`, { method: 'DELETE' }), 'Відключено')}>Відключити</button>
               </> : <button className="btn pri sm" onClick={() => connect(n)}>Підключити</button>}
             </div>
-            {n === 'fb' && a && (
-              <div className="row wrapx" style={{ marginTop: 10, gap: 8, alignItems: 'center' }}>
-                <span className="mu xs">Підписники (вручну — Meta не віддає для особистих профілів):</span>
-                <input type="number" min={0} max={100000000} value={fbCount} onChange={(e) => setFbCount(e.target.value)} style={{ width: 130 }} />
-                <button className="btn sm" onClick={() => act(() => api('/me/social/fb', { method: 'PATCH', json: { followers: Number(fbCount) || 0 } }), 'Збережено')}>Зберегти</button>
-              </div>
-            )}
             {n === 'ig' && !a && (
               <div className="note" style={{ marginTop: 10 }}>
                 <b>Як підключити Instagram за 2 хвилини:</b>
@@ -61,24 +49,15 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
                 </ol>
               </div>
             )}
-            {a && <>
-              <label className="tog" style={{ margin: '12px 0' }}><input type="checkbox" checked={a.autoImport} onChange={(e) => act(() => api(`/me/social/${n}`, { method: 'PATCH', json: { auto_import: e.target.checked } }))} /> Автоматично імпортувати нові публікації</label>
-              <div className="impg">
-                {list.length ? list.map((i) => (
-                  <div key={i.id} className={`impi ${i.hidden ? 'off' : ''}`}>
-                    {i.type === 'tweet' ? <div className="tw">{i.caption}</div> : <Media i={i} mode="sq" onOpen={() => i.permalink && window.open(i.permalink, '_blank')} />}
-                    <div className="impa">
-                      <button title="Закріпити" onClick={() => patchItem(i, { pinned: !i.pinned })}>{i.pinned ? '★' : '☆'}</button>
-                      <button title="Сховати" onClick={() => patchItem(i, { hidden: !i.hidden })}>{i.hidden ? '⊘' : '👁'}</button>
-                    </div>
-                  </div>
-                )) : <p className="mu sm">Публікацій ще немає</p>}
+            {a && (
+              <div className="mu xs" style={{ marginTop: 10 }}>
+                Синхронізовано {list.length ? `публікацій: ${list.length}` : 'публікацій ще немає'} · останній раз {time(a.lastSyncedAt)}
               </div>
-            </>}
+            )}
           </div>
         );
       })}
-      <div className="note">Підключення через OAuth офіційних API. Ми показуємо ваші публікації у блоках «Відео», «Instagram», «X» і в «Стрічці» з кнопкою подяки під кожною. Facebook — пости з вашого особистого профілю (підписники для профілю недоступні). Instagram потребує професійного акаунта (Creator/Business) — перемикається безкоштовно за 2 кліки в налаштуваннях Instagram. ★ — закріпити, 👁 — сховати.</div>
+      <div className="note">Підключення через офіційні API. Ви лише підключаєте акаунт — нові публікації підтягуються автоматично (і кнопкою «Синхронізувати»). Facebook — пости з вашого особистого профілю; кількість підписників Meta для особистих профілів не віддає, тож лічильник показуємо лише для TikTok.</div>
     </>
   );
 }
