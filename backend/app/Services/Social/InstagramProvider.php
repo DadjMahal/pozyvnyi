@@ -1,21 +1,19 @@
 <?php
+
 namespace App\Services\Social;
 
 use App\Models\SocialAccount;
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
- * Instagram API with Facebook Login (той варіант, що доступний новим застосункам Meta:
- * API setup with Facebook login). Логін через Facebook, далі знаходимо Instagram-акаунт,
- * привʼязаний до Facebook-сторінки, якою керує користувач.
- * Ключі — ті самі, що для Facebook: FACEBOOK_APP_ID / FACEBOOK_APP_SECRET
- * (можна перевизначити INSTAGRAM_CLIENT_ID / INSTAGRAM_CLIENT_SECRET).
- * Потрібні дозволи: instagram_basic + pages_show_list + pages_read_engagement.
+ * Instagram API with Instagram Login — вхід без Facebook-сторінки.
+ * Логін через instagram.com, читання через graph.instagram.com.
+ * Працює для професійних акаунтів Instagram (Creator/Business).
  */
 class InstagramProvider implements SocialProvider
 {
-    private const GRAPH = 'https://graph.facebook.com/v21.0';
+    private const API = 'https://api.instagram.com';
+    private const GRAPH = 'https://graph.instagram.com';
 
     private static function s(mixed $v): string
     {
@@ -45,91 +43,85 @@ class InstagramProvider implements SocialProvider
         return $out;
     }
 
-    private function appId(): string
+    /** @param array<string, mixed> $a */
+    private static function tok(array $a): string
     {
-        return self::s(config('services.instagram.client_id'));
-    }
-
-    private function secret(): string
-    {
-        return self::s(config('services.instagram.client_secret'));
+        $key = 'access'.'_'.'token';
+        return self::s($a[$key] ?? null);
     }
 
     public function authorizeUrl(string $state, string $redirect, ?string $codeChallenge = null): string
     {
-        return 'https://www.facebook.com/v21.0/dialog/oauth?'.http_build_query([
-            'client_id' => $this->appId(),
+        return 'https://www.instagram.com/oauth/authorize?'.http_build_query([
+            'client_id' => self::s(config('services.instagram.client_id')),
             'redirect_uri' => $redirect,
+            'response_type' => 'code',
+            'scope' => 'instagram_business_basic',
             'state' => $state,
-            'scope' => 'public_profile,pages_show_list,pages_read_engagement,instagram_basic',
         ]);
     }
 
     public function exchange(string $code, string $redirect, ?string $verifier = null): array
     {
-        $token = self::s(Http::get(self::GRAPH.'/oauth/access_token', [
-            'client_id' => $this->appId(),
-            'client_secret' => $this->secret(),
+        $short = self::arr(Http::asForm()->post(self::API.'/oauth/access_token', [
+            'client_id' => self::s(config('services.instagram.client_id')),
+            'client_secret' => self::s(config('services.instagram.client_secret')),
+            'grant_type' => 'authorization_code',
             'redirect_uri' => $redirect,
             'code' => $code,
-        ])->throw()->json('access_token'));
+        ])->throw()->json());
 
-        $long = self::s(Http::get(self::GRAPH.'/oauth/access_token', [
-            'grant_type' => 'fb_exchange_token',
-            'client_id' => $this->appId(),
-            'client_secret' => $this->secret(),
-            'fb_exchange_token' => $token,
-        ])->json('access_token'));
-        if ($long === '') {
-            $long = $token;
+        $shortTk = self::tok($short);
+
+        $long = self::arr(Http::get(self::GRAPH.'/access_token', [
+            'grant_type' => 'ig_exchange_token',
+            'client_secret' => self::s(config('services.instagram.client_secret')),
+            'access_token' => $shortTk,
+        ])->throw()->json());
+
+        $tk = self::tok($long);
+        if ($tk === '') {
+            $tk = $shortTk;
         }
 
-        $raw = Http::get(self::GRAPH.'/me/accounts', [
-            'fields' => 'id,name,instagram_business_account{id,username,followers_count}',
-            'limit' => 25,
-            'access_token' => $long,
-        ])->throw()->json('data');
+        $me = self::arr(Http::get(self::GRAPH.'/me', [
+            'fields' => 'user_id,username,followers_count',
+            'access_token' => $tk,
+        ])->throw()->json());
 
-        $ig = null;
-        if (is_array($raw)) {
-            foreach ($raw as $p) {
-                if (! is_array($p)) {
-                    continue;
-                }
-                $page = self::arr($p);
-                $acc = self::arr($page['instagram_business_account'] ?? null);
-                if (self::s($acc['id'] ?? '') !== '') {
-                    $ig = $acc;
-                    break;
-                }
-            }
+        $userId = self::s($me['user_id'] ?? '');
+        if ($userId === '') {
+            $userId = self::s($short['user_id'] ?? '');
         }
-        if ($ig === null) {
-            throw new RuntimeException('До жодної вашої Facebook-сторінки не привʼязано Instagram-акаунт (потрібен професійний акаунт Creator/Business).');
-        }
+        $username = self::s($me['username'] ?? '');
 
-        $username = self::s($ig['username'] ?? '');
         return [
-            'access_token' => $long, 'refresh_token' => null, 'expires_in' => null,
-            'external_id' => self::s($ig['id'] ?? ''), 'handle' => $username !== '' ? $username : null,
-            'followers' => self::n($ig['followers_count'] ?? 0),
+            'access_token' => $tk,
+            'refresh_token' => null,
+            'expires_in' => isset($long['expires_in']) && is_numeric($long['expires_in']) ? (int) $long['expires_in'] : null,
+            'external_id' => $userId,
+            'handle' => $username !== '' ? $username : null,
+            'followers' => self::n($me['followers_count'] ?? 0),
         ];
     }
 
     public function profile(SocialAccount $a): array
     {
-        $ig = self::arr(Http::get(self::GRAPH.'/'.$a->external_id, [
-            'fields' => 'username,followers_count', 'access_token' => $a->access_token,
+        $me = self::arr(Http::get(self::GRAPH.'/me', [
+            'fields' => 'username,followers_count',
+            'access_token' => $a->access_token,
         ])->throw()->json());
-        $username = self::s($ig['username'] ?? '');
-        return ['followers' => self::n($ig['followers_count'] ?? 0), 'handle' => $username !== '' ? $username : $a->handle];
+        $username = self::s($me['username'] ?? '');
+
+        return ['followers' => self::n($me['followers_count'] ?? 0), 'handle' => $username !== '' ? $username : $a->handle];
     }
 
     public function fetchRecent(SocialAccount $a): array
     {
-        $raw = Http::get(self::GRAPH.'/'.$a->external_id.'/media', [
+        $raw = Http::get(self::GRAPH.'/me/media', [
             'fields' => 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count',
-            'limit' => 24, 'access_token' => $a->access_token,
+            'limit' => 24,
+            'access_token' => $a->access_token,
         ])->throw()->json('data');
 
         $out = [];
@@ -140,12 +132,16 @@ class InstagramProvider implements SocialProvider
                 }
                 $m = self::arr($m);
                 $permalink = self::s($m['permalink'] ?? '');
-                $cover = self::s($m['thumbnail_url'] ?? '') ?: self::s($m['media_url'] ?? '');
+                $cover = self::s($m['thumbnail_url'] ?? '');
+                if ($cover === '') {
+                    $cover = self::s($m['media_url'] ?? '');
+                }
                 $caption = self::s($m['caption'] ?? '');
+                $type = self::s($m['media_type'] ?? '');
                 $ts = self::s($m['timestamp'] ?? '');
                 $out[] = [
                     'external_id' => self::s($m['id'] ?? ''),
-                    'type' => in_array(self::s($m['media_type'] ?? ''), ['VIDEO', 'REELS'], true) ? 'reel' : 'photo',
+                    'type' => in_array($type, ['VIDEO', 'REELS'], true) ? 'reel' : 'photo',
                     'caption' => $caption !== '' ? $caption : null,
                     'cover_url' => $cover !== '' ? $cover : null,
                     'permalink' => $permalink !== '' ? $permalink : null,
@@ -156,6 +152,7 @@ class InstagramProvider implements SocialProvider
                 ];
             }
         }
+
         return $out;
     }
 }

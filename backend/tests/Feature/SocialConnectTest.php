@@ -29,8 +29,8 @@ class SocialConnectTest extends TestCase
             'services.tiktok' => ['client_key' => 'ttkey', 'client_secret' => 'ttsec'],
             'services.x' => ['client_id' => 'xid', 'client_secret' => 'xsec'],
         ]);
-        // Instagram тепер через Facebook Login (той самий dialog.facebook.com)
-        $hosts = ['fb' => 'facebook.com', 'ig' => 'facebook.com', 'tt' => 'tiktok.com', 'x' => 'twitter.com'];
+        // Instagram — окремий Instagram Login (instagram.com/oauth)
+        $hosts = ["fb" => "facebook.com", "ig" => "instagram.com", "tt" => "tiktok.com", "x" => "twitter.com"];
         foreach ($hosts as $net => $host) {
             $url = $this->getJson("/api/me/social/{$net}/connect")->assertOk()->json('url');
             $this->assertIsString($url);
@@ -38,7 +38,7 @@ class SocialConnectTest extends TestCase
             $this->assertStringContainsString('/api/social/'.$net.'/callback', rawurldecode($url));
         }
         $igUrl = (string) $this->getJson('/api/me/social/ig/connect')->json('url');
-        $this->assertStringContainsString('instagram_basic', rawurldecode($igUrl));
+        $this->assertStringContainsString('instagram_business_basic', rawurldecode($igUrl));
         $fbUrl = rawurldecode((string) $this->getJson('/api/me/social/fb/connect')->json('url'));
         $this->assertStringContainsString('user_posts', $fbUrl);
         $this->assertStringNotContainsString('pages_show_list', $fbUrl);
