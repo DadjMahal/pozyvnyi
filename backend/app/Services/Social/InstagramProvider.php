@@ -7,11 +7,12 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
- * Instagram API with Unified Login (Facebook Login for Business).
- * Потрібні: INSTAGRAM_CLIENT_ID (= Meta app ID застосунку з use case
- * "Manage messaging & content on Instagram"), INSTAGRAM_CLIENT_SECRET
- * і INSTAGRAM_CONFIG_ID (configuration ID з "API setup with Unified login").
- * Без Facebook-сторінки; потрібен бізнес-портфель (Business portfolio).
+ * Instagram (професійний акаунт Creator/Business).
+ * Два режими, обираються автоматично:
+ *  1) API setup with Unified Login — якщо заданий INSTAGRAM_CONFIG_ID
+ *     (INSTAGRAM_CLIENT_ID = Meta app ID застосунку з use case Instagram).
+ *  2) API setup with Facebook Login — якщо config_id порожній
+ *     (потрібна Facebook-сторінка, привʼязана до IG-акаунта).
  */
 class InstagramProvider implements SocialProvider
 {
@@ -66,44 +67,89 @@ class InstagramProvider implements SocialProvider
         return self::s($a[$key] ?? null);
     }
 
+    private function unified(): bool
+    {
+        return self::s(config('services.instagram.config_id')) !== '';
+    }
+
     public function authorizeUrl(string $state, string $redirect, ?string $codeChallenge = null): string
     {
+        if ($this->unified()) {
+            return 'https://www.facebook.com/v21.0/dialog/oauth?'.http_build_query([
+                'client_id' => self::s(config('services.instagram.client_id')),
+                'config_id' => self::s(config('services.instagram.config_id')),
+                'redirect_uri' => $redirect,
+                'response_type' => 'code',
+                'state' => $state,
+            ]);
+        }
+
         return 'https://www.facebook.com/v21.0/dialog/oauth?'.http_build_query([
             'client_id' => self::s(config('services.instagram.client_id')),
-            'config_id' => self::s(config('services.instagram.config_id')),
             'redirect_uri' => $redirect,
             'response_type' => 'code',
+            'scope' => 'public_profile,pages_show_list,pages_read_engagement,instagram_basic',
             'state' => $state,
         ]);
     }
 
     public function exchange(string $code, string $redirect, ?string $verifier = null): array
     {
-        $short = self::arr(Http::get(self::GRAPH.'/oauth/access_token', [
+        $exchanged = self::arr(Http::get(self::GRAPH.'/oauth/access_token', [
             'client_id' => self::s(config('services.instagram.client_id')),
             'client_secret' => self::s(config('services.instagram.client_secret')),
             'redirect_uri' => $redirect,
             'code' => $code,
         ])->throw()->json());
 
-        $tk = self::tok($short);
+        $tk = self::tok($exchanged);
         if ($tk === '') {
-            throw new RuntimeException('Instagram: не вдалось отримати access token (перевірте INSTAGRAM_CONFIG_ID і redirect URL).');
+            throw new RuntimeException('Instagram: не вдалось отримати access token (перевірте ключі застосунку і redirect URL).');
         }
 
-        $accounts = self::list(Http::get(self::GRAPH.'/me/assigned_instagram_accounts', [
-            'fields' => 'id,username',
-            'access_token' => $tk,
-        ])->throw()->json('data'));
-
-        $ig = $accounts[0] ?? null;
-        if ($ig === null) {
-            throw new RuntimeException('Жоден Instagram-акаунт не був наданий застосунку (потрібен професійний акаунт Creator/Business у бізнес-портфелі).');
+        $long = self::arr(Http::get(self::GRAPH.'/oauth/access_token', [
+            'grant_type' => 'fb_exchange_token',
+            'client_id' => self::s(config('services.instagram.client_id')),
+            'client_secret' => self::s(config('services.instagram.client_secret')),
+            'fb_exchange_token' => $tk,
+        ])->json());
+        $longTk = self::tok($long);
+        if ($longTk !== '') {
+            $tk = $longTk;
         }
 
-        $id = self::s($ig['id'] ?? '');
-        $username = self::s($ig['username'] ?? '');
-        $followers = 0;
+        $id = '';
+        $username = '';
+
+        if ($this->unified()) {
+            $accounts = self::list(Http::get(self::GRAPH.'/me/assigned_instagram_accounts', [
+                'fields' => 'id,username',
+                'access_token' => $tk,
+            ])->throw()->json('data'));
+            $ig = $accounts[0] ?? null;
+            if ($ig === null) {
+                throw new RuntimeException('Жоден Instagram-акаунт не був наданий застосунку (потрібен професійний акаунт Creator/Business у бізнес-портфелі).');
+            }
+            $id = self::s($ig['id'] ?? '');
+            $username = self::s($ig['username'] ?? '');
+        } else {
+            $pages = self::list(Http::get(self::GRAPH.'/me/accounts', [
+                'fields' => 'id,name,instagram_business_account{id,username}',
+                'limit' => 25,
+                'access_token' => $tk,
+            ])->throw()->json('data'));
+            foreach ($pages as $page) {
+                $acc = self::arr($page['instagram_business_account'] ?? null);
+                if (self::s($acc['id'] ?? '') !== '') {
+                    $id = self::s($acc['id']);
+                    $username = self::s($acc['username'] ?? '');
+                    break;
+                }
+            }
+            if ($id === '') {
+                throw new RuntimeException('До жодної вашої Facebook-сторінки не привʼязано Instagram-акаунт (потрібен професійний акаунт Creator/Business, привʼязаний до сторінки).');
+            }
+        }
 
         $full = self::arr(Http::get(self::GRAPH.'/'.$id, [
             'fields' => 'username,followers_count',

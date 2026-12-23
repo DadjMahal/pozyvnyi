@@ -39,14 +39,11 @@ class SocialController extends Controller
         $key = $cfg['client_id'] ?? $cfg['client_key'] ?? $cfg['app_id'] ?? null;
         $secret = $cfg['client_secret'] ?? $cfg['app_secret'] ?? null;
         abort_if(empty($key) || empty($secret), 422, match ($network) {
-            'ig' => 'Instagram не підключено: потрібен Meta-застосунок з use case Instagram (API setup with Unified login) і INSTAGRAM_CLIENT_ID/SECRET/CONFIG_ID у backend/.env.',
+            'ig' => 'Instagram не підключено: потрібен Meta-застосунок з use case Instagram (INSTAGRAM_CLIENT_ID/SECRET; для Unified Login також INSTAGRAM_CONFIG_ID).',
             'tt' => 'TikTok не підключено: потрібен застосунок у TikTok for Developers (TIKTOK_CLIENT_KEY/SECRET).',
             'x' => 'X не підключено: потрібен застосунок у X Developer Portal (X_CLIENT_ID/SECRET, redirect '.rtrim(config('app.url'), '/').'/api/social/x/callback).',
             'fb' => 'Facebook не підключено: потрібен застосунок Meta for Developers з use case «Facebook Login» і дозволом user_posts (FACEBOOK_APP_ID/SECRET у backend/.env).',
         });
-        if ($network === 'ig' && empty($cfg['config_id'])) {
-            abort(422, 'Instagram не підключено: створіть конфігурацію в API setup with Unified login і додайте INSTAGRAM_CONFIG_ID у backend/.env.');
-        }
         $verifier = Str::random(64);
         $state = Crypt::encryptString(json_encode(['sid' => $this->currentSoldier()->id, 'n' => $network, 'v' => $verifier, 't' => time()]));
         $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
