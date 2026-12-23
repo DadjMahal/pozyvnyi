@@ -41,6 +41,16 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
                 <button className="btn sm" onClick={() => act(() => api(`/me/social/${n}`, { method: 'DELETE' }), 'Відключено')}>Відключити</button>
               </> : <button className="btn pri sm" onClick={() => connect(n)}>Підключити</button>}
             </div>
+            {n === 'ig' && !a && (
+              <div className="note" style={{ marginTop: 10 }}>
+                <b>Як підключити Instagram за 2 хвилини:</b>
+                <ol style={{ margin: '6px 0 0 18px', padding: 0 }}>
+                  <li>У застосунку Instagram: Налаштування → Тип акаунта → «Перейти на професійний акаунт» → <b>Creator</b> (безкоштовно, оборотньо).</li>
+                  <li>Натисніть «Підключити» → увійдіть через Instagram або Facebook.</li>
+                  <li>Дозвольте доступ — пости й підписники зʼявляться автоматично.</li>
+                </ol>
+              </div>
+            )}
             {a && <>
               <label className="tog" style={{ margin: '12px 0' }}><input type="checkbox" checked={a.autoImport} onChange={(e) => act(() => api(`/me/social/${n}`, { method: 'PATCH', json: { auto_import: e.target.checked } }))} /> Автоматично імпортувати нові публікації</label>
               <div className="impg">
@@ -58,7 +68,7 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
           </div>
         );
       })}
-      <div className="note">Підключення через OAuth офіційних API. Ми показуємо ваші публікації у блоках «Відео», «Instagram», «X» і в «Стрічці» з кнопкою подяки під кожною. Facebook — пости з вашого особистого профілю (підписники для профілю недоступні). Instagram потребує професійного акаунта (Creator/Business), привʼязаного до Facebook-сторінки. ★ — закріпити, 👁 — сховати.</div>
+      <div className="note">Підключення через OAuth офіційних API. Ми показуємо ваші публікації у блоках «Відео», «Instagram», «X» і в «Стрічці» з кнопкою подяки під кожною. Facebook — пости з вашого особистого профілю (підписники для профілю недоступні). Instagram потребує професійного акаунта (Creator/Business) — перемикається безкоштовно за 2 кліки в налаштуваннях Instagram. ★ — закріпити, 👁 — сховати.</div>
     </>
   );
 }
