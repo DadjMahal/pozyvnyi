@@ -24,7 +24,7 @@ class ProfileController extends Controller
         return $s->toPublic($r->user(), true) + [
             'verification' => $s->latestVerification?->toApi(),
             'monobank' => $s->monoConnection?->toApi(),
-            'socialAccounts' => $s->socialAccounts->map->toApi()->values(),
+            'socialAccounts' => $s->socialAccounts->filter(fn ($a) => in_array($a->network, \App\Models\Soldier::ACTIVE_NETWORKS, true))->map->toApi()->values(),
             'jars' => $s->jars->map->toApi()->values(),
             'refCode' => $s->ref_code,
         ];

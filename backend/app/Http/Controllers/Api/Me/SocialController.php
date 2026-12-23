@@ -19,7 +19,7 @@ class SocialController extends Controller
     {
         $s = $this->currentSoldier()->load('socialAccounts');
         return [
-            'accounts' => $s->socialAccounts->map->toApi()->values(),
+            'accounts' => $s->socialAccounts->filter(fn ($a) => in_array($a->network, \App\Models\Soldier::ACTIVE_NETWORKS, true))->map->toApi()->values(),
             'items' => $s->socialItems()->latest('published_at')->limit(120)->get()->map->toApi(),
         ];
     }

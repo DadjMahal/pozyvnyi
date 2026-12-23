@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Cache;
 
 class Soldier extends Model
 {
+    /** @var list<string> мережі, які зараз показуємо на сайті */
+    public const ACTIVE_NETWORKS = ['tt'];
+
     protected $guarded = [];
 
     protected function casts(): array
@@ -109,7 +112,7 @@ class Soldier extends Model
             'accent' => $this->design['accent'] ?? '',
             'theme' => $this->design['theme'] ?? 'olive',
             'followers' => $this->followersSafe(),
-            'networks' => $this->socialAccounts->pluck('network')->values(),
+            'networks' => $this->socialAccounts->pluck('network')->filter(fn ($n) => in_array($n, self::ACTIVE_NETWORKS, true))->values(),
             'reportsCount' => $this->reports_count ?? $this->reports()->where('status', 'published')->count(),
             'goal' => $goal?->toApi(),
         ];
@@ -123,7 +126,7 @@ class Soldier extends Model
         $posts = Post::apiBatch($this->posts, $viewer?->id); // лайки, репости, збережене, «мій пост», коментарі — пакетно
         $reportIds = $this->reports->pluck('id');
         $confirmed = $viewer ? ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->all() : [];
-        $networks = $this->socialAccounts->pluck('network')->all();
+        $networks = $this->socialAccounts->pluck('network')->filter(fn ($n) => in_array($n, self::ACTIVE_NETWORKS, true))->values()->all();
 
         $supporters = $this->donations()->with('intent.donor:id,name')->where('is_public', true)
             ->latest('occurred_at')->limit(8)->get()
@@ -162,7 +165,7 @@ class Soldier extends Model
             'goals' => $this->goals->sortBy([['status', 'desc'], ['is_urgent', 'desc']])->map->toApi()->values(),
             'posts' => $this->posts->map(fn (Post $p) => $posts[$p->id])->values(),
             'social' => $this->socialItems
-                ->filter(fn (SocialItem $i) => $owner || (! $i->is_hidden && in_array($i->network, $networks, true)))
+                ->filter(fn (SocialItem $i) => in_array($i->network, $networks, true) && ($owner || ! $i->is_hidden))
                 ->sortByDesc('published_at')->map->toApi()->values(),
             'reports' => $this->reports
                 ->filter(fn (Report $r) => $owner || $r->status === 'published')

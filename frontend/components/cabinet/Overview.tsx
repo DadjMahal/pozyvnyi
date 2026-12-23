@@ -5,6 +5,7 @@ import { k, money } from '@/lib/format';
 import { useToast } from '@/lib/toast';
 import type { Me, TrustParts } from '@/lib/types';
 import { TrustBars } from '../Trust';
+import { NETS } from '@/lib/theme';
 
 type Stats = { total: number; month: number; viaSite: number; donors: number; trust: number; trustParts: TrustParts; followers: number; alerts: { goalId: number; title: string; daysLeft: number }[] };
 
@@ -39,7 +40,7 @@ export default function Overview({ me, go }: { me: Me; go: (t: string) => void }
           <span className="mono">Швидкі дії</span>
           <button className="lnk" onClick={() => go('design')}><span>🎨</span><b>Дизайн і порядок блоків</b><span className="mu">→</span></button>
           <button className="lnk" onClick={() => go('mono')}><span>🏦</span><b>monobank · {me.monobank ? (me.monobank.driver === 'personal' ? 'автопідтвердження' : 'лише посилання') : 'не підключено'}</b><span className="mu">→</span></button>
-          <button className="lnk" onClick={() => go('soc')}><span>📲</span><b>Соцмережі · {me.socialAccounts.length}/4 · {k(st?.followers ?? 0)}</b><span className="mu">→</span></button>
+          <button className="lnk" onClick={() => go('soc')}><span>📲</span><b>Соцмережі · {me.socialAccounts.length}/{NETS.length} · {k(st?.followers ?? 0)}</b><span className="mu">→</span></button>
           <button className="lnk" onClick={() => window.location.assign(`/${me.slug}?new=report`)}><span>🧾</span><b>Звіт про витрати</b><span className="mu">→</span></button>
           {me.refCode && <div className="note">Ваш код поручителя для побратимів: <b>{me.refCode}</b></div>}
         </div>

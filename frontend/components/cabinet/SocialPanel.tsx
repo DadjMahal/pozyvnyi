@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { k, time } from '@/lib/format';
-import { SOC } from '@/lib/theme';
+import { NETS, SOC } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { Net, SocialAccount, SocialItem } from '@/lib/types';
 import { Media } from '../profile/parts';
@@ -28,7 +28,7 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
 
   return (
     <>
-      {(['ig', 'tt', 'x', 'fb'] as Net[]).map((n) => {
+      {NETS.map((n) => {
         const a = accounts.find((x) => x.network === n);
         const list = items.filter((i) => i.network === n);
         return (
