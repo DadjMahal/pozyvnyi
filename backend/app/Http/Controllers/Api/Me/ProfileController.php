@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Me;
 use App\Http\Controllers\Controller;
 use App\Models\Donation;
 use App\Models\Soldier;
+use App\Models\SocialAccount;
 use App\Models\Verification;
 use App\Services\MediaSanitizer;
 use App\Services\TrustScoreService;
@@ -24,7 +25,7 @@ class ProfileController extends Controller
         return $s->toPublic($r->user(), true) + [
             'verification' => $s->latestVerification?->toApi(),
             'monobank' => $s->monoConnection?->toApi(),
-            'socialAccounts' => $s->socialAccounts->filter(fn ($a) => in_array($a->network, \App\Models\Soldier::ACTIVE_NETWORKS, true))->map->toApi()->values(),
+            'socialAccounts' => $this->activeAccounts($s),
             'jars' => $s->jars->map->toApi()->values(),
             'refCode' => $s->ref_code,
         ];
@@ -175,4 +176,14 @@ class ProfileController extends Controller
         $this->currentSoldier()->update(['stream_title' => null, 'stream_at' => null, 'stream_platform' => null, 'stream_url' => null]);
         return response()->noContent();
     }
+
+    /** @return array<int, mixed> */
+    private function activeAccounts(Soldier $s): array
+    {
+        /** @var \Illuminate\Database\Eloquent\Collection<int, SocialAccount> $accs */
+        $accs = $s->socialAccounts;
+        return $accs->filter(fn (SocialAccount $a) => in_array($a->network, Soldier::ACTIVE_NETWORKS, true))
+            ->map(fn (SocialAccount $a) => $a->toApi())->values()->all();
+    }
+
 }

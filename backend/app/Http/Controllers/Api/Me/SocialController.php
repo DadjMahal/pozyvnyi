@@ -19,7 +19,7 @@ class SocialController extends Controller
     {
         $s = $this->currentSoldier()->load('socialAccounts');
         return [
-            'accounts' => $s->socialAccounts->filter(fn ($a) => in_array($a->network, \App\Models\Soldier::ACTIVE_NETWORKS, true))->map->toApi()->values(),
+            'accounts' => $this->activeAccounts($s),
             'items' => $s->socialItems()->latest('published_at')->limit(120)->get()->map->toApi(),
         ];
     }
@@ -102,6 +102,16 @@ class SocialController extends Controller
         $s->update(['followers' => array_merge($s->followersSafe(), [$network => 0])]);
         $trust->recalculate($s);
         return response()->noContent();
+    }
+
+
+    /** @return array<int, mixed> */
+    private function activeAccounts(Soldier $s): array
+    {
+        /** @var \Illuminate\Database\Eloquent\Collection<int, SocialAccount> $accs */
+        $accs = $s->socialAccounts;
+        return $accs->filter(fn (SocialAccount $a) => in_array($a->network, Soldier::ACTIVE_NETWORKS, true))
+            ->map(fn (SocialAccount $a) => $a->toApi())->values()->all();
     }
 
     private function account(string $network): SocialAccount

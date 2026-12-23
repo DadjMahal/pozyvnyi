@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BgId, BlockId, Design, FontId, Net, ShapeId, ThemeId, TrustParts } from './types';
 
-export const NETS: Net[] = ['tt'];
+export const NETS: Net[] = ['tt', 'fb'];
 
 type Theme = { n: string; bg: string; p1: string; p2: string; ln: string; ln2: string; tx: string; mu: string; ac: string; ol: string; on: string };
 export const THEMES: Record<ThemeId, Theme> = {

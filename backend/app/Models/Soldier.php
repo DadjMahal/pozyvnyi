@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 class Soldier extends Model
 {
     /** @var list<string> мережі, які зараз показуємо на сайті */
-    public const ACTIVE_NETWORKS = ['tt'];
+    public const ACTIVE_NETWORKS = ['tt', 'fb'];
 
     protected $guarded = [];
 
@@ -82,6 +82,17 @@ class Soldier extends Model
         return ($r && $r->status === 'verified' && $r->id !== $this->id) ? $r : null;
     }
 
+
+    /** @return array<int, string> */
+    private function activeNetworks(): array
+    {
+        /** @var \Illuminate\Database\Eloquent\Collection<int, SocialAccount> $accs */
+        $accs = $this->socialAccounts;
+        return $accs->pluck('network')
+            ->filter(fn ($n) => in_array($n, self::ACTIVE_NETWORKS, true))
+            ->values()->all();
+    }
+
     /** Підписники по мережах — з підключених акаунтів (джерело правди); fb — ручне поле */
     public function followersSafe(): array
     {
@@ -112,7 +123,7 @@ class Soldier extends Model
             'accent' => $this->design['accent'] ?? '',
             'theme' => $this->design['theme'] ?? 'olive',
             'followers' => $this->followersSafe(),
-            'networks' => $this->socialAccounts->pluck('network')->filter(fn ($n) => in_array($n, self::ACTIVE_NETWORKS, true))->values(),
+            'networks' => $this->activeNetworks(),
             'reportsCount' => $this->reports_count ?? $this->reports()->where('status', 'published')->count(),
             'goal' => $goal?->toApi(),
         ];
@@ -126,7 +137,7 @@ class Soldier extends Model
         $posts = Post::apiBatch($this->posts, $viewer?->id); // лайки, репости, збережене, «мій пост», коментарі — пакетно
         $reportIds = $this->reports->pluck('id');
         $confirmed = $viewer ? ReportConfirmation::where('user_id', $viewer->id)->whereIn('report_id', $reportIds)->pluck('report_id')->all() : [];
-        $networks = $this->socialAccounts->pluck('network')->filter(fn ($n) => in_array($n, self::ACTIVE_NETWORKS, true))->values()->all();
+        $networks = $this->activeNetworks();
 
         $supporters = $this->donations()->with('intent.donor:id,name')->where('is_public', true)
             ->latest('occurred_at')->limit(8)->get()
