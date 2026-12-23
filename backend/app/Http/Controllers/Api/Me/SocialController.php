@@ -80,10 +80,27 @@ class SocialController extends Controller
         return ['imported' => $this->sync->sync($a)];
     }
 
-    public function updateAccount(Request $r, string $network)
+    public function updateAccount(Request $r, string $network, TrustScoreService $trust)
     {
         $a = $this->account($network);
-        $a->update($r->validate(['auto_import' => 'required|boolean']));
+        /** @var array<string, mixed> $d */
+        $d = (array) $r->validate([
+            'auto_import' => 'sometimes|boolean',
+            'followers' => 'sometimes|integer|min:0|max:100000000',
+        ]);
+        $auto = $d['auto_import'] ?? null;
+        if (is_bool($auto)) {
+            $a->update(['auto_import' => $auto]);
+        }
+        // Meta не віддає кількість підписників особистого профілю — даємо вписати вручну (лише Facebook)
+        $fol = $d['followers'] ?? null;
+        if ($network === 'fb' && (is_int($fol) || is_string($fol))) {
+            $value = (int) $fol;
+            $a->update(['followers' => $value]);
+            $soldier = $this->currentSoldier();
+            $soldier->update(['followers' => array_merge($soldier->followersSafe(), ['fb' => $value])]);
+            $trust->recalculate($soldier);
+        }
         return $a->toApi();
     }
 

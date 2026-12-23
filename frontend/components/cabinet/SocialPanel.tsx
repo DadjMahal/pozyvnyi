@@ -10,11 +10,14 @@ import { Media } from '../profile/parts';
 export default function SocialPanel({ reload }: { reload: () => Promise<void> }) {
   const toast = useToast();
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
+  const [fbCount, setFbCount] = useState('');
   const [items, setItems] = useState<SocialItem[]>([]);
 
   const load = useCallback(async () => {
     const r = await api<{ accounts: SocialAccount[]; items: SocialItem[] }>('/me/social');
     setAccounts(r.accounts); setItems(r.items);
+    const f = r.accounts.find((x) => x.network === 'fb');
+    if (f) setFbCount(String(f.followers ?? 0));
   }, []);
   useEffect(() => { load().catch(() => {}); }, [load]);
 
@@ -41,6 +44,13 @@ export default function SocialPanel({ reload }: { reload: () => Promise<void> })
                 <button className="btn sm" onClick={() => act(() => api(`/me/social/${n}`, { method: 'DELETE' }), 'Відключено')}>Відключити</button>
               </> : <button className="btn pri sm" onClick={() => connect(n)}>Підключити</button>}
             </div>
+            {n === 'fb' && a && (
+              <div className="row wrapx" style={{ marginTop: 10, gap: 8, alignItems: 'center' }}>
+                <span className="mu xs">Підписники (вручну — Meta не віддає для особистих профілів):</span>
+                <input type="number" min={0} max={100000000} value={fbCount} onChange={(e) => setFbCount(e.target.value)} style={{ width: 130 }} />
+                <button className="btn sm" onClick={() => act(() => api('/me/social/fb', { method: 'PATCH', json: { followers: Number(fbCount) || 0 } }), 'Збережено')}>Зберегти</button>
+              </div>
+            )}
             {n === 'ig' && !a && (
               <div className="note" style={{ marginTop: 10 }}>
                 <b>Як підключити Instagram за 2 хвилини:</b>
